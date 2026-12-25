@@ -8,6 +8,7 @@ export interface HudPerson {
   dead: boolean;
   voted: boolean;
   votes: number;
+  accused: number | null;
   murderer: boolean;
   company: Company;
   name: string;
@@ -22,11 +23,13 @@ export interface Hud {
   seat: number;
   murderer: boolean;
   alive: boolean;
+  killer: number | null;
   tidiness: number;
   hiding: boolean;
   busy: boolean;
   chores_done: number;
   chores_total: number;
+  steps_done: number;
   opportunity: "" | "work" | "bell" | "panel" | "door" | "lamp";
   can_report: boolean;
   can_strike: boolean;

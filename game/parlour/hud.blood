@@ -6,6 +6,7 @@ pub struct HudPerson {
     pub dead: bool
     pub voted: bool
     pub votes: u32
+    pub accused: Option<u32>
     pub murderer: bool
     pub company: str
     pub name: str
@@ -21,11 +22,13 @@ pub struct Hud {
     pub seat: u32
     pub murderer: bool
     pub alive: bool
+    pub killer: Option<u32>
     pub tidiness: u32
     pub hiding: bool
     pub busy: bool
     pub chores_done: u32
     pub chores_total: u32
+    pub steps_done: u32
     pub opportunity: str
     pub can_report: bool
     pub can_strike: bool
@@ -47,11 +50,13 @@ pub fn Hud.of(guest: Guest) -> Hud {
         seat: sight.seat,
         murderer: sight.role == .Murderer,
         alive: sight.alive,
+        killer: sight.slain_by,
         tidiness: sight.tidiness,
         hiding: sight.hiding,
         busy: sight.doing is .Some(_),
         chores_done: count_finished(sight.chores),
         chores_total: sight.chores.len().to_u32(),
+        steps_done: count_steps(sight.chores),
         opportunity: name_opportunity(sight),
         can_report: sight.reportable is .Some(_),
         can_strike: sight.strike_target is .Some(_),
@@ -88,6 +93,12 @@ priv fn count_finished(chores: Vec<mystery.Chore>) -> u32 {
     finished
 }
 
+priv fn count_steps(chores: Vec<mystery.Chore>) -> u32 {
+    let steps: u32 = 0
+    for chore in chores { steps += chore.steps_done }
+    steps
+}
+
 priv fn describe_person(guest: Guest, seat: u32) -> HudPerson {
     let entry = guest.sight.roster[seat]
     HudPerson {
@@ -95,6 +106,7 @@ priv fn describe_person(guest: Guest, seat: u32) -> HudPerson {
         dead: entry.known_dead,
         voted: entry.voted,
         votes: entry.votes,
+        accused: entry.accused,
         murderer: entry.known_murderer,
         company: name_company(guest.company.get(seat.to_u64()) ?? .Bot),
         name: guest.names.get_cloned(seat.to_u64()) ?? "",

@@ -104,6 +104,11 @@ pub fn Scene.accuse(move scene: Scene, seat: u32, suspect: u32) -> Scene {
     scene
 }
 
+pub fn Scene.accused_by_all(move scene: Scene, suspect: u32) -> Scene {
+    for seat in 1..suspect { scene.game.act(seat, mystery.Intent { deed: .Accuse(suspect) }) }
+    scene
+}
+
 pub fn Scene.verdict(move scene: Scene) -> Scene {
     scene.game.close_ballot()
     scene

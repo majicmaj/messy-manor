@@ -20,6 +20,7 @@ const scenes = [
   "hiding",
   "murderer",
   "corpse",
+  "ambush",
   "blackout",
   "meeting",
   "verdict",

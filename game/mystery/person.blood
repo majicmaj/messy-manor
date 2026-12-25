@@ -34,11 +34,14 @@ pub struct Doing {
 @derive(Copy, Eq, Show, bind.Pack)
 pub enum Ballot { Undecided, Abstained, Accused { seat: u32 } }
 
+pub fn Ballot.suspect(ballot: Ballot) -> Option<u32> { if ballot is .Accused(seat) { .Some(seat) } else { .None } }
+
 @derive(Eq, Show, bind.Pack)
 pub struct Person {
     pub at: house.Point
     pub role: Role = .Guest
     pub alive: bool = true
+    pub slain_by: Option<u32> = .None
     pub mourned: bool = false
     pub chores: Vec<Chore> = []
     pub doing: Option<Doing> = .None

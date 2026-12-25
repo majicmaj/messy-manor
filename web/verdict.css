@@ -1,0 +1,104 @@
+.trial > * {
+  grid-area: 1 / 1;
+  place-self: center;
+}
+
+.tally {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  max-width: min(640px, calc(100vw - 24px));
+  animation: retire 3.4s both;
+}
+
+.suspect {
+  display: flex;
+  align-items: center;
+  min-height: 60px;
+  padding: 0 8px 0 4px;
+  border: var(--outline);
+  border-radius: 10px;
+  background: #7a5cd0;
+}
+
+.skipped {
+  background: var(--panel);
+  font: var(--shout);
+  text-transform: uppercase;
+}
+
+.pile {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.voter {
+  width: 32px;
+  height: 32px;
+  margin-right: -7px;
+  animation: stamp 0.25s calc(0.3s + var(--place) * 0.12s) both;
+}
+
+.leader {
+  animation: condemn 0.3s 2.1s both;
+}
+
+.sentence {
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+}
+
+.exit {
+  position: relative;
+  width: 330px;
+  height: 180px;
+  overflow: hidden;
+  animation: stamp 0.25s 3.4s both;
+}
+
+.exit .portrait {
+  position: absolute;
+  right: 0;
+  width: 180px;
+  height: 180px;
+}
+
+.leaver {
+  animation: leave 1s 3.8s ease-in both;
+}
+
+.way-out {
+  animation: throb 0.12s 4.8s 2 alternate;
+}
+
+.drama .sentence h1:only-child {
+  animation-delay: 3.4s;
+}
+
+@keyframes condemn {
+  50% {
+    scale: 1.2;
+  }
+
+  to {
+    background: var(--blood);
+  }
+}
+
+@keyframes leave {
+  from {
+    transform: translateX(-160px);
+  }
+
+  85% {
+    opacity: 1;
+    transform: scale(0.75);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}

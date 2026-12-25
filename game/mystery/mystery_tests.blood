@@ -26,12 +26,13 @@ test "a strike needs a rested murderer and leaves a body" {
     let game = started(1)
     let murderer = murderer_of(game)
     game.people[guest_of(game)].at = game.people[murderer].at.moved(200, 0)
+    let stance = game.people[murderer].at
     game.act(murderer, Intent { deed: .Strike })
     assert game.bodies.is_empty()
     game.tick = FIRST_STRIKE_REST
     game.act(murderer, Intent { deed: .Strike })
     assert game.bodies.len() == 1
-    assert game.people[murderer].at == game.bodies[0].at
+    assert game.people[murderer].at == stance
 }
 
 test "guests can never strike or cut the lights" {
@@ -156,4 +157,21 @@ test "a guest view never reveals the murderer" (seed: u64) {
     let sight = game.view_for(guest_of(game))
     for entry in sight.roster { assert !entry.known_murderer }
     assert sight.strike_target == .None
+}
+
+test "only the victim learns who struck, and ballots stay secret until the verdict" {
+    let game = started(1)
+    let murderer = murderer_of(game)
+    let victim = guest_of(game)
+    game.people[victim].at = game.people[murderer].at.moved(200, 0)
+    game.tick = FIRST_STRIKE_REST
+    game.act(murderer, Intent { deed: .Strike })
+    for seat in 0..USUAL_PEOPLE {
+        assert game.view_for(seat).slain_by == (if seat == victim { .Some(murderer) } else { .None })
+    }
+    game.call_meeting(murderer, .Bell)
+    game.act(murderer, Intent { deed: .Accuse(2) })
+    assert game.view_for(victim).roster[murderer].accused is .None
+    game.close_ballot()
+    assert game.view_for(victim).roster[murderer].accused == .Some(2)
 }

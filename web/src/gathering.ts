@@ -1,5 +1,6 @@
 import { element, type Child } from "./dom.ts";
-import type { Headline, Hud, HudPerson, Screen } from "./hud-model.ts";
+import { hasWon } from "./drama.ts";
+import type { Hud, HudPerson, Screen } from "./hud-model.ts";
 import { leaveButton, type Perform } from "./hud-sections.ts";
 import { invitation } from "./inviting.ts";
 import { Deed } from "./manor.ts";
@@ -7,18 +8,7 @@ import { partyRow } from "./party-row.ts";
 import { Picture, picture, pictureButton } from "./pictures.ts";
 import type { Party } from "./visiting.ts";
 
-const words: Record<Headline, string> = {
-  "": "Messy Manor",
-  bell: "",
-  body: "",
-  nobody: "Nobody",
-  guilty: "Guilty!",
-  innocent: "Innocent!",
-  household: "Spotless!",
-  murderers: "Murder!",
-};
-
-export type Gathering = Pick<Hud, "screen" | "headline" | "news" | "seat" | "people" | "can_vote"> & {
+export type Gathering = Pick<Hud, "screen" | "headline" | "news" | "seat" | "murderer" | "people" | "can_vote"> & {
   aimedAt: number | null;
 };
 
@@ -34,28 +24,28 @@ export function buildGathering(gathering: Gathering | null, tools: GatheringTool
   const { screen } = gathering;
   const isBetweenGames = screen === "lobby" || screen === "over";
   return [
-    titleOf(gathering.headline),
+    titleOf(gathering),
     isBetweenGames ? leaveButton(tools.party) : null,
     newsRow(gathering),
-    screen === "verdict" ? null : peopleGrid(gathering, tools),
+    peopleGrid(gathering, tools),
     inviteFriends(screen, tools.party),
     ...gatheringFooter(gathering, tools),
   ];
 }
 
-function titleOf(headline: Headline): Child {
-  const isGrim = headline === "guilty" || headline === "murderers";
-  return words[headline] ? element("h1", isGrim ? "danger" : "", words[headline]) : null;
+function titleOf(gathering: Gathering): Child {
+  if (gathering.screen === "lobby") return element("h1", "", "Messy Manor");
+  if (gathering.screen !== "over") return null;
+  return hasWon(gathering) ? element("h1", "", "Won!") : element("h1", "danger", "Lost!");
 }
 
 function inviteFriends(screen: Screen, party: Party | null): Child {
   return party && screen === "lobby" ? invitation(party.link) : null;
 }
 
-function newsRow({ screen, headline, news }: Gathering): Child {
+function newsRow({ headline, news }: Gathering): Child {
   const [first, victim] = news;
   if (first === undefined) return null;
-  if (screen === "verdict") return element("div", "news", picture(first, "portrait"));
   const cause = picture(headline === "bell" ? Picture.Bell : Picture.Body);
   return element("div", "news", picture(first), cause, victim === undefined ? null : picture(victim, "dead"));
 }
@@ -119,6 +109,5 @@ function gatheringFooter({ screen, can_vote, people }: Gathering, { perform }: G
     const skip = { name: "Accuse nobody", className: "wide", isEnabled: can_vote, press: () => perform(Deed.Abstain) };
     return [element("div", "progress clock"), pictureButton("Skip", skip)];
   }
-  if (screen === "verdict") return [];
   return [partyRow(people, perform)];
 }

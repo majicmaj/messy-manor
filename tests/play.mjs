@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { loseYourLife, readTheVerdict, winAndPlayAgain } from "./drama.mjs";
 import { openBrowser, openPage, openServer } from "../tools/stagehand.mjs";
 
 const viewport = { width: 700, height: 500 };
@@ -165,7 +166,17 @@ async function surviveARestart(browser, server) {
 let server = await openServer(PORT);
 const browser = await openBrowser();
 try {
-  const evenings = [playAlone, walkWithFocusedButton, openADoor, mendTheFuse, arriveDuringADeploy, playTogether];
+  const evenings = [
+    playAlone,
+    walkWithFocusedButton,
+    openADoor,
+    loseYourLife,
+    readTheVerdict,
+    winAndPlayAgain,
+    mendTheFuse,
+    arriveDuringADeploy,
+    playTogether,
+  ];
   await Promise.all(evenings.map((play) => play(browser, server.address)));
   server = await surviveARestart(browser, server);
   console.log("played alone, mended the fuse, shared a link, dropped out, came back and survived a restart");

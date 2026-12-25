@@ -19,6 +19,7 @@ pub struct Guest {
     pub manor: house.House
     pub sight: mystery.View
     pub silhouettes: Vec<Silhouette>
+    pub falls: Vec<Fall>
     pub notebook: Notebook
     pub company: Vec<table.Company>
     pub names: Vec<str>
@@ -35,6 +36,7 @@ pub fn Guest.new() -> Guest {
         manor: house.House.build(mystery.USUAL_PEOPLE),
         sight: mystery.Match.gather(0, mystery.USUAL_PEOPLE).view_for(0),
         silhouettes: [],
+        falls: [],
         notebook: Notebook.blank(),
         company: [],
         names: [],
@@ -71,6 +73,7 @@ pub fn Guest.hear(mut guest: Guest, move report: table.Report) {
     let at = report.sight.at
     guest.company = report.company.clone()
     guest.names = report.names.clone()
+    for fall in fresh_falls(guest.sight, report.sight) { guest.falls.push(fall) }
     guest.sight = move report.sight
     let people = guest.sight.roster.len().to_u32()
     if people != guest.manor.people { guest.manor = house.House.build(people) }
@@ -90,6 +93,7 @@ pub fn Guest.glide(mut guest: Guest, seconds: f32) {
     let lantern = guest.sight.sight_reach.to_f32() / house.TILE.to_f32()
     let is_first_light = guest.lantern == 0.0
     guest.lantern = if is_first_light { lantern } else { guest.lantern + (lantern - guest.lantern) * share / 2.0 }
+    grow_older(mut guest.falls, seconds)
     let silhouettes: Vec<Silhouette> = []
     for person in guest.sight.people {
         let target = spot_of(person.at)

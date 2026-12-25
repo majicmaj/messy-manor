@@ -21,8 +21,8 @@ pub fn Match.strike(mut game: Match, seat: u32) {
     let at = game.people[victim].at
     game.bodies.push(Body { seat: victim, at })
     game.people[victim].alive = false
+    game.people[victim].slain_by = .Some(seat)
     game.people[victim].doing = .None
-    game.people[seat].at = at
     game.people[seat].doing = .None
     game.people[seat].strike_ready_at = game.tick + rules_for(game.people.len()).strike_rest()
     game.settle()

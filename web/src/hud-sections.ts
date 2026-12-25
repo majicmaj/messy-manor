@@ -29,7 +29,7 @@ export function buildSplash(part: Part | null): Child[] {
   const role = part.murderer ? "Murderer" : "Guest";
   return [
     element("h1", part.murderer ? "danger" : "", part.alive ? role : "Ghost"),
-    picture(part.seat, "portrait"),
+    picture(part.seat, part.alive ? "portrait" : "portrait ghost"),
     element("div", "lesson", picture(Picture.Hand)),
   ];
 }

@@ -6,14 +6,23 @@ import { gzipSync } from "node:zlib";
 import { projectRoot, run } from "./toolchain.mjs";
 
 const DOWNLOAD_BUDGET_BYTES = 100 * 1024;
-const styleSheets = ["base.css", "panels.css", "status.css", "gathering.css", "motion.css"];
+const styleSheets = [
+  "base.css",
+  "panels.css",
+  "status.css",
+  "gathering.css",
+  "drama.css",
+  "murder.css",
+  "verdict.css",
+  "motion.css",
+];
 const outputFolder = join(projectRoot, "dist");
 const siteFolder = join(outputFolder, "site");
 const hostFolder = join(outputFolder, "host");
 const bundling = { bundle: true, minify: true, format: "esm", write: false };
 
 function buildModule(entry, path) {
-  run("blood", "build", entry, "--target", "wasm32-unknown-unknown", "--emit", "cdylib", "--opt", "s", "-o", path);
+  run("blood", "build", entry, "--target", "wasm32-unknown-unknown", "--emit", "cdylib", "--opt", "z", "-o", path);
   return readFileSync(path);
 }
 

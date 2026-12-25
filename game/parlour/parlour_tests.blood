@@ -135,3 +135,21 @@ test "every backdrop fits the buffer that the page lends" {
         assert backdrop.floors.floats.len() + backdrop.walls.floats.len() < 65_536
     }
 }
+
+test "a fall is played for whoever saw the victim alive, and only once" {
+    let .Some(host) = table.stage_scene("roaming") else { assert false; return }
+    host.game.people[4].at = host.game.people[0].at
+    let guest = Guest.new()
+    guest.hear(host.report_for(0))
+    let at = host.game.people[4].at
+    for victim in [3u32, 4] {
+        host.game.people[victim].alive = false
+        host.game.bodies.push(mystery.Body { seat: victim, at })
+    }
+    guest.sight.people.retain { person => person.seat != 3 }
+    guest.hear(host.report_for(0))
+    guest.hear(host.report_for(0))
+    assert [fall.seat for fall in guest.falls] == [4u32]
+    guest.glide(1.0)
+    assert guest.falls.is_empty()
+}

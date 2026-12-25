@@ -1,4 +1,5 @@
 import { Section } from "./dom.ts";
+import { DramaView } from "./drama.ts";
 import { buildGathering } from "./gathering.ts";
 import type { Hud } from "./hud-model.ts";
 import { buildActions, buildSplash, buildStatus, type Perform } from "./hud-sections.ts";
@@ -8,6 +9,7 @@ import type { Party } from "./visiting.ts";
 
 export class HudView {
   private readonly splash: Section;
+  private readonly drama: DramaView;
   private readonly parade: Section;
   private readonly status: Section;
   private readonly actions: Section;
@@ -26,6 +28,7 @@ export class HudView {
     this.status = new Section(root, "status");
     this.actions = new Section(root, "actions");
     this.gathering = new Section(root, "gathering card");
+    this.drama = new DramaView(root);
   }
 
   show(hud: Hud): void {
@@ -37,9 +40,11 @@ export class HudView {
     this.introduce(hud);
     this.showRoaming(hud);
     this.showGathering(hud);
+    this.drama.show(hud);
   }
 
   private introduce({ screen, seat, murderer, alive }: Hud): void {
+    this.splash.mark(screen);
     if (screen === "roaming") {
       this.splash.show({ seat, murderer, alive }, buildSplash);
       this.parade.show(deservesParade(), buildParade);
@@ -62,7 +67,7 @@ export class HudView {
   }
 
   private showGathering(hud: Hud): void {
-    const { screen, headline, news, seat, people, can_vote } = hud;
+    const { screen, headline, news, seat, murderer, people, can_vote } = hud;
     const { aimedAt, party, perform } = this;
     const aim = (target: number): void => {
       this.aimedAt = target;
@@ -71,7 +76,9 @@ export class HudView {
     this.gathering.mark(screen);
     if (screen !== "lobby") this.nameCard.close();
     this.gathering.show(
-      screen === "roaming" ? null : { screen, headline, news, seat, people, can_vote, aimedAt },
+      screen === "roaming" || screen === "verdict"
+        ? null
+        : { screen, headline, news, seat, murderer, people, can_vote, aimedAt },
       (content) => buildGathering(content, { party, perform, aim, rename: () => this.nameCard.open() }),
     );
   }

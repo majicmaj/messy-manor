@@ -8,12 +8,6 @@ const HATS: [pastimes.Look; 12] = [
     .CaptainCap, .Bonnet, .ClericHat, .Boater, .Topee, .Tiara,
 ]
 
-pub fn paint_body(mut canvas: easel.Canvas, body: mystery.Body) {
-    let center = spot_of(body.at)
-    pastimes.paint_ornament(mut canvas, .Splat, center.moved(0.0, 0.2), 1.0, 0.0, 0)
-    pastimes.paint_ornament(mut canvas, .Fallen, center, PERSON_SIZE, 0.0, PEOPLE_COLORS[body.seat])
-}
-
 pub fn paint_person(mut canvas: easel.Canvas, silhouette: Silhouette, presence: f32) {
     let spot = silhouette.spot.moved(0.0, -0.18)
     let lean = std.f32.sin((spot.x + spot.y) * STRIDE) * 0.09

@@ -6,7 +6,7 @@ const BADGE_RISE: f32 = 1.25
 pub fn paint_people(mut canvas: easel.Canvas, guest: Guest, eye: easel.Spot) {
     paint_goals(mut canvas, guest.manor, guest.sight)
     paint_fires(mut canvas, guest.manor, guest.sight)
-    for body in guest.sight.bodies { paint_body(mut canvas, body) }
+    paint_bodies(mut canvas, guest.sight.bodies, guest.falls)
     let yourself = Silhouette { seat: guest.sight.seat, spot: eye, alive: guest.sight.alive }
     let everyone: Vec<Silhouette> = [yourself]
     for person in guest.silhouettes { step_into_line(mut everyone, person) }
@@ -16,6 +16,7 @@ pub fn paint_people(mut canvas: easel.Canvas, guest: Guest, eye: easel.Spot) {
     for person in guest.silhouettes {
         if guest.sight.roster[person.seat].known_murderer { paint_accomplice_mark(mut canvas, person) }
     }
+    paint_bursts(mut canvas, guest.sight.bodies, guest.falls)
 }
 
 priv fn step_into_line(mut line: Vec<Silhouette>, person: Silhouette) {

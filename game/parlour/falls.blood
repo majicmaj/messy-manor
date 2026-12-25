@@ -1,0 +1,72 @@
+namespace parlour
+
+const FALL_SECONDS: f32 = 0.55
+const LANDING: f32 = 0.45
+const UPRIGHT: f32 = 1.5
+const HAT_FLIGHT: f32 = 6.0
+const HAT_REST_ACROSS: f32 = 1.05
+const HAT_REST_DOWN: f32 = 0.75
+const HAT_TILT: f32 = 0.35
+const BURST_SIZE: f32 = 2.3
+
+@derive(Copy)
+pub struct Fall {
+    pub seat: u32
+    pub age: f32 = 0.0
+}
+
+pub fn fresh_falls(before: mystery.View, now: mystery.View) -> Vec<Fall> {
+    [Fall { seat: body.seat } for body in now.bodies if was_seen_alive(before, body.seat)]
+}
+
+priv fn was_seen_alive(sight: mystery.View, seat: u32) -> bool {
+    if sight.phase != .Roaming { return false }
+    if sight.seat == seat { return sight.alive }
+    for person in sight.people {
+        if person.seat == seat { return person.alive }
+    }
+    false
+}
+
+pub fn grow_older(mut falls: Vec<Fall>, seconds: f32) {
+    for fall in mut falls { fall.age += seconds }
+    falls.retain { fall => fall.age < FALL_SECONDS }
+}
+
+priv fn share_of(falls: Vec<Fall>, seat: u32) -> f32 {
+    for fall in falls {
+        if fall.seat == seat { return fall.age / FALL_SECONDS }
+    }
+    1.0
+}
+
+pub fn paint_bodies(mut canvas: easel.Canvas, bodies: Vec<mystery.Body>, falls: Vec<Fall>) {
+    for body in bodies {
+        let share = share_of(falls, body.seat)
+        let landed = std.num.min(share / LANDING, 1.0)
+        let center = spot_of(body.at)
+        pastimes.paint_ornament(mut canvas, .Splat, center.moved(0.0, 0.2), landed, 0.0, 0)
+        let turn = UPRIGHT * (1.0 - landed)
+        pastimes.paint_ornament(mut canvas, .Fallen, center, PERSON_SIZE, turn, PEOPLE_COLORS[body.seat])
+        let rise = HAT_FLIGHT * share * (1.0 - share)
+        let hat = center.moved(HAT_REST_ACROSS * share, HAT_REST_DOWN * share - rise)
+        pastimes.paint_ornament(mut canvas, HATS[body.seat], hat, PERSON_SIZE, HAT_TILT * share, 0)
+    }
+}
+
+pub fn paint_bursts(mut canvas: easel.Canvas, bodies: Vec<mystery.Body>, falls: Vec<Fall>) {
+    for body in bodies {
+        let share = share_of(falls, body.seat)
+        if share >= LANDING { continue }
+        let size = BURST_SIZE * (0.6 + share)
+        paint_star(mut canvas, spot_of(body.at), size, GOAL_COLOR)
+        paint_star(mut canvas, spot_of(body.at), size * 0.6, DANGER_COLOR)
+    }
+}
+
+priv fn paint_star(mut canvas: easel.Canvas, center: easel.Spot, size: f32, color: u32) {
+    for turn in [0.2f32, 0.72, 1.25] {
+        let paint = easel.Paint.hex(color)
+        canvas.stroke(easel.Stroke { center, width: size, height: size, paint, turn, ink: easel.THICK_OUTLINE })
+    }
+}

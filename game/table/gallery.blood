@@ -3,10 +3,10 @@ namespace table
 const SEED: u64 = 7
 const YOU: u32 = 0
 
-pub const GALLERY: [str; 20] = [
+pub const GALLERY: [str; 22] = [
     "lobby", "friends", "short-handed", "roaming", "full-house", "murderer", "hiding", "corpse", "blackout",
     "fire", "hearth", "shut-in", "dusk", "meeting", "verdict", "garden", "household-wins", "murderers-win", "ghost",
-    "haunting",
+    "haunting", "ambush", "crowded-verdict",
 ]
 
 pub fn stage_scene(name: str) -> Option<Table> {
@@ -17,6 +17,7 @@ pub fn stage_scene(name: str) -> Option<Table> {
 priv fn compose(name: str) -> Option<Scene> {
     if compose_lobby(name) is .Some(scene) { return .Some(scene) }
     if compose_household(name) is .Some(scene) { return .Some(scene) }
+    if compose_meeting(name) is .Some(scene) { return .Some(scene) }
     if compose_intrigue(name) is .Some(scene) { return .Some(scene) }
     compose_chore(name)
 }
@@ -50,13 +51,22 @@ priv fn compose_intrigue(name: str) -> Option<Scene> {
     let calm = Scene.roaming(SEED).rested().frozen_bots()
     match name {
         "murderer" => .Some(calm.cast_murderer(YOU).stand(YOU, .Dryer).stand_off(1, .Dryer, -1, 0)),
+        "ambush" => .Some(Scene.roaming(SEED).rested().lit().stand(YOU, .Dryer).stand_off(7, .Dryer, -1, 0)),
         "hiding" => .Some(calm.cast_murderer(YOU).stand(YOU, .LibraryPanel).busy(YOU)),
         "corpse" => .Some(calm.stand_off(YOU, .Sink, 0, 2).stand(3, .Sink).kill(3)),
         "ghost" => .Some(calm.stand(YOU, .Sink).kill(YOU)),
         "haunting" => .Some(calm.stand_off(YOU, .Bell, 0, -3).lit().shut_doors().kill(YOU)),
-        "meeting" => .Some(calm.kill(3).meeting(2, .Body { victim: 3, room: .Kitchen }).accuse(1, 5)),
-        "verdict" => .Some(calm.meeting(2, .Bell).accuse(1, 7).accuse(2, 7).accuse(4, 7).verdict()),
         "murderers-win" => .Some(calm.over(.Murderers)),
+        _ => .None,
+    }
+}
+
+priv fn compose_meeting(name: str) -> Option<Scene> {
+    let calm = Scene.roaming(SEED).rested().frozen_bots()
+    match name {
+        "meeting" => .Some(calm.kill(3).meeting(2, .Body { victim: 3, room: .Kitchen }).accuse(1, 5)),
+        "verdict" => .Some(calm.meeting(2, .Bell).accused_by_all(7).verdict()),
+        "crowded-verdict" => .Some(Scene.party(SEED, house.MOST_PEOPLE).meeting(2, .Bell).accused_by_all(11).verdict()),
         _ => .None,
     }
 }

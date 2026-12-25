@@ -61,7 +61,8 @@ On Linux, install Clang 19 or later with lld, then set `BLOOD_CC` and `BLOOD_WAS
 - **A kitchen fire** spreads to the Foyer after 30 seconds. After 30 more it is over. Somebody must beat out each fire.
 - **Loose panels** form one loop through the house. A murderer behind a panel is hidden but cannot strike.
 - **Murderous bots** work through a chore list of their own and spend as long on each chore as a guest would. Their chores never fill the bar.
-- **Meetings** show where and when you last saw each person. Only your own sightings appear.
+- **A murder** plays a two-second scene for the victim, who learns who did it. Anybody who sees it gets a burst and a flying hat. Nobody else is told.
+- **Meetings** show where and when you last saw each person. Only your own sightings appear. Once voting ends, everyone sees who voted for whom.
 - **Ghosts** see everything and drift through walls. They finish their chores, mend the fuse and beat out fires. They can also work doors and lamps, even from inside a wall, to get in the way of a murderer, but must rest 6 seconds after each. They cannot ring the bell.
 - **The lawn** runs along the back of the house, with doors from the bottom row of rooms. It is open, so people can see you from afar.
 - **The house grows with the party,** from 6 rooms to 14, so everyone has about the same space. Each size always gets the same plan.
@@ -133,6 +134,7 @@ Packages under `game` hold no capabilities, so they cannot reach the network, fi
 - **Icons and portraits in the interface:** `game/parlour/pictures.blood`, drawn once at the start from the same art
 - **The hand that shows how a mini-game works:** `game/pastimes/coaching.blood`
 - **Mini-game art:** `game/pastimes/shapes.blood`, a table of rounded shapes for each object. `fittings.blood` holds the furniture and `costumes.blood` the people and their hats
+- **Murder, alarm, verdict and ending scenes:** `web/src/drama-scenes.ts`. `web/src/drama.ts` decides when each one plays. The burst and flying hat are in `game/parlour/falls.blood`
 - **Doors, lamps and dark rooms:** `game/parlour/household.blood`. Their rules are in `game/mystery/household.blood`
 - **Floors, rugs and colours in the house:** `game/parlour/theme.blood`, with one row for each room
 - **What each chore looks like in the house:** `game/parlour/furniture.blood`, arranged from the same art as the mini-games

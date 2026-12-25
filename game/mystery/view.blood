@@ -12,6 +12,7 @@ pub struct RosterEntry {
     pub known_dead: bool
     pub voted: bool
     pub votes: u32
+    pub accused: Option<u32>
     pub known_murderer: bool
 }
 
@@ -22,6 +23,7 @@ pub struct View {
     pub phase: Phase
     pub role: Role
     pub alive: bool
+    pub slain_by: Option<u32>
     pub at: house.Point
     pub sight_reach: i32
     pub hiding: bool
@@ -54,6 +56,7 @@ pub fn Match.view_for(game: Match, seat: u32) -> View {
         phase: game.phase,
         role: person.role,
         alive: person.alive,
+        slain_by: person.slain_by,
         at: person.at,
         sight_reach: game.sight_reach(seat),
         hiding: person.hiding is .Some(_),
@@ -110,6 +113,7 @@ priv fn Match.roster_entry(game: Match, viewer: Person, seat: u32) -> RosterEntr
         known_dead: person.mourned || (revealed && !person.alive),
         voted: person.ballot != .Undecided,
         votes: if game.phase is .Meeting { .. } | .Verdict { .. } { game.votes_against(seat) } else { 0 },
+        accused: if game.phase is .Verdict { .. } { person.ballot.suspect() } else { .None },
         known_murderer: shares_secret && person.role == .Murderer,
     }
 }

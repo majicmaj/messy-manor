@@ -1,0 +1,153 @@
+.drama {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+}
+
+.scene,
+.trial {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+}
+
+.scene {
+  background: repeating-conic-gradient(var(--ray) 0deg 9deg, var(--shade) 9deg 18deg);
+}
+
+.alarm {
+  position: absolute;
+  top: 50%;
+  left: -5%;
+  display: flex;
+  justify-content: center;
+  width: 110%;
+  margin-top: -90px;
+  padding: 12px;
+  border: solid var(--ink);
+  border-width: 6px 0;
+  background: radial-gradient(#ffb01f 28%, transparent 30%) 0 0 / 14px 14px var(--gold);
+  rotate: -4deg;
+  animation: sweep 1.7s both;
+}
+
+.alarm.grim {
+  background: radial-gradient(#d0203c 28%, transparent 30%) 0 0 / 14px 14px var(--blood);
+}
+
+.alarm .portrait {
+  width: min(29vw, 150px);
+  height: min(29vw, 150px);
+}
+
+.alarm .cause {
+  animation: stamp 0.3s 0.35s both;
+}
+
+.drama h1 {
+  justify-self: center;
+  font-size: 44px;
+  animation: stamp 0.3s 4.9s both;
+}
+
+.ending {
+  --ray: #ffc21f;
+  --shade: #ff9a1f;
+
+  gap: 18px;
+  pointer-events: auto;
+  animation: retire calc(2.6s + var(--wait, 0s)) both;
+}
+
+.after-blow {
+  --wait: 2s;
+}
+
+.lost {
+  --ray: #2b1b66;
+  --shade: #1c1240;
+}
+
+.drama .ending h1 {
+  animation-delay: calc(0.2s + var(--wait, 0s));
+}
+
+.winners {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: min(560px, 92vw);
+}
+
+.winner {
+  width: 78px;
+  height: 78px;
+}
+
+.reward {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+}
+
+.tick {
+  display: block;
+  color: #8ff06a;
+  font: 800 110px/1 system-ui;
+  -webkit-text-stroke: 16px var(--ink);
+  paint-order: stroke fill;
+  animation: earn 0.9s both;
+}
+
+@keyframes retire {
+  88% {
+    opacity: 1;
+  }
+
+  100% {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    scale: 2.2;
+  }
+}
+
+@keyframes sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  12%,
+  86% {
+    transform: none;
+  }
+
+  100% {
+    visibility: hidden;
+    transform: translateX(100%);
+  }
+}
+
+@keyframes earn {
+  0% {
+    transform: translate(-50%, -50%) scale(0);
+  }
+
+  25%,
+  55% {
+    transform: translate(-50%, -50%);
+  }
+
+  100% {
+    visibility: hidden;
+    transform: translate(-46vw, -44vh) scale(0.15);
+  }
+}
