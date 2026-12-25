@@ -26,7 +26,7 @@ pub fn paint_board(mut canvas: easel.Canvas, board: Board) {
 }
 
 priv fn paint_scenery(mut canvas: easel.Canvas, item: Item) {
-    if item.is_outline {
+    if item.tint == OUTLINED {
         paint_shadow(mut canvas, item, HOLLOW_COLOR, 0.04)
     } else {
         paint_item(mut canvas, item, 1.0)

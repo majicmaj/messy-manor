@@ -7,13 +7,7 @@ pub fn paint_people(mut canvas: easel.Canvas, guest: Guest, eye: easel.Spot) {
     paint_goals(mut canvas, guest.manor, guest.sight)
     paint_fires(mut canvas, guest.manor, guest.sight)
     paint_bodies(mut canvas, guest.sight.bodies, guest.falls)
-    let yourself = Silhouette {
-        seat: guest.sight.seat,
-        spot: eye,
-        alive: guest.sight.alive,
-        tool: guest.sight.rounds(),
-        facing: guest.facing,
-    }
+    let yourself = Silhouette { spot: eye, ..guest.you }
     let everyone: Vec<Silhouette> = [yourself]
     for person in guest.silhouettes { step_into_line(mut everyone, person) }
     for person in everyone {

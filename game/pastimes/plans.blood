@@ -64,7 +64,7 @@ pub const BOARD_PLANS: [BoardPlan; 23] = [
         holder: .Some(.Glass), tool: .Some(.Sponge),
     },
     BoardPlan { fixture: .FishTank, rule: .Tap(false), look: .Weed, count: 7, layout: .Afloat, holder: .Some(.Tank) },
-    BoardPlan { fixture: .Wardrobe, rule: .Swipe, look: .Arrow, count: 4, layout: .Center, size: 2.0 },
+    BoardPlan { fixture: .Wardrobe, rule: .Swipe, look: .Towel, count: 4, layout: .Center },
     BoardPlan { fixture: .Plants, rule: .Pour, look: .Planter, count: 3, layout: .Row, tool: .Some(.Can) },
     BoardPlan {
         fixture: .ToyBox, rule: .Carry, look: .Block, count: 7, layout: .Heap,

@@ -1,0 +1,99 @@
+body {
+  position: static;
+  overflow: auto;
+  background: linear-gradient(#352269, #1c1240 360px) fixed;
+}
+main,
+footer div {
+  max-width: 590px;
+  margin: auto;
+  padding: 16px;
+}
+main {
+  padding-top: 28px;
+}
+h1 {
+  display: inline-block;
+  transform: rotate(-3deg);
+  font-size: 30px;
+}
+p {
+  margin-top: 18px;
+  font-size: 14px;
+}
+h2 {
+  margin: 26px 0 8px;
+  font: var(--shout);
+  color: var(--gold);
+  text-transform: uppercase;
+}
+.row {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr 50px 50px 60px 46px;
+  gap: 5px;
+  padding: 8px 0;
+  border-bottom: 2px solid #493578;
+  scroll-margin-bottom: 96px;
+}
+.row span {
+  font-size: 14px;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+.row button {
+  padding: 0;
+  font-size: 16px;
+}
+.row button:nth-last-child(2) {
+  margin-left: 6px;
+}
+
+footer button {
+  background: var(--gold);
+}
+.chosen {
+  background: #67eac1;
+  text-decoration: underline 2px;
+  text-underline-offset: 3px;
+}
+[aria-pressed="true"]:last-child {
+  background: var(--blood);
+}
+footer {
+  position: sticky;
+  bottom: 0;
+  border-top: var(--outline);
+  background: #352269;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+footer div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 10px;
+}
+output {
+  font: var(--shout);
+}
+footer button {
+  min-width: 100px;
+}
+textarea {
+  display: block;
+  width: 100%;
+  height: 100px;
+  font-size: 16px;
+}
+@media (max-width: 365px) {
+  main {
+    padding-inline: 8px;
+  }
+  .row {
+    grid-template-columns: 1fr 44px 44px 51px 44px;
+    gap: 3px;
+  }
+}
+.row button.playing {
+  background: var(--gold);
+}

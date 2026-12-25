@@ -57,6 +57,7 @@ pub fn Board.tick(mut board: Board) {
         .Catch => board.let_fall(),
         .Brew => board.steep(),
         .Spark => board.burn(),
-        .Carry | .Wipe { .. } | .Turn | .Swipe => {},
+        .Swipe => board.spring_back(),
+        .Carry | .Wipe { .. } | .Turn => {},
     }
 }

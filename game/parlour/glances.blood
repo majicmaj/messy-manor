@@ -1,0 +1,81 @@
+namespace parlour
+
+const ALARMING_DISTANCE: f32 = 3.2
+const CHATTING_DISTANCE: f32 = 4.0
+const WORKING_DISTANCE: f32 = 1.5
+const WALKING: f32 = 0.03
+const SLEEPY_AFTER: f32 = 9.0
+const SETTLED_AFTER: f32 = 0.4
+const GLANCE_TICKS: u32 = 42
+const GOLDEN_TURN: f32 = 2.4
+
+@derive(Copy)
+pub struct Glance {
+    pub gaze: easel.Spot
+    pub mood: pastimes.Mood
+}
+
+@derive(Copy)
+priv struct Search {
+    pub from: easel.Spot
+    pub reach: f32
+    pub gaze: Option<easel.Spot> = .None
+}
+
+priv fn Search.consider(mut search: Search, spot: easel.Spot) {
+    let distance = spot.distance(search.from)
+    if distance >= search.reach { return }
+    search.reach = distance
+    search.gaze = .Some(aim(search.from, spot))
+}
+
+priv fn aim(from: easel.Spot, to: easel.Spot) -> easel.Spot {
+    let distance = std.f32.max(from.distance(to), 0.01)
+    easel.Spot { x: (to.x - from.x) / distance, y: (to.y - from.y) / distance }
+}
+
+pub fn Guest.glance_of(guest: Guest, person: Silhouette) -> Glance {
+    let around = guest.look_around(person)
+    if !person.alive { return Glance { gaze: around, mood: .Calm } }
+    let body_search = Search { from: person.spot, reach: ALARMING_DISTANCE }
+    for body in guest.sight.bodies { body_search.consider(spot_of(body.at)) }
+    let gaze = body_search.gaze ?? around
+    if guest.sight.roster[person.seat].known_murderer { return Glance { gaze, mood: .Sly } }
+    if body_search.gaze is .Some(_) { return Glance { gaze, mood: .Shocked } }
+    if guest.sight.blackout || !guest.sight.blazes.is_empty() { return Glance { gaze, mood: .Scared } }
+    guest.quiet_glance(person, gaze)
+}
+
+priv fn Guest.quiet_glance(guest: Guest, person: Silhouette, around: easel.Spot) -> Glance {
+    if person.tool is .Some(_) { return Glance { gaze: easel.Spot { x: person.facing, y: 0.8 }, mood: .Focused } }
+    if person.stillness < SETTLED_AFTER { return Glance { gaze: around, mood: .Calm } }
+    if guest.sight.hearth_glows { return Glance { gaze: around, mood: .Happy } }
+    let work_search = Search { from: person.spot, reach: WORKING_DISTANCE }
+    for fixture in guest.manor.fixtures { work_search.consider(spot_of(fixture.at)) }
+    if work_search.gaze is .Some(gaze) { return Glance { gaze, mood: .Focused } }
+    Glance { gaze: around, mood: if person.stillness > SLEEPY_AFTER { .Sleepy } else { .Calm } }
+}
+
+priv fn Guest.look_around(guest: Guest, person: Silhouette) -> easel.Spot {
+    if person.stillness == 0.0 { return aim(easel.Spot { x: 0.0, y: 0.0 }, person.stride) }
+    let moment = guest.sight.tick / GLANCE_TICKS + person.seat
+    let search = Search { from: person.spot, reach: CHATTING_DISTANCE }
+    if moment % 3 != 0 {
+        if person.seat != guest.sight.seat { search.consider(guest.you.spot) }
+        for other in guest.silhouettes {
+            if other.seat != person.seat { search.consider(other.spot) }
+        }
+    }
+    search.gaze ?? easel.Spot { x: 0.9, y: 0.0 }.turned(moment.to_f32() * GOLDEN_TURN)
+}
+
+pub fn Silhouette.animate(mut person: Silhouette, before: Silhouette, seconds: f32) {
+    let is_walking = person.stride.distance(easel.Spot { x: 0.0, y: 0.0 }) > WALKING
+    person.stillness = if is_walking { 0.0 } else { before.stillness + seconds }
+    person.facing = if person.stride.x.abs() < 0.02 { before.facing } else { std.f32.signum(person.stride.x) }
+}
+
+pub fn Silhouette.settle(mut person: Silhouette, glance: Glance, share: f32) {
+    person.gaze = person.gaze.toward(glance.gaze, share)
+    person.mood = glance.mood
+}

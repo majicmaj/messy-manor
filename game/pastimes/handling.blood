@@ -2,7 +2,8 @@ namespace pastimes
 
 const LEVEL_ENOUGH: f32 = 0.07
 const STIFFNESS: f32 = 0.15
-const SWIPE_LENGTH: f32 = 1.0
+const SWIPE_LENGTH: f32 = 1.9
+const SPRING_BACK: f32 = 0.2
 const SPENT: f32 = -100.0
 
 pub fn Board.carry(mut board: Board, grip: Grip) {
@@ -106,6 +107,12 @@ pub fn Board.swipe(mut board: Board, grip: Grip) {
         board.items[next].done = true
         board.heat = SPENT
     }
+}
+
+pub fn Board.spring_back(mut board: Board) {
+    if board.is_down { return }
+    let .Some(next) = board.next_item() else { return }
+    board.items[next].amount += (1.0 - board.items[next].amount) * SPRING_BACK
 }
 
 pub fn Board.next_item(board: Board) -> Option<u64> {

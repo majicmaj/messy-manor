@@ -19,5 +19,7 @@
 - The browser plays the mini-game and the table checks place and time. Never let a mini-game decide anything else.
 - Pushing `main` deploys. Never add GitHub Actions or skip the hook. Keep the whole check under 30 seconds.
 - Fill the mini-game bar as the player works. Keep `Item.amount` moving and `Board.progress` does the rest.
+- A face shows only what its viewer already knows. Moods come from `Guest.glance_of` in `game/parlour/glances.blood`, and each mood is a row in `game/pastimes/faces.blood`.
+- Sounds are recipes in `web/src/sounds`, two takes each. Hear them at `/sounds` or with `node tools/sounds.mjs`. The game may only play a take the owner approved.
 - When a `Deed` changes, change `apps/browser/exports.blood` and `web/src/manor.ts` together.
 - Look up Blood syntax with `blood guide <topic>`. It is pre-alpha and changes often.

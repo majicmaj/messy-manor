@@ -1,0 +1,91 @@
+namespace pastimes
+
+const CLOTH_COLORS: [u32; 2] = [0xff8fb4, 0xfff0cc]
+const HEM_COLORS: [u32; 2] = [0xfff0cc, 0xff8fb4]
+const HEM: f32 = 0.32
+const CLOTH_INK: f32 = 0.13
+const SLATS: u32 = 20
+const SLAT_OVERLAP: f32 = 0.14
+const CURL: f32 = 0.9
+
+@derive(Copy)
+pub struct Sheet {
+    pub crease: easel.Spot
+    pub turn: f32
+    pub length: f32
+    pub breadth: f32
+    pub color: u64
+}
+
+priv fn Sheet.paint_slab(
+    sheet: Sheet,
+    mut canvas: easel.Canvas,
+    from: f32,
+    to: f32,
+    margin: f32,
+    paint: easel.Paint,
+) {
+    let center = easel.Spot { x: (from + to) / 2.0, y: 0.0 }.turned(sheet.turn)
+    canvas.stroke(easel.Stroke {
+        center: sheet.crease.moved(center.x, center.y),
+        width: (to - from).abs(),
+        height: sheet.breadth + margin * 2.0,
+        paint,
+        turn: sheet.turn,
+        roundness: 0.06,
+    })
+}
+
+pub fn Sheet.paint_flat(sheet: Sheet, mut canvas: easel.Canvas) {
+    let end = sheet.length
+    sheet.paint_slab(mut canvas, -0.05, end + CLOTH_INK, CLOTH_INK, easel.Paint.hex(INK_COLOR))
+    sheet.paint_slab(mut canvas, -0.05, end, 0.0, easel.Paint.hex(HEM_COLORS[sheet.color]))
+    sheet.paint_slab(mut canvas, -0.05, end - HEM, -HEM, easel.Paint.hex(CLOTH_COLORS[sheet.color]))
+}
+
+pub fn Sheet.paint_shade(sheet: Sheet, mut canvas: easel.Canvas, share: f32) {
+    let reach = sheet.length * std.f32.clamp(share * 1.5, 0.0, 1.0)
+    sheet.paint_slab(mut canvas, 0.0, reach, 0.0, easel.Paint.hex(INK_COLOR).faded(0.28))
+}
+
+pub fn Sheet.paint_flap(sheet: Sheet, mut canvas: easel.Canvas, share: f32) {
+    let step = sheet.length / SLATS.to_f32()
+    let along: f32 = 0.0
+    let lift: f32 = 0.0
+    for slat in 0..SLATS {
+        let outward = (slat.to_f32() + 0.5) / SLATS.to_f32()
+        let bend = std.f32.clamp(share * (1.0 + CURL) - CURL * (1.0 - outward), 0.0, 1.0) * 3.1416
+        let (sine, cosine) = std.f32.sin_cos(bend)
+        let next = along - cosine * step
+        lift += sine * step
+        let is_hem = (slat + 1).to_f32() * step > sheet.length - HEM
+        sheet.paint_slat(mut canvas, Slat { from: along, to: next, lift, cosine, is_hem })
+        along = next
+    }
+}
+
+@derive(Copy)
+priv struct Slat {
+    pub from: f32
+    pub to: f32
+    pub lift: f32
+    pub cosine: f32
+    pub is_hem: bool
+}
+
+priv fn Sheet.paint_slat(sheet: Sheet, mut canvas: easel.Canvas, slat: Slat) {
+    let raised = Sheet {
+        crease: sheet.crease.moved(0.0, -slat.lift * 0.5),
+        breadth: sheet.breadth * (1.0 + slat.lift * 0.035),
+        ..sheet
+    }
+    let forward: f32 = if slat.cosine > 0.0 { -1.0 } else { 1.0 }
+    let from = slat.from - forward * SLAT_OVERLAP
+    let color = if slat.cosine > 0.0 { sheet.color } else { 1 - sheet.color }
+    let light = if forward > 0.0 { std.f32.min(0.84 - slat.cosine * 0.16, 1.0) } else { 0.72 + slat.cosine * 0.28 }
+    let hem = easel.Paint.hex(HEM_COLORS[color]).dimmed(light)
+    raised.paint_slab(mut canvas, slat.from, slat.to + forward * CLOTH_INK, CLOTH_INK, easel.Paint.hex(INK_COLOR))
+    raised.paint_slab(mut canvas, from, slat.to, 0.0, hem)
+    if slat.is_hem { return }
+    raised.paint_slab(mut canvas, from, slat.to, -HEM, easel.Paint.hex(CLOTH_COLORS[color]).dimmed(light))
+}

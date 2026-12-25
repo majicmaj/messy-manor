@@ -17,3 +17,7 @@ pub fn Paint.hex(code: u32) -> Paint {
 }
 
 pub fn Paint.faded(paint: Paint, alpha: f32) -> Paint { Paint { alpha, ..paint } }
+
+pub fn Paint.dimmed(paint: Paint, light: f32) -> Paint {
+    Paint { red: paint.red * light, green: paint.green * light, blue: paint.blue * light, ..paint }
+}

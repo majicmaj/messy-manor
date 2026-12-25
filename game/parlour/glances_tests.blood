@@ -1,0 +1,31 @@
+namespace parlour
+
+priv fn guest_at(scene: str) -> Guest {
+    let guest = Guest.new()
+    if table.stage_scene(scene) is .Some(host) { guest.hear(host.report_for(0)) }
+    for _ in 0..30 { guest.glide(0.033) }
+    guest
+}
+
+test "faces show what the house is going through" {
+    assert guest_at("corpse").you.mood == .Shocked
+    assert guest_at("fire").you.mood == .Scared
+    assert guest_at("hearth").you.mood == .Happy
+    assert guest_at("murderer").you.mood == .Sly
+}
+
+test "a face never gives the murderer away to the household" {
+    let .Some(host) = table.stage_scene("full-house") else { assert false; return }
+    for seat in 0..host.game.people.len().to_u32() {
+        if host.game.people[seat].role == .Murderer { continue }
+        let guest = Guest.new()
+        guest.hear(host.report_for(seat))
+        guest.glide(0.033)
+        for silhouette in guest.silhouettes { assert silhouette.mood != .Sly }
+    }
+}
+
+test "eyes turn towards the body" {
+    let guest = guest_at("corpse")
+    assert guest.you.gaze.y < -0.8
+}

@@ -1,0 +1,117 @@
+namespace pastimes
+
+const FALL_SECONDS: f32 = 0.24
+const SLIDE_SECONDS: f32 = 0.18
+const LIFTED_SHARE: f32 = 0.5
+const LAYER_RISE: f32 = 0.24
+const CLOTH_CENTER: easel.Spot = easel.Spot { x: 0.0, y: 0.7 }
+
+@derive(Copy)
+priv struct Cloth {
+    pub center: easel.Spot
+    pub width: f32
+    pub height: f32
+    pub layers: u32
+}
+
+priv fn ease(share: f32) -> f32 {
+    let kept = std.f32.clamp(share, 0.0, 1.0)
+    kept * kept * (3.0 - 2.0 * kept)
+}
+
+pub fn Board.paint_cloth(board: Board, mut canvas: easel.Canvas) {
+    let cloth = Cloth { center: CLOTH_CENTER, width: 8.6, height: 7.6, layers: 1 }
+    for item in board.items {
+        if !item.done || item.age < FALL_SECONDS {
+            board.paint_folding(mut canvas, cloth, item)
+            return
+        }
+        cloth.fold(item)
+    }
+    cloth.paint_pile(mut canvas)
+}
+
+priv fn Board.paint_folding(board: Board, mut canvas: easel.Canvas, cloth: Cloth, item: Item) {
+    if item.done {
+        let fallen = LIFTED_SHARE + (1.0 - LIFTED_SHARE) * ease(item.age / FALL_SECONDS)
+        cloth.paint_fold(mut canvas, item.turn, fallen)
+        return
+    }
+    cloth.paint_fold(mut canvas, item.turn, (1.0 - item.amount) * LIFTED_SHARE + board.beckoning())
+    if item.amount > 0.9 { cloth.paint_chevrons(mut canvas, item.turn, board.idle) }
+}
+
+priv fn Board.beckoning(board: Board) -> f32 {
+    if board.is_down { 0.0 } else { 0.05 + std.f32.sin(board.idle.to_f32() * 0.13) * 0.04 }
+}
+
+priv fn Cloth.fold(mut cloth: Cloth, item: Item) {
+    let length = cloth.length_along(item.turn)
+    let left = 1.0 - ease((item.age - FALL_SECONDS) / SLIDE_SECONDS)
+    let shift = easel.Spot { x: length * 0.25 * left, y: 0.0 }.turned(item.turn)
+    cloth.center = cloth.center.moved(shift.x, shift.y)
+    if is_level(item.turn) { cloth.width *= 0.5 } else { cloth.height *= 0.5 }
+    cloth.layers += 1
+}
+
+priv fn is_level(turn: f32) -> bool { std.f32.cos(turn).abs() > 0.5 }
+
+priv fn Cloth.length_along(cloth: Cloth, turn: f32) -> f32 {
+    if is_level(turn) { cloth.width } else { cloth.height }
+}
+
+priv fn Cloth.sheet(cloth: Cloth, turn: f32, layer: u32) -> Sheet {
+    Sheet {
+        crease: cloth.center.moved(0.0, -LAYER_RISE * layer.to_f32()),
+        turn,
+        length: cloth.length_along(turn) * 0.5,
+        breadth: if is_level(turn) { cloth.height } else { cloth.width },
+        color: layer.to_u64() % 2,
+    }
+}
+
+priv fn Cloth.paint_pile(cloth: Cloth, mut canvas: easel.Canvas) {
+    for layer in 0..cloth.layers {
+        for turn in [0.0f32, 3.1416] { cloth.sheet(turn, layer).paint_flat(mut canvas) }
+    }
+}
+
+priv fn Cloth.paint_fold(cloth: Cloth, mut canvas: easel.Canvas, turn: f32, share: f32) {
+    let top = cloth.sheet(turn, cloth.layers)
+    for layer in 0..cloth.layers {
+        let sheet = cloth.sheet(turn, layer)
+        let flap = Sheet { crease: sheet.crease.toward(top.crease, share), ..sheet }
+        let is_top = layer + 1 == cloth.layers
+        if !is_top { flap.paint_flap(mut canvas, share) }
+        sheet.paint_flat(mut canvas)
+        if !is_top { continue }
+        if share > 0.1 { sheet.paint_shade(mut canvas, share) }
+        flap.paint_flap(mut canvas, share)
+    }
+}
+
+priv fn Cloth.paint_chevrons(cloth: Cloth, mut canvas: easel.Canvas, turn: f32, beat: u32) {
+    let sheet = cloth.sheet(turn, cloth.layers - 1)
+    let size = std.f32.min(std.f32.min(sheet.breadth, sheet.length) * 0.32, 0.95)
+    for rank in 0..3u32 {
+        let glow = std.f32.sin(beat.to_f32() * 0.2 - rank.to_f32() * 1.1) * 0.12 + 1.0
+        let ahead = easel.Spot { x: (rank.to_f32() - 1.0) * size * 1.15, y: 0.0 }.turned(turn)
+        paint_chevron(mut canvas, sheet.crease.moved(ahead.x, ahead.y), turn, size * glow)
+    }
+}
+
+priv fn paint_chevron(mut canvas: easel.Canvas, tip: easel.Spot, turn: f32, size: f32) {
+    for (spread, color) in [(0.26f32, INK_COLOR), (0.0f32, GLOW_COLOR)] {
+        for side in [-1.0f32, 1.0] {
+            let arm = easel.Spot { x: -size * 0.32, y: side * size * 0.32 }.turned(turn)
+            canvas.stroke(easel.Stroke {
+                center: tip.moved(arm.x, arm.y),
+                width: size * 1.2 + spread,
+                height: size * 0.34 + spread,
+                paint: easel.Paint.hex(color),
+                roundness: size * 0.15 + spread / 2.0,
+                turn: turn - side * 0.7854,
+            })
+        }
+    }
+}

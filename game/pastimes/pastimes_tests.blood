@@ -148,3 +148,12 @@ test "every look has a shape" {
         }
     }
 }
+
+test "a cloth let go too soon springs back open" {
+    let board = Board.set(.Wardrobe, 1)
+    let across = easel.Spot { x: 1.2, y: 0.0 }.turned(board.items[0].turn)
+    board.drag(CENTER, across)
+    assert board.items[0].amount < 0.5
+    for _ in 0..40 { board.tick() }
+    assert !board.items[0].done && board.items[0].amount > 0.99
+}

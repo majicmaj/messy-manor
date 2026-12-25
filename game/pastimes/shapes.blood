@@ -4,7 +4,7 @@ namespace pastimes
 pub enum Look {
     Shirt, Sock, Basket, Drum, Stain, Dust, Plate, Glass, Helm,
     Sponge, Duster, Egg, Grass, Mower, Book, Log, Hearth,
-    Match, Photo, Bottle, Duck, Weed, Fish, Tank, Arrow,
+    Match, Photo, Bottle, Duck, Weed, Fish, Tank,
     Pot, Block, Chest, Fork, Knife, Spoon, Tray, Dish, Switch,
     Flame, Hob, Drape, Bell, Basin, Fuses, Shelf, Coop, Tub, Table,
     Panel, Bed, Sofa, Tree, Flower, Window, Sconce, Clock, Piano, Candles, Barrel, Chair,
@@ -17,6 +17,7 @@ pub enum Look {
 }
 
 pub const TINT: u32 = 0x1000000
+pub const OUTLINED: u32 = 0x2000000
 
 @derive(Copy)
 pub struct Shape {
@@ -29,7 +30,7 @@ pub struct Shape {
     pub color: u32
 }
 
-pub const SHAPES: [Shape; 155] = [
+pub const SHAPES: [Shape; 151] = [
     Shape { look: .Shirt, x: 0.0, y: 0.1, width: 1.0, height: 1.3, round: 0.12, color: TINT },
     Shape { look: .Shirt, x: -0.65, y: -0.3, width: 0.5, height: 0.45, round: 0.12, color: TINT },
     Shape { look: .Shirt, x: 0.65, y: -0.3, width: 0.5, height: 0.45, round: 0.12, color: TINT },
@@ -107,10 +108,6 @@ pub const SHAPES: [Shape; 155] = [
     Shape { look: .Tank, x: 0.0, y: 0.0, width: 9.2, height: 7.0, round: 0.4, color: 0x7d9cc0 },
     Shape { look: .Tank, x: 0.0, y: 0.2, width: 8.7, height: 6.4, round: 0.3, color: 0x25a0e0 },
     Shape { look: .Tank, x: 0.0, y: 3.1, width: 8.7, height: 0.7, round: 0.2, color: 0xffd98a },
-    Shape { look: .Arrow, x: -0.2, y: 0.0, width: 0.9, height: 0.22, round: 0.04, color: 0xe0263c },
-    Shape { look: .Arrow, x: 0.2, y: 0.0, width: 0.26, height: 0.85, round: 0.04, color: 0xe0263c },
-    Shape { look: .Arrow, x: 0.4, y: 0.0, width: 0.22, height: 0.55, round: 0.04, color: 0xe0263c },
-    Shape { look: .Arrow, x: 0.58, y: 0.0, width: 0.18, height: 0.25, round: 0.04, color: 0xe0263c },
     Shape { look: .Pot, x: 0.0, y: 1.0, width: 1.7, height: 1.7, round: 0.2, color: 0xe0642c },
     Shape { look: .Pot, x: 0.0, y: 0.2, width: 2.1, height: 0.45, round: 0.1, color: 0xff8f4a },
     Shape { look: .Pot, x: 0.0, y: -0.9, width: 0.2, height: 1.8, round: 0.08, color: 0x3f9a3a },

@@ -24,7 +24,7 @@ pub struct Item {
     pub kind: u32 = 0
     pub pose: u32 = 0
     pub age: f32 = 0.0
-    pub is_outline: bool = false
+    pub mood: Mood = .Calm
 }
 
 @derive(Copy)

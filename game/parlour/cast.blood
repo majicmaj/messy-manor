@@ -11,8 +11,8 @@ pub fn paint_person(mut canvas: easel.Canvas, silhouette: Silhouette, presence: 
     canvas.stroke(easel.Stroke { center, width: 1.1, height: 0.4, paint: shade, roundness: 0.2 })
     let figure = pastimes.person(silhouette.seat, spot, PERSON_SIZE, lean)
     let look: pastimes.Look = if silhouette.alive { .Visitor } else { .Spectre }
-    let drift = easel.Spot { x: silhouette.facing, y: 0.0 }
-    pastimes.paint_character(mut canvas, pastimes.Item { look, age, drift, ..figure }, presence)
+    let Silhouette { gaze, mood, .. } = silhouette
+    pastimes.paint_character(mut canvas, pastimes.Item { look, age, drift: gaze, mood, ..figure }, presence)
     paint_pushed_tool(mut canvas, silhouette)
 }
 
