@@ -5,7 +5,7 @@ const STOREY: u32 = BAND_HEIGHT + CORRIDOR_HEIGHT + 2
 
 pub fn House.build(people: u32) -> House {
     let size = std.num.clamp(people, FEWEST_PEOPLE, MOST_PEOPLE)
-    let bands = std.text.split(plan_for(size), "|")
+    let bands = bands_for(size)
     let indoor_rows = bands.len().to_u32() * STOREY - CORRIDOR_HEIGHT
     let rows = indoor_rows + LAWN_HEIGHT + 1
     let columns = size * TILES_PER_PERSON / rows
@@ -31,8 +31,8 @@ priv fn House.lay_corridor(mut house: House, row: u32) {
     house.lay_area(Area { room: .Hall, column: 1, row, width: house.columns - 2, height: CORRIDOR_HEIGHT })
 }
 
-priv fn House.lay_band(mut house: House, letters: str, band: u32, bands: u32) {
-    let signs = [sign_for(letters.byte(index)) ?? 0 for index in 0..letters.len()]
+priv fn House.lay_band(mut house: House, letters: Vec<u8>, band: u32, bands: u32) {
+    let signs = [sign_for(letter) ?? 0 for letter in letters]
     let total = total_weight(signs)
     let row = band * STOREY + 1
     let passed: u32 = 0

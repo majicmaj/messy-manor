@@ -19,7 +19,7 @@ pub fn Tabletop.lay(sight: mystery.View, doing: mystery.Doing) -> Tabletop {
 }
 
 pub fn tabletop_scale(camera: Camera) -> f32 {
-    std.f32.min(camera.half_width * 1.9 / PANEL_WIDTH, camera.half_height * 1.64 / PANEL_HEIGHT)
+    std.f32.min(camera.half_width * 1.9 / PANEL_WIDTH, camera.half_height * 1.9 / PANEL_HEIGHT)
 }
 
 pub fn on_tabletop(camera: Camera, spot: easel.Spot) -> easel.Spot {

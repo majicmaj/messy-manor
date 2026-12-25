@@ -18,8 +18,8 @@ pub struct BoardPlan {
     pub tool: Option<Look> = .None
 }
 
-const DUSTING: Rule = .Wipe { reach: 1.0, effort: 1.6 }
-const SCRUBBING: Rule = .Wipe { reach: 1.2, effort: 7.0 }
+const DUSTING: Rule = .Wipe { reach: 1.4, effort: 1.6 }
+const SCRUBBING: Rule = .Wipe { reach: 1.6, effort: 5.0 }
 
 pub const BOARD_PLANS: [BoardPlan; 23] = [
     BoardPlan {
@@ -35,7 +35,7 @@ pub const BOARD_PLANS: [BoardPlan; 23] = [
         holder: .Some(.Plate), tool: .Some(.Sponge),
     },
     BoardPlan { fixture: .HenHouse, rule: .Catch, look: .Egg, count: 6, layout: .Rain, tool: .Some(.Basket) },
-    BoardPlan { fixture: .Lawn, rule: .Steer(9.0), look: .Grass, count: 42, layout: .Grid(7), tool: .Some(.Mower) },
+    BoardPlan { fixture: .Lawn, rule: .Steer(14.0), look: .Grass, count: 42, layout: .Grid(7), tool: .Some(.Mower) },
     BoardPlan {
         fixture: .Bookshelf, rule: .Carry, look: .Book, count: 5, layout: .Row,
         goal: .Ranks, holder: .Some(.Slot),
@@ -77,7 +77,7 @@ pub const BOARD_PLANS: [BoardPlan; 23] = [
         goal: .Slots, holder: .Some(.Slot),
     },
     BoardPlan {
-        fixture: .Armour, rule: DUSTING, look: .Dust, count: 12, layout: .Heap,
+        fixture: .Armour, rule: DUSTING, look: .Dust, count: 9, layout: .Heap,
         holder: .Some(.Helm), tool: .Some(.Duster),
     },
     BoardPlan {

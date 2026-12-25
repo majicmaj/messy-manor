@@ -25,7 +25,7 @@ priv fn Board.gesture_for(board: Board, item: Item) -> Gesture {
     let at = item.at
     match board.rule {
         .Carry => Gesture { from: at, to: item.home },
-        .Turn => Gesture { from: at, to: at.moved(-item.turn / TURN_PER_TILE, 0.0) },
+        .Turn => Gesture { from: handle_of(item), to: at.moved(HANDLE.x, HANDLE.y) },
         .Swipe => {
             let reach = easel.Spot { x: 1.3, y: 0.0 }.turned(item.turn)
             Gesture { from: at.moved(-reach.x, -reach.y), to: at.moved(reach.x, reach.y) }

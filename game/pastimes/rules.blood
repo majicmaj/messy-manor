@@ -36,10 +36,9 @@ priv fn Board.respond(mut board: Board, grip: Grip) {
         .Wipe { reach, effort } => board.wipe(grip, reach, effort),
         .Tap(regrows) => board.tap(grip, regrows),
         .Turn => board.level(grip),
-        .Pour => board.stop_pouring(),
         .Swipe => board.swipe(grip),
         .Spark => board.strike_match(grip),
-        .Catch | .Steer(_) => {},
+        .Catch | .Pour | .Steer(_) => {},
     }
 }
 

@@ -1,6 +1,8 @@
 namespace parlour
 
 const MAP_MARGIN: f32 = 0.05
+const ROOM_COLOR: u32 = 0x8076a4
+const LAWN_COLOR: u32 = 0x4c7a5c
 const LABEL_HEIGHT: f32 = 1.7
 
 @derive(Copy)
@@ -73,7 +75,7 @@ pub fn paint_plan(mut canvas: easel.Canvas, manor: house.House, is_labelled: boo
 }
 
 priv fn paint_room(mut canvas: easel.Canvas, area: house.Area, is_labelled: bool) {
-    patch_of(area).paint(mut canvas, room_paint(area.room).floor, easel.PLAIN)
+    patch_of(area).paint(mut canvas, if area.room == .Garden { LAWN_COLOR } else { ROOM_COLOR }, easel.PLAIN)
     if !is_labelled || area.room == .Hall { return }
     let middle = area.column.to_f32() + area.width.to_f32() / 2.0
     let center = easel.Spot { x: middle, y: area.row.to_f32() + area.height.to_f32() / 2.0 }

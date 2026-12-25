@@ -87,6 +87,20 @@ const PIECES: [Piece; 73] = [
     Piece { fixture: .NurseryPanel, look: .Panel, size: 1.0, turn: 0.07 },
 ]
 
+pub fn paint_usable(mut canvas: easel.Canvas, spot: house.FixtureSpot) {
+    let center = spot_of(spot.at)
+    for piece in PIECES {
+        if piece.fixture != spot.fixture { continue }
+        let at = center.moved(piece.x, piece.y)
+        let part = pastimes.Item { look: piece.look, at, start: at, home: at, size: piece.size, turn: piece.turn }
+        pastimes.paint_rim(mut canvas, part, GOAL_COLOR)
+    }
+    let outline = canvas.outline
+    canvas.outline = easel.THICK_OUTLINE
+    paint_fixture(mut canvas, spot)
+    canvas.outline = outline
+}
+
 pub fn paint_fixture(mut canvas: easel.Canvas, spot: house.FixtureSpot) {
     let center = spot_of(spot.at)
     for piece in PIECES {

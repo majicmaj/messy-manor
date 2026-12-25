@@ -1,6 +1,7 @@
 namespace parlour
 
-const PERSON_SIZE: f32 = 1.12
+const PERSON_SIZE: f32 = 1.2
+const RIM_COLOR: u32 = 0xffffff
 const STRIDE: f32 = 5.0
 
 const HATS: [pastimes.Look; 12] = [
@@ -18,15 +19,21 @@ pub fn paint_person(mut canvas: easel.Canvas, silhouette: Silhouette, presence: 
         look: if silhouette.alive { .Visitor } else { .Spectre }, tint: PEOPLE_COLORS[silhouette.seat],
         at: spot, start: spot, home: spot, size: PERSON_SIZE, turn: lean,
     }
-    pastimes.paint_item(mut canvas, figure, presence)
-    pastimes.paint_item(mut canvas, pastimes.Item { look: HATS[silhouette.seat], ..figure }, presence)
+    dress(mut canvas, figure, silhouette.seat, presence)
+}
+
+priv fn dress(mut canvas: easel.Canvas, figure: pastimes.Item, seat: u32, presence: f32) {
+    let hat = pastimes.Item { look: HATS[seat], ..figure }
+    if presence == 1.0 {
+        for part in [figure, hat] { pastimes.paint_rim(mut canvas, part, RIM_COLOR) }
+    }
+    for part in [figure, hat] { pastimes.paint_item(mut canvas, part, presence) }
 }
 
 pub fn paint_portrait(mut canvas: easel.Canvas, seat: u32, center: easel.Spot, size: f32) {
     let tint = PEOPLE_COLORS[seat]
     let figure = pastimes.Item { look: .Visitor, tint, at: center, start: center, home: center, size }
-    pastimes.paint_item(mut canvas, figure, 1.0)
-    pastimes.paint_item(mut canvas, pastimes.Item { look: HATS[seat], ..figure }, 1.0)
+    dress(mut canvas, figure, seat, 1.0)
 }
 
 pub fn paint_accomplice_mark(mut canvas: easel.Canvas, silhouette: Silhouette) {

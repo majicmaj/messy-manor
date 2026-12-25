@@ -20,6 +20,12 @@ pub const PLANS: [str; 9] = [
     "AENBL|DFYV|WKSC",
 ]
 
-pub fn plan_for(people: u32) -> str {
-    PLANS[std.num.clamp(people, FEWEST_PEOPLE, MOST_PEOPLE) - FEWEST_PEOPLE].clone()
+pub fn bands_for(people: u32) -> Vec<Vec<u8>> {
+    let plan = PLANS[std.num.clamp(people, FEWEST_PEOPLE, MOST_PEOPLE) - FEWEST_PEOPLE]
+    let bands: Vec<Vec<u8>> = [[]]
+    for index in 0..plan.len() {
+        let letter = plan.byte(index)
+        if letter == '|' { bands.push([]) } else { bands[bands.len() - 1].push(letter) }
+    }
+    bands
 }

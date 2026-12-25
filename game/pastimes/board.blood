@@ -2,6 +2,8 @@ namespace pastimes
 
 pub const HALF_BOARD: f32 = 5.0
 pub const TICK: f32 = 0.0333
+const FINGER_REACH: f32 = 2.2
+const DECOY_REACH: f32 = 0.8
 
 @derive(Copy)
 pub struct Item {
@@ -16,6 +18,7 @@ pub struct Item {
     pub drift: easel.Spot = easel.Spot { x: 0.0, y: 0.0 }
     pub done: bool = false
     pub decoy: bool = false
+    pub kind: u32 = 0
 }
 
 @derive(Copy)
@@ -75,10 +78,12 @@ pub fn Board.progress(board: Board) -> f32 {
 
 pub fn Board.item_under(board: Board, at: easel.Spot) -> Option<u64> {
     let nearest: Option<u64> = .None
-    let reach: f32 = 1.1
+    let reach = FINGER_REACH
     for index in 0..board.items.len() {
-        let distance = board.items[index].at.distance(at)
-        if !board.items[index].done && distance < reach {
+        let item = board.items[index]
+        let distance = item.at.distance(at)
+        let is_touched = !item.decoy || distance < DECOY_REACH
+        if !item.done && is_touched && distance < reach {
             nearest = .Some(index)
             reach = distance
         }

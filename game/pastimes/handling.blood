@@ -1,31 +1,58 @@
 namespace pastimes
 
-const HOME_REACH: f32 = 1.3
-const LEVEL_ENOUGH: f32 = 0.05
-const TURN_PER_TILE: f32 = 0.22
-const SWIPE_LENGTH: f32 = 1.6
+const HOME_REACH: f32 = 2.0
+const LEVEL_ENOUGH: f32 = 0.07
+const STIFFNESS: f32 = 0.15
+const SWIPE_LENGTH: f32 = 1.0
+const SPENT: f32 = -100.0
 
 pub fn Board.carry(mut board: Board, grip: Grip) {
     let .Some(held) = board.held else { return }
+    if !grip.was_down { return }
+    let at = board.items[held].at
+    board.items[held].at = at.moved(board.hand.x - grip.from.x, board.hand.y - grip.from.y)
+    if !board.is_down { board.put_down(held) }
+}
+
+priv fn Board.put_down(mut board: Board, held: u64) {
     let item = board.items[held]
-    if board.is_down {
-        board.items[held].at = board.hand
-    } else if grip.was_down {
-        item.done = board.hand.distance(item.home) < HOME_REACH
-        item.at = if item.done { item.home } else { item.start }
-        board.items[held] = item
+    let place = held
+    let reach = HOME_REACH
+    for index in 0..board.items.len() {
+        let distance = board.items[index].home.distance(item.at)
+        if board.welcomes(index, held) && distance < reach {
+            place = index
+            reach = distance
+        }
     }
+    let home = board.items[place].home
+    board.items[place].home = item.home
+    board.items[held].home = home
+    board.items[held].done = reach < HOME_REACH
+    board.items[held].at = if reach < HOME_REACH { home } else { item.start }
+}
+
+pub fn Board.welcomes(board: Board, place: u64, held: u64) -> bool {
+    !board.items[place].done && board.items[place].kind == board.items[held].kind
 }
 
 pub fn Board.level(mut board: Board, grip: Grip) {
     let .Some(held) = board.held else { return }
     let item = board.items[held]
-    if board.is_down && grip.was_down { item.turn += (board.hand.x - grip.from.x) * TURN_PER_TILE }
-    if !board.is_down && item.turn.abs() < LEVEL_ENOUGH * 2.0 { item.done = true }
-    if item.turn.abs() < LEVEL_ENOUGH { item.done = true }
-    if item.done { item.turn = 0.0 }
+    if board.is_down && grip.was_down { item.turn += turn_between(item.at, grip.from, board.hand) }
+    item.done = item.turn.abs() < LEVEL_ENOUGH
+    if item.done {
+        item.turn = 0.0
+        board.held = .None
+    }
     board.items[held] = item
-    if item.done { board.held = .None }
+}
+
+priv fn turn_between(pivot: easel.Spot, from: easel.Spot, to: easel.Spot) -> f32 {
+    let before = from.moved(-pivot.x, -pivot.y)
+    let after = to.moved(-pivot.x, -pivot.y)
+    let along = before.x * after.x + before.y * after.y
+    std.f32.atan2(before.x * after.y - before.y * after.x, along + STIFFNESS)
 }
 
 pub fn Board.wipe(mut board: Board, grip: Grip, reach: f32, effort: f32) {
@@ -75,7 +102,7 @@ pub fn Board.swipe(mut board: Board, grip: Grip) {
     board.heat += (board.hand.x - grip.from.x) * wanted.x + (board.hand.y - grip.from.y) * wanted.y
     if board.heat > SWIPE_LENGTH {
         board.items[next].done = true
-        board.heat = -SWIPE_LENGTH
+        board.heat = SPENT
     }
 }
 

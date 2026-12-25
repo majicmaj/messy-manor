@@ -12,7 +12,7 @@ pub fn paint_household(mut canvas: easel.Canvas, guest: Guest, eye: easel.Spot) 
     for lamp in 0..guest.manor.lamps.len().to_u32() { paint_dusk(mut canvas, guest, lamp) }
     canvas.outline = easel.THICK_OUTLINE
     for spot in guest.manor.fixtures {
-        if is_always_handy(guest.sight, spot.fixture) { paint_fixture(mut canvas, spot) }
+        if is_always_handy(guest.sight, spot.fixture) { paint_usable(mut canvas, spot) }
     }
     paint_lamps(mut canvas, guest, eye)
     paint_doors(mut canvas, guest, eye)

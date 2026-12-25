@@ -56,7 +56,7 @@ On Linux, install Clang 19 or later with lld, then set `BLOOD_CC` and `BLOOD_WAS
 - **The fireplace is an alibi.** Only a real guest can light it, and anyone who sees the glow knows that.
 - **Doors** slam shut at once but take a second to open. Close one behind you to slow whoever is chasing you. Nobody can see or strike through a closed door.
 - **Lamps** start dark in every room except the Foyer. Guests see about half as far in a dark room, and cannot see far into one. Anybody can switch a lamp on or off. Murderers see just as well in the dark.
-- **Thick outlines** mark the things you can use now. Everything else has a thin outline.
+- **Thick outlines** mark the things you can use now. Everything else has a thin outline and muted colours.
 - **Cut lights** shrinks what the guests can see until somebody mends the fuse box.
 - **A kitchen fire** spreads to the Foyer after 30 seconds. After 30 more it is over. Somebody must beat out each fire.
 - **Loose panels** form one loop through the house. A murderer behind a panel is hidden but cannot strike.

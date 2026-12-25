@@ -33,12 +33,21 @@ priv fn BoardPlan.lay_item(plan: BoardPlan, index: u32, rank: u32, mut random: s
         home: plan.home_of(at, index, rank),
         size: if plan.goal == .Ranks { rank_size(rank) } else { 1.0 },
         turn: plan.starting_turn(mut random),
+        kind: plan.kind_of(rank),
         amount: if plan.rule == .Pour { 0.0 } else { 1.0 },
         drift: if plan.layout == .Afloat { wander(mut random) } else { easel.Spot { x: 0.0, y: 0.0 } },
     }
 }
 
-priv fn rank_size(rank: u32) -> f32 { 0.55 + rank.to_f32() * 0.16 }
+priv fn BoardPlan.kind_of(plan: BoardPlan, rank: u32) -> u32 {
+    match plan.goal {
+        .Bins => rank % BINS,
+        .Ranks => rank,
+        .Stay | .Chest | .Slots => 0,
+    }
+}
+
+priv fn rank_size(rank: u32) -> f32 { 0.45 + rank.to_f32() * 0.14 }
 
 priv fn wander(mut random: std.rand.Rng) -> easel.Spot {
     easel.Spot { x: random.range_f32(-1.6, 1.6), y: random.range_f32(-0.8, 0.8) }
@@ -64,7 +73,7 @@ priv fn BoardPlan.place(plan: BoardPlan, index: u32, mut random: std.rand.Rng) -
         .Grid(columns) => {
             let rows = (plan.count + columns - 1) / columns
             let row = (index / columns).to_f32() - (rows - 1).to_f32() / 2.0
-            easel.Spot { x: spread(index % columns, columns), y: row * 6.6 / rows.to_f32() + 0.2 }
+            easel.Spot { x: spread(index % columns, columns), y: row * 7.8 / rows.to_f32() + 0.2 }
         },
         .Heap => plan.toss(index, mut random),
         .Rain => easel.Spot { x: random.range_f32(-3.6, 3.6), y: -4.4 - index.to_f32() * 2.4 },
@@ -77,12 +86,12 @@ priv fn spread(index: u32, count: u32) -> f32 { (index.to_f32() + 0.5) * 8.4 / c
 priv fn BoardPlan.toss(plan: BoardPlan, index: u32, mut random: std.rand.Rng) -> easel.Spot {
     let is_carried = plan.goal != .Stay
     let columns: u32 = if is_carried { 4 } else { 3 }
-    let gap: f32 = if is_carried { 2.1 } else { 1.8 }
-    let top: f32 = if is_carried { -2.9 } else { -1.9 }
+    let drop: f32 = if is_carried { 2.6 } else { 2.1 }
+    let top: f32 = if is_carried { -3.0 } else { -2.0 }
     let column = (index % columns).to_f32() - (columns - 1).to_f32() / 2.0
     let row = (index / columns).to_f32()
-    let across = column * gap + random.range_f32(-0.35, 0.35)
-    easel.Spot { x: across, y: top + row * gap + random.range_f32(-0.3, 0.3) }
+    let across = column * 2.1 + random.range_f32(-0.35, 0.35)
+    easel.Spot { x: across, y: top + row * drop + random.range_f32(-0.3, 0.3) }
 }
 
 priv fn BoardPlan.home_of(plan: BoardPlan, at: easel.Spot, index: u32, rank: u32) -> easel.Spot {

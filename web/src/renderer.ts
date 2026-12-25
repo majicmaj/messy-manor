@@ -6,6 +6,7 @@ import { FLOATS_PER_STROKE, StrokeLayer } from "./stroke-layer.ts";
 import { linkProgram, locateUniforms, requireContext, type Uniforms } from "./webgl.ts";
 
 const SHARPEST_PIXEL_RATIO = 2;
+const QUIET_VIVIDNESS = 0.36;
 const EVERYWHERE = 1e6;
 const PICTURE_PIXELS = 160;
 const PICTURES_ACROSS = 8;
@@ -15,7 +16,7 @@ export class Renderer {
   private readonly canvas: HTMLCanvasElement;
   private readonly gl: WebGL2RenderingContext;
   private readonly strokeProgram: WebGLProgram;
-  private readonly uniforms: Uniforms<"eye" | "halfView" | "atlasGrid" | "lampReach">;
+  private readonly uniforms: Uniforms<"eye" | "halfView" | "atlasGrid" | "lampReach" | "vividness">;
   private readonly atlasGrid: AtlasGrid;
   private readonly backdropLayer: StrokeLayer;
   private readonly frameLayer: StrokeLayer;
@@ -28,7 +29,13 @@ export class Renderer {
     this.canvas = canvas;
     this.gl = requireContext(canvas);
     this.strokeProgram = linkProgram(this.gl, strokeVertexSource, strokeFragmentSource);
-    this.uniforms = locateUniforms(this.gl, this.strokeProgram, ["eye", "halfView", "atlasGrid", "lampReach"]);
+    this.uniforms = locateUniforms(this.gl, this.strokeProgram, [
+      "eye",
+      "halfView",
+      "atlasGrid",
+      "lampReach",
+      "vividness",
+    ]);
     this.atlasGrid = uploadAtlas(this.gl, labels);
     this.backdropLayer = new StrokeLayer(this.gl);
     this.frameLayer = new StrokeLayer(this.gl);
@@ -54,11 +61,14 @@ export class Renderer {
     gl.clear(gl.COLOR_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
     this.frameLayer.upload(frame.floats.subarray(0, strokeFloats), gl.DYNAMIC_DRAW);
     this.useStrokes(frame.eyeX, frame.eyeY, frame.halfHeight);
+    gl.uniform1f(this.uniforms.vividness, QUIET_VIVIDNESS);
     this.backdropLayer.draw(0, backdrop.floorStrokes);
     this.shadowLayer.draw(frame, frame.floats.subarray(strokeFloats), this.aspect);
     this.useStrokes(frame.eyeX, frame.eyeY, frame.halfHeight);
     gl.uniform1f(this.uniforms.lampReach, frame.sightReach);
+    gl.uniform1f(this.uniforms.vividness, QUIET_VIVIDNESS);
     this.backdropLayer.draw(backdrop.floorStrokes, backdrop.wallStrokes);
+    gl.uniform1f(this.uniforms.vividness, 1);
     this.frameLayer.draw(0, frame.householdStrokes);
     gl.uniform1f(this.uniforms.lampReach, EVERYWHERE);
     this.frameLayer.draw(frame.householdStrokes, frame.worldStrokes + frame.overlayStrokes);
@@ -90,6 +100,7 @@ export class Renderer {
     gl.uniform2f(uniforms.halfView, halfHeight * aspect, halfHeight);
     gl.uniform2f(uniforms.atlasGrid, atlasGrid.columns, atlasGrid.rows);
     gl.uniform1f(uniforms.lampReach, EVERYWHERE);
+    gl.uniform1f(uniforms.vividness, 1);
   }
 
   private fitCanvas(): void {

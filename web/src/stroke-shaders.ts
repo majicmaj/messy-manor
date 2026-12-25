@@ -87,9 +87,11 @@ flat in vec4 strokePaint;
 flat in vec3 strokeShape;
 uniform vec2 eye;
 uniform float lampReach;
+uniform float vividness;
 uniform sampler2D atlas;
 out vec4 color;
 const vec3 INK = vec3(0.06, 0.03, 0.09);
+const vec3 QUIET = vec3(0.62, 0.58, 0.7);
 const vec3 SHADE = vec3(0.7, 0.62, 0.82);
 ${patternSource}
 float distanceAt(vec2 point) {
@@ -116,5 +118,6 @@ void main() {
   vec4 drawn = strokeShape.y >= 0.0 ? lettering() : inkedShape();
   float lamp = mix(1.0, 0.42, smoothstep(lampReach * 0.4, lampReach * 1.2, length(place - eye)));
   float alpha = strokePaint.a * drawn.a;
-  color = vec4(drawn.rgb * lamp * alpha, alpha);
+  vec3 tone = mix(QUIET * (0.36 + 0.56 * dot(drawn.rgb, vec3(0.3, 0.6, 0.1))), drawn.rgb, vividness);
+  color = vec4(tone * lamp * alpha, alpha);
 }`;

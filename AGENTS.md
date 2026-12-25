@@ -3,6 +3,8 @@
 - Run `pnpm check` before you finish. Run `pnpm check rules` while you work on Blood code.
 - Say it with a picture. Room names on the open map are the only words drawn in the house. The page uses one word at most. Guest names show only in the lobby.
 - Give a thick outline only to things the player can use now.
+- Keep the house quiet. The backdrop is muted in `web/src/renderer.ts`, and only people and usable things get full colour. People get a white rim and one colour from head to hat. Usable things get a gold rim.
+- Make every mini-game work with a thumb. Things move with the finger from wherever it lands, targets are forgiving, and the hand shows the first move.
 - Write no comments. Rename or split until the code explains itself.
 - Never raise a limit in `tools/quality/limits.mjs` to make a change pass.
 - Put rules in `game`. Keep `web` to input, WebGL and DOM.

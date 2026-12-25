@@ -3,11 +3,10 @@ namespace pastimes
 const FALL_PER_SECOND: f32 = 4.6
 const BASKET_LINE: f32 = 3.6
 const FILL_PER_SECOND: f32 = 0.6
-const FULL_ENOUGH: f32 = 0.68
 const REGROWTH_PER_SECOND: f32 = 0.12
-const STRIKING_LENGTH: f32 = 2.4
-const MATCH_SECONDS: f32 = 4.0
-const MOWER_REACH: f32 = 0.95
+const STRIKING_LENGTH: f32 = 1.5
+const MATCH_SECONDS: f32 = 7.0
+const MOWER_REACH: f32 = 1.2
 const MATCHBOX: easel.Spot = easel.Spot { x: 0.0, y: 3.6 }
 
 pub fn Board.drift(mut board: Board, regrows: bool) {
@@ -21,19 +20,10 @@ pub fn Board.drift(mut board: Board, regrows: bool) {
 
 pub fn Board.pour(mut board: Board) {
     let .Some(held) = board.held else { return }
-    let item = board.items[held]
-    item.amount += FILL_PER_SECOND * TICK
-    if item.amount > 1.0 {
-        item.amount = 0.0
-        board.held = .None
-    }
-    board.items[held] = item
-}
-
-pub fn Board.stop_pouring(mut board: Board) {
-    if board.is_down { return }
-    let .Some(held) = board.held else { return }
-    board.items[held].done = board.items[held].amount >= FULL_ENOUGH
+    board.items[held].amount += FILL_PER_SECOND * TICK
+    if board.items[held].amount < 1.0 { return }
+    board.items[held].done = true
+    board.held = .None
 }
 
 pub fn Board.let_fall(mut board: Board) {
@@ -43,7 +33,7 @@ pub fn Board.let_fall(mut board: Board) {
         let before = item.at.y
         item.at.y += FALL_PER_SECOND * TICK
         let has_landed = before < BASKET_LINE && item.at.y >= BASKET_LINE
-        if has_landed && (item.at.x - basket).abs() < 1.2 { item.done = true }
+        if has_landed && (item.at.x - basket).abs() < 1.6 { item.done = true }
         if item.at.y > HALF_BOARD { item.at.y = -HALF_BOARD - 3.0 }
     }
 }
@@ -62,7 +52,7 @@ pub fn Board.mow(mut board: Board, pace: f32) {
 pub fn Board.strike_match(mut board: Board, grip: Grip) {
     if board.heat > 0.0 || !board.is_down { return }
     if !grip.was_down { board.struck = 0.0 }
-    if grip.was_down && board.hand.distance(MATCHBOX) < 2.2 { board.struck += grip.from.distance(board.hand) }
+    if grip.was_down && board.hand.distance(MATCHBOX) < 2.8 { board.struck += grip.from.distance(board.hand) }
     if board.struck > STRIKING_LENGTH {
         board.heat = 1.0
         board.struck = 0.0
@@ -73,6 +63,6 @@ pub fn Board.burn(mut board: Board) {
     if board.heat <= 0.0 { return }
     board.heat -= TICK / MATCH_SECONDS
     for item in mut board.items {
-        if item.at.distance(board.hand) < 0.9 { item.done = true }
+        if item.at.distance(board.hand) < 1.4 { item.done = true }
     }
 }

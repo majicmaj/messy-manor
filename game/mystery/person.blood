@@ -3,7 +3,7 @@ namespace mystery
 pub const NAMES: [str; 12] = [
     "Lady Rosewood", "Major Moss", "Doctor Slate", "Madame Violet",
     "Baron Amber", "Miss Teal", "Captain Coral", "Nanny Ivory",
-    "Reverend Plum", "Cousin Sky", "Colonel Copper", "Countess Lilac",
+    "Reverend Pink", "Cousin Sky", "Colonel Copper", "Countess Lime",
 ]
 
 @derive(Copy, Eq, Show, bind.Pack)

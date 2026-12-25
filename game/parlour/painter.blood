@@ -39,9 +39,7 @@ priv fn paint_goals(mut canvas: easel.Canvas, manor: house.House, sight: mystery
         let paint = easel.Paint.hex(marker)
         canvas.disc(center, HALO_SIZE, paint.faded(0.35))
         canvas.disc(center, HALO_SIZE * 0.78, paint.faded(0.5))
-        canvas.outline = easel.THICK_OUTLINE
-        paint_fixture(mut canvas, fixture)
-        canvas.outline = easel.USUAL_OUTLINE
+        paint_usable(mut canvas, fixture)
         pastimes.paint_ornament(mut canvas, .Badge, center.moved(0.0, bounce - BADGE_RISE), 1.0, 0.0, 0)
     }
 }
