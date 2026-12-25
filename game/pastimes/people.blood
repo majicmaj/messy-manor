@@ -26,6 +26,7 @@ pub fn paint_character(mut canvas: easel.Canvas, figure: Item, presence: f32) {
 
 pub fn paint_dressed(mut canvas: easel.Canvas, figure: Item, presence: f32) {
     for part in [figure, figure.hat()] { paint_item(mut canvas, part, presence) }
+    if figure.look != .Fallen { paint_eyes(mut canvas, figure, presence) }
 }
 
 priv fn Item.hat(figure: Item) -> Item { Item { look: HATS[figure.kind], ..figure } }

@@ -15,9 +15,6 @@ pub fn open_scene(name: [u8]) -> u64 {
     std.hot.box_new(Session.hosting(move host))
 }
 
-@export("manor_close")
-pub fn close(handle: u64) { std.hot.box_drop<Session>(handle) }
-
 @export("manor_order")
 pub fn give_order(handle: u64, push_x: i32, push_y: i32, deed: u32, choice: u32, mut out: [u8]) -> u32 {
     let session = std.hot.box_take<Session>(handle)

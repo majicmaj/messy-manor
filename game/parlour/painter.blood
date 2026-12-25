@@ -17,7 +17,8 @@ pub fn paint_people(mut canvas: easel.Canvas, guest: Guest, eye: easel.Spot) {
     let everyone: Vec<Silhouette> = [yourself]
     for person in guest.silhouettes { step_into_line(mut everyone, person) }
     for person in everyone {
-        paint_person(mut canvas, person, if person.seat == yourself.seat { presence_of(guest.sight) } else { 1.0 })
+        let presence = if person.seat == yourself.seat { presence_of(guest.sight) } else { 1.0 }
+        paint_person(mut canvas, person, presence, guest.sight.tick.to_f32() / mystery.TICKS_PER_SECOND.to_f32())
     }
     for person in guest.silhouettes {
         if guest.sight.roster[person.seat].known_murderer { paint_accomplice_mark(mut canvas, person) }

@@ -18,5 +18,6 @@
 - A chore that covers ground happens in the house itself. Give it a `TRAILS` row in `game/house/trails.blood` instead of a `BOARD_PLANS` row. The table decides what has been swept.
 - The browser plays the mini-game and the table checks place and time. Never let a mini-game decide anything else.
 - Pushing `main` deploys. Never add GitHub Actions or skip the hook. Keep the whole check under 30 seconds.
+- Fill the mini-game bar as the player works. Keep `Item.amount` moving and `Board.progress` does the rest.
 - When a `Deed` changes, change `apps/browser/exports.blood` and `web/src/manor.ts` together.
 - Look up Blood syntax with `blood guide <topic>`. It is pre-alpha and changes often.

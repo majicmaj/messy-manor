@@ -1,5 +1,7 @@
 namespace pastimes
 
+const GAUGE_EASE: f32 = 0.25
+
 @derive(Copy, Eq, Show)
 pub enum Rule {
     Carry
@@ -45,6 +47,7 @@ priv fn Board.respond(mut board: Board, grip: Grip) {
 
 pub fn Board.tick(mut board: Board) {
     board.idle += 1
+    board.gauge += (board.progress() - board.gauge) * GAUGE_EASE
     for item in mut board.items {
         if item.done { item.age += TICK }
     }

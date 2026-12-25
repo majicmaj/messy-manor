@@ -19,6 +19,7 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261217.1",
+    "binaryen": "^134.0.0",
     "esbuild": "^0.28.2",
     "oxc-parser": "^0.164.0",
     "oxfmt": "^0.84.0",

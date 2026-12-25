@@ -3,7 +3,7 @@ namespace parlour
 const PERSON_SIZE: f32 = 1.2
 const STRIDE: f32 = 5.0
 
-pub fn paint_person(mut canvas: easel.Canvas, silhouette: Silhouette, presence: f32) {
+pub fn paint_person(mut canvas: easel.Canvas, silhouette: Silhouette, presence: f32, age: f32) {
     let spot = silhouette.spot.moved(0.0, -0.18)
     let lean = std.f32.sin((spot.x + spot.y) * STRIDE) * 0.09
     let shade = easel.Paint.hex(INK_COLOR).faded(presence * 0.4)
@@ -11,7 +11,8 @@ pub fn paint_person(mut canvas: easel.Canvas, silhouette: Silhouette, presence: 
     canvas.stroke(easel.Stroke { center, width: 1.1, height: 0.4, paint: shade, roundness: 0.2 })
     let figure = pastimes.person(silhouette.seat, spot, PERSON_SIZE, lean)
     let look: pastimes.Look = if silhouette.alive { .Visitor } else { .Spectre }
-    pastimes.paint_character(mut canvas, pastimes.Item { look, ..figure }, presence)
+    let drift = easel.Spot { x: silhouette.facing, y: 0.0 }
+    pastimes.paint_character(mut canvas, pastimes.Item { look, age, drift, ..figure }, presence)
     paint_pushed_tool(mut canvas, silhouette)
 }
 
@@ -20,5 +21,6 @@ pub fn paint_portrait(mut canvas: easel.Canvas, seat: u32, center: easel.Spot, s
 }
 
 pub fn paint_accomplice_mark(mut canvas: easel.Canvas, silhouette: Silhouette) {
-    pastimes.paint_ornament(mut canvas, .Knife, silhouette.spot.moved(0.62, -0.5), 0.6, 0.5, 0)
+    let hand = silhouette.spot.moved(silhouette.facing * 0.8, 0.0)
+    pastimes.paint_ornament(mut canvas, .Knife, hand, 0.7, silhouette.facing * 0.3, 0)
 }

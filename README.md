@@ -63,7 +63,7 @@ On Linux, install Clang 19 or later with lld, then set `BLOOD_CC` and `BLOOD_WAS
 - **Murderous bots** work through a chore list of their own and spend as long on each chore as a guest would. Their chores never fill the bar.
 - **A murder** plays a two-second scene for the victim, who learns who did it. Anybody who sees it gets a burst and a flying hat. Nobody else is told.
 - **Meetings** show where and when you last saw each person. Only your own sightings appear. Once voting ends, everyone sees who voted for whom.
-- **Ghosts** see everything and drift through walls. They finish their chores, mend the fuse and beat out fires. They can also work doors and lamps, even from inside a wall, to get in the way of a murderer, but must rest 6 seconds after each. They cannot ring the bell.
+- **Ghosts** see everything, including who holds the knife, and drift through walls. Only other ghosts can see them. They finish their chores, mend the fuse and beat out fires. They can also work doors and lamps, even from inside a wall, to get in the way of a murderer, but must rest 6 seconds after each. They cannot ring the bell.
 - **The lawn** runs along the back of the house, with doors from the bottom row of rooms. It is open, so people can see you from afar.
 - **The house grows with the party,** from 6 rooms to 14, so everyone has about the same space. Each size always gets the same plan.
 

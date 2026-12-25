@@ -48,6 +48,7 @@ pub struct Board {
     pub is_can_held: bool
     pub held: Option<u64>
     pub heat: f32
+    pub gauge: f32
     pub struck: f32
     pub idle: u32
 }
@@ -71,6 +72,7 @@ pub fn Board.set(fixture: house.Fixture, seed: u32) -> Board {
         is_can_held: false,
         held: .None,
         heat: 0.0,
+        gauge: 0.0,
         struck: 0.0,
         idle: HINT_AFTER,
     }
@@ -92,12 +94,17 @@ pub fn Board.is_settled(board: Board) -> bool {
     true
 }
 
+priv fn Board.share_done(board: Board, item: Item) -> f32 {
+    std.f32.clamp(if board.rule is .Pour | .Brew { item.amount } else { 1.0 - item.amount }, 0.0, 1.0)
+}
+
 pub fn Board.progress(board: Board) -> f32 {
     let done: f32 = 0.0
     let total: f32 = 0.0
     for item in board.items {
-        if !item.decoy { total += 1.0 }
-        if item.done { done += 1.0 }
+        if item.decoy { continue }
+        total += 1.0
+        done += if item.done { 1.0 } else { board.share_done(item) }
     }
     if total == 0.0 { 1.0 } else { done / total }
 }

@@ -11,7 +11,8 @@ pub enum Look {
     Bookcase, Spectre, Hand, Bulb, Door, Broom, Envelope, Robot, Lamp, Badge, Splat,
     Visitor, Fallen, SunHat, PeakedCap, Bowler, Turban, TopHat, Bow,
     Hen, Bubble, Plank, Can, Cabinet, Lid, Snapshot,
-    Vacuum, Kettle, TeaBag, Jug, Sugar,
+    Vacuum, Kettle, TeaBag, Jug, Sugar, Trousers, Dress, Towel, Bloomers,
+    Planter, Daisy, Cactus, Flytrap, Tulip, Bonsai,
     CaptainCap, Bonnet, ClericHat, Boater, Topee, Tiara,
 }
 

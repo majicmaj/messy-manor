@@ -1,6 +1,7 @@
 namespace pastimes
 
-const PETAL_COLORS: [u32; 3] = [0xff70c8, 0xf0243c, 0x40b8ff]
+const PLANTS: [Look; 5] = [.Daisy, .Cactus, .Flytrap, .Tulip, .Bonsai]
+const PETAL_COLORS: [u32; 4] = [0xff70c8, 0xffb01f, 0x40b8ff, 0xf0243c]
 const CAN_SPOUT: f32 = -1.3
 const SPOUT_REACH: f32 = 1.3
 const LOWEST_POUR: f32 = 1.6
@@ -32,10 +33,12 @@ pub fn Board.pour(mut board: Board) {
 }
 
 pub fn paint_growing(mut canvas: easel.Canvas, item: Item) {
+    let thirst = 1.0 - std.f32.min(item.amount, 1.0)
+    let size = item.popped().size * (1.0 - thirst * 0.45)
+    let droop = thirst * std.f32.signum(item.at.x - 0.1) * 0.4
+    let tint = PETAL_COLORS[item.pose.to_u64() % PETAL_COLORS.len()]
+    paint_ornament(mut canvas, PLANTS[item.pose.to_u64() % PLANTS.len()], item.at, size, droop, tint)
     paint_item(mut canvas, item, 1.0)
-    let bloom = item.at.moved(0.0, -1.2 - item.amount * 1.2)
-    let tint = PETAL_COLORS[(item.at.x.abs() + item.at.x).to_u32() % 3]
-    paint_ornament(mut canvas, .Flower, bloom, 0.5 + item.popped().size * item.amount * 3.4, 0.0, tint)
 }
 
 pub fn Board.paint_can(board: Board, mut canvas: easel.Canvas) {

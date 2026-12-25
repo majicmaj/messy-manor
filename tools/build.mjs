@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
-import { projectRoot, run } from "./toolchain.mjs";
+import { projectRoot, runAside } from "./toolchain.mjs";
 
 const DOWNLOAD_BUDGET_BYTES = 100 * 1024;
 const styleSheets = [
@@ -21,9 +21,18 @@ const siteFolder = join(outputFolder, "site");
 const hostFolder = join(outputFolder, "host");
 const bundling = { bundle: true, minify: true, format: "esm", write: false };
 
-function buildModule(entry, path) {
-  run("blood", "build", entry, "--target", "wasm32-unknown-unknown", "--emit", "cdylib", "--opt", "z", "-o", path);
-  return readFileSync(path);
+const moduleOptions = ["--target", "wasm32-unknown-unknown", "--emit", "cdylib", "--opt", "z"];
+const slimming = ["--all-features", "--strip-debug", "--strip-producers", "--low-memory-unused", "-Oz"];
+
+const buildModule = (entry, path) => runAside("blood", "build", entry, ...moduleOptions, "-o", path);
+
+async function buildModules(gamePath, roomPath) {
+  await buildModule("browser.root", gamePath);
+  await Promise.all([
+    runAside("node_modules/.bin/wasm-opt", gamePath, ...slimming, "-o", gamePath),
+    buildModule("room.root", roomPath),
+  ]);
+  return [gamePath, roomPath].map((path) => readFileSync(path));
 }
 
 async function bundleScript(entry, options) {
@@ -57,8 +66,7 @@ function weigh(page, game) {
 export async function buildEverything() {
   rmSync(outputFolder, { recursive: true, force: true });
   for (const folder of [siteFolder, hostFolder]) mkdirSync(folder, { recursive: true });
-  const game = buildModule("browser.root", join(outputFolder, "manor.wasm"));
-  const room = buildModule("room.root", join(hostFolder, "room.wasm"));
+  const [game, room] = await buildModules(join(outputFolder, "manor.wasm"), join(hostFolder, "room.wasm"));
   const gameFile = `/manor-${digest(game)}.wasm`;
   const define = { EDITION: JSON.stringify(digest(game, room)), GAME_FILE: JSON.stringify(gameFile) };
   const page = await composePage(await bundleScript("web/src/main.ts", { target: "safari16", define }), gameFile);

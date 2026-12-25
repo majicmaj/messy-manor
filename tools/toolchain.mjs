@@ -1,4 +1,5 @@
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
+import { once } from "node:events";
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
@@ -25,6 +26,12 @@ function start(command, parameters, stdio) {
 
 export function run(command, ...parameters) {
   const { status } = start(command, parameters, "inherit");
+  if (status !== 0) process.exit(status ?? 1);
+}
+
+export async function runAside(command, ...parameters) {
+  const child = spawn(command, parameters, { cwd: projectRoot, env: toolchainEnvironment(), stdio: "inherit" });
+  const [status] = await once(child, "exit");
   if (status !== 0) process.exit(status ?? 1);
 }
 

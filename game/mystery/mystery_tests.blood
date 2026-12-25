@@ -175,3 +175,24 @@ test "only the victim learns who struck, and ballots stay secret until the verdi
     game.close_ballot()
     assert game.view_for(victim).roster[murderer].accused == .Some(2)
 }
+
+priv fn haunted(seed: u64) -> (Match, Vec<u32>) {
+    let game = started(seed)
+    let murderer = murderer_of(game)
+    let ghosts = [seat for seat in 0..USUAL_PEOPLE if seat != murderer][0..2].to_vec()
+    for person in mut game.people { person.at = game.house.spot_of(.Bell).at }
+    for ghost in ghosts { game.people[ghost].alive = false }
+    (game, ghosts)
+}
+
+test "ghosts are seen by ghosts only, and they know who holds the knife" {
+    let (game, ghosts) = haunted(4)
+    let murderer = murderer_of(game)
+    for seat in 0..USUAL_PEOPLE {
+        let sight = game.view_for(seat)
+        let is_ghost = ghosts.contains(seat)
+        let seen = [person.seat for person in sight.people if !person.alive]
+        assert seen.is_empty() != is_ghost
+        assert sight.roster[murderer].known_murderer == (is_ghost || seat == murderer)
+    }
+}

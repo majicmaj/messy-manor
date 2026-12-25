@@ -40,6 +40,7 @@ pub fn Board.level(mut board: Board, grip: Grip) {
     let item = board.items[held]
     if board.is_down && grip.was_down { item.turn += turn_between(item.at, grip.from, board.hand) }
     item.done = item.turn.abs() < LEVEL_ENOUGH
+    item.amount = item.turn.abs() / STARTING_TILT
     if item.done {
         item.turn = 0.0
         board.held = .None
@@ -100,6 +101,7 @@ pub fn Board.swipe(mut board: Board, grip: Grip) {
     if !board.is_down || !grip.was_down { return }
     let wanted = easel.Spot { x: 1.0, y: 0.0 }.turned(board.items[next].turn)
     board.heat += (board.hand.x - grip.from.x) * wanted.x + (board.hand.y - grip.from.y) * wanted.y
+    board.items[next].amount = 1.0 - std.f32.clamp(board.heat / SWIPE_LENGTH, 0.0, 1.0)
     if board.heat > SWIPE_LENGTH {
         board.items[next].done = true
         board.heat = SPENT

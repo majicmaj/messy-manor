@@ -39,7 +39,7 @@ pub fn Tabletop.paint(tabletop: Tabletop, mut canvas: easel.Canvas, camera: Came
     paint_panel(mut canvas)
     pastimes.paint_board(mut canvas, tabletop.board)
     tabletop.board.paint_hint(mut canvas)
-    paint_progress(mut canvas, tabletop.board.progress())
+    paint_progress(mut canvas, tabletop.board.gauge)
     canvas.frame(center, 1.0)
 }
 

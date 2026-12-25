@@ -110,7 +110,7 @@ priv fn Match.roster_entry(game: Match, viewer: Person, seat: u32) -> RosterEntr
     let person = game.people[seat]
     let revealed = game.phase is .Over(_)
     let banished = game.phase is .Verdict { banished, .. } && banished == .Some(seat)
-    let shares_secret = viewer.role == .Murderer || revealed || banished
+    let shares_secret = viewer.role == .Murderer || !viewer.alive || revealed || banished
     RosterEntry {
         known_dead: person.mourned || (revealed && !person.alive),
         voted: person.ballot != .Undecided,

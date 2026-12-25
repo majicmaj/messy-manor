@@ -11,6 +11,8 @@ const UPPER_SHELF: f32 = -0.5
 const LOWER_SHELF: f32 = 3.3
 const TOYS: [Look; 3] = [.Block, .Duck, .Block]
 const HEIRLOOMS: [Look; 4] = [.Clock, .Candles, .Lamp, .Bell]
+pub const STARTING_TILT: f32 = 0.24
+const LAUNDRY: [Look; 6] = [.Shirt, .Trousers, .Dress, .Sock, .Towel, .Bloomers]
 const QUARTER_TURN: f32 = 1.5708
 
 pub fn BoardPlan.lay_items(plan: BoardPlan, mut random: std.rand.Rng) -> Vec<Item> {
@@ -18,7 +20,10 @@ pub fn BoardPlan.lay_items(plan: BoardPlan, mut random: std.rand.Rng) -> Vec<Ite
     if plan.rule != .Brew { random.shuffle(mut order) }
     let album = random.below(5).to_u32()
     let items = [plan.lay_item(index, order[index], mut random) for index in 0..plan.count]
-    for item in mut items { item.pose += album }
+    for item in mut items {
+        item.pose += album
+        if item.look is .Shirt | .Sock { item.look = LAUNDRY[item.pose.to_u64() % LAUNDRY.len()] }
+    }
     if plan.layout == .Afloat {
         for _ in 0..DECOYS {
             let at = plan.place(0, mut random)
@@ -82,10 +87,7 @@ priv fn wander(mut random: std.rand.Rng) -> easel.Spot {
 
 priv fn BoardPlan.starting_turn(plan: BoardPlan, rank: u32, mut random: std.rand.Rng) -> f32 {
     match plan.rule {
-        .Turn => {
-            let tilt = random.range_f32(0.16, 0.3)
-            if random.below(2) == 0 { tilt } else { -tilt }
-        },
+        .Turn => if random.below(2) == 0 { STARTING_TILT } else { -STARTING_TILT },
         .Swipe => (rank % 2 + random.below(2).to_u32() * 2).to_f32() * QUARTER_TURN,
         _ => 0.0,
     }
@@ -114,7 +116,7 @@ priv fn BoardPlan.row_height(plan: BoardPlan) -> f32 {
         .Book | .Duck => 0.0,
         .Snapshot => 0.2,
         .Log => 1.6,
-        .Pot => 2.0,
+        .Planter => 2.0,
         .TeaBag => -2.9,
         _ => -2.6,
     }
