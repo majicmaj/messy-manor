@@ -27,7 +27,7 @@ export function askForInvitation(root: HTMLElement): Promise<Invitation> {
       button("Play with bots", "primary", true, () => choose({ kind: "alone" })),
       roomInput,
       button("Play with friends", "", true, () => choose({ kind: "together", room: tidyRoomCode(roomInput.value) })),
-      element("p", "quiet hint", "Walk with WASD or by dragging. E uses, 1 2 3 answer."),
+      element("p", "quiet hint", "Walk with WASD or by dragging. E uses, M opens the map."),
     );
     root.append(menu);
   });

@@ -1,0 +1,46 @@
+namespace mystery
+
+pub fn Match.can_sabotage(game: Match, seat: u32) -> bool {
+    let is_calm = !game.blackout && game.blazes.is_empty()
+    is_calm && game.people[seat].is_living_murderer() && game.tick >= game.sabotage_ready_at
+}
+
+pub fn Match.cut_lights(mut game: Match, seat: u32) {
+    if game.can_sabotage(seat) { game.blackout = true }
+}
+
+pub fn Match.start_fire(mut game: Match, seat: u32) {
+    if !game.can_sabotage(seat) { return }
+    game.blazes.push(.Stove)
+    game.has_fire_spread = false
+    game.fire_ends_at = game.tick + FIRE_SPREAD
+}
+
+pub fn Match.advance_fire(mut game: Match) {
+    if game.blazes.is_empty() || game.tick < game.fire_ends_at { return }
+    if game.has_fire_spread {
+        game.phase = .Over(.Murderers)
+        return
+    }
+    game.blazes.push(.Curtains)
+    game.has_fire_spread = true
+    game.fire_ends_at = game.tick + FIRE_SPREAD
+}
+
+pub fn Match.mend_fuse(mut game: Match) {
+    game.blackout = false
+    game.sabotage_ready_at = game.tick + SABOTAGE_REST
+    game.abandon(.Fuse)
+}
+
+pub fn Match.douse(mut game: Match, fixture: house.Fixture) {
+    game.blazes.retain { blaze => blaze != fixture }
+    game.sabotage_ready_at = game.tick + SABOTAGE_REST
+    game.abandon(.Blaze(fixture))
+}
+
+pub fn Match.calm_down(mut game: Match) {
+    game.blackout = false
+    game.blazes.clear()
+    game.sabotage_ready_at = game.tick + SABOTAGE_REST
+}

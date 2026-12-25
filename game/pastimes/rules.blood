@@ -1,0 +1,54 @@
+namespace pastimes
+
+@derive(Copy, Eq, Show)
+pub enum Rule {
+    Carry
+    Wipe { reach: f32, effort: f32 }
+    Steer { pace: f32 }
+    Tap { regrows: bool }
+    Turn
+    Pour
+    Swipe
+    Catch
+    Spark
+}
+
+@derive(Copy)
+pub struct Grip {
+    pub from: easel.Spot
+    pub was_down: bool
+}
+
+pub fn Board.touch(mut board: Board, touch: Touch) {
+    let grip = Grip { from: board.hand, was_down: board.is_down }
+    board.is_down = touch.is_down
+    board.tool_target = touch.at
+    if !(board.rule is .Steer(_)) { board.hand = touch.at }
+    if !grip.was_down && touch.is_down { board.held = board.item_under(touch.at) }
+    board.respond(grip)
+    if !touch.is_down { board.held = .None }
+}
+
+priv fn Board.respond(mut board: Board, grip: Grip) {
+    match board.rule {
+        .Carry => board.carry(grip),
+        .Wipe { reach, effort } => board.wipe(grip, reach, effort),
+        .Tap(regrows) => board.tap(grip, regrows),
+        .Turn => board.level(grip),
+        .Pour => board.stop_pouring(),
+        .Swipe => board.swipe(grip),
+        .Spark => board.strike_match(grip),
+        .Catch | .Steer(_) => {},
+    }
+}
+
+pub fn Board.tick(mut board: Board) {
+    match board.rule {
+        .Tap(regrows) => board.drift(regrows),
+        .Pour => board.pour(),
+        .Catch => board.let_fall(),
+        .Steer(pace) => board.mow(pace),
+        .Spark => board.burn(),
+        .Carry | .Wipe { .. } | .Turn | .Swipe => {},
+    }
+}

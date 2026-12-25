@@ -3,7 +3,7 @@ layout(location = 0) in vec2 corner;
 layout(location = 1) in vec2 center;
 layout(location = 2) in vec2 size;
 layout(location = 3) in vec4 paint;
-layout(location = 4) in vec2 shape;
+layout(location = 4) in vec3 shape;
 uniform vec2 eye;
 uniform vec2 halfView;
 uniform vec2 atlasGrid;
@@ -16,10 +16,11 @@ void main() {
   fromCenter = corner * size;
   halfSize = size * 0.5;
   strokePaint = paint;
-  strokeShape = shape;
+  strokeShape = shape.xy;
   vec2 cell = vec2(mod(shape.y, atlasGrid.x), floor(shape.y / atlasGrid.x));
   atlasPoint = (cell + corner + 0.5) / atlasGrid;
-  vec2 view = (center + fromCenter - eye) / halfView;
+  mat2 turned = mat2(cos(shape.z), sin(shape.z), -sin(shape.z), cos(shape.z));
+  vec2 view = (center + turned * fromCenter - eye) / halfView;
   gl_Position = vec4(view.x, -view.y, 0.0, 1.0);
 }`;
 

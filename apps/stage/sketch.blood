@@ -2,13 +2,13 @@ namespace stage
 
 pub fn sketch(game: mystery.Match) -> str {
     let picture = std.bytes.Bytes.new()
-    for row in 0..house.ROWS {
-        for column in 0..house.COLUMNS { picture.push_byte(glyph_at(game, column, row)) }
+    for row in 0..game.house.rows {
+        for column in 0..game.house.columns { picture.push_byte(glyph_at(game, column, row)) }
         picture.push_byte('\n')
     }
     let drawing = picture.to_str() ?? ""
     let phase = std.text.show(game.phase)
-    "$drawing\ntick ${game.tick}  $phase  tidy ${game.tidiness()}%  blackout ${game.blackout}\n${describe_people(game)}"
+    "$drawing\ntick ${game.tick}  $phase  tidy ${game.tidiness}%  blackout ${game.blackout}\n${describe_people(game)}"
 }
 
 priv fn glyph_at(game: mystery.Match, column: u32, row: u32) -> u8 {

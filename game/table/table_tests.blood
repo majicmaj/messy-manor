@@ -3,7 +3,7 @@ namespace table
 test "every gallery scene can be staged and viewed from every seat" {
     for name in GALLERY {
         let .Some(table) = stage_scene(name) else { assert false; return }
-        for seat in 0..mystery.SEATS {
+        for seat in 0..table.pilots.len().to_u32() {
             let report = table.report_for(seat)
             assert Report.decode(report.encode())? == report
         }
@@ -12,7 +12,7 @@ test "every gallery scene can be staged and viewed from every seat" {
 
 test "reports stay small on the wire" {
     let .Some(table) = stage_scene("roaming") else { assert false; return }
-    assert table.report_for(0).encode().len() < 160
+    assert table.report_for(0).encode().len() < 200
 }
 
 test "a truncated report is refused" {
@@ -54,4 +54,25 @@ test "a house full of bots always finishes the evening" (seed: u64) {
         ticks += 1
     }
     assert table.game.phase is .Over(_)
+}
+
+test "every chore has a scene that starts it" {
+    for step in mystery.STEPS {
+        let name = std.text.show(step.fixture).replace("Fixture.", "")
+        let .Some(table) = stage_scene(name) else { assert false; return }
+        assert table.game.people[0].doing is .Some(_)
+    }
+    for name in ["fuse", "flames"] { assert stage_scene(name) is .Some(_) }
+}
+
+test "the host can resize the party but never evict a guest" {
+    let table = Table.open(1)
+    for _ in 0..5 { let _ = table.seat_human() }
+    table.take_order(0, Order { sequence: 1, intent: mystery.Intent { deed: .Invite(4) } })
+    table.advance()
+    assert table.pilots.len() == 5 && table.game.people.len() == 5
+    assert table.seat_human() == .Some(5)
+    table.game.begin()
+    table.invite(12)
+    assert table.pilots.len() == 6
 }

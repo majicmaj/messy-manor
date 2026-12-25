@@ -1,7 +1,5 @@
 namespace browser
 
-const VIEW_HALF_HEIGHT: f32 = 7.5
-
 pub fn root() -> u64 { 0 }
 
 @export("manor_host")
@@ -29,18 +27,31 @@ pub fn give_order(handle: u64, push_x: i32, push_y: i32, deed: u32, choice: u32,
     std.slice.copy_bytes(mut out, order.encode()).to_u32()
 }
 
+const PLAIN_DEEDS: [mystery.Deed; 11] = [
+    .Idle, .Begin, .Use, .Finish, .Leave, .Strike, .Report, .CutLights, .StartFire, .Crawl, .Abstain,
+]
+const ACCUSE_CODE: u32 = 11
+const INVITE_CODE: u32 = 12
+
 priv fn read_deed(deed: u32, choice: u32) -> mystery.Deed {
-    match deed {
-        1 => .Begin,
-        2 => .Use,
-        3 => .Choose(choice.to_u8()),
-        4 => .Strike,
-        5 => .Report,
-        6 => .CutLights,
-        7 => .Accuse(choice),
-        8 => .Abstain,
-        _ => .Idle,
-    }
+    if deed == ACCUSE_CODE { return .Accuse(choice) }
+    if deed == INVITE_CODE { return .Invite(choice) }
+    if deed < PLAIN_DEEDS.len() { PLAIN_DEEDS[deed] } else { .Idle }
+}
+
+@export("manor_touch")
+pub fn touch(handle: u64, x: f32, y: f32, is_down: u32) -> u32 {
+    let session = std.hot.box_take<Session>(handle)
+    let is_taken = session.touch(x, y, is_down == 1)
+    std.hot.box_put(handle, move session)
+    if is_taken { 1 } else { 0 }
+}
+
+@export("manor_toggle_map")
+pub fn toggle_map(handle: u64) {
+    let session = std.hot.box_take<Session>(handle)
+    session.touching.is_map_open = !session.touching.is_map_open
+    std.hot.box_put(handle, move session)
 }
 
 @export("manor_hear")
@@ -50,7 +61,7 @@ pub fn hear(handle: u64, bytes: [u8]) -> u32 {
     } catch { std.Malformed { .. } | bind.TooLarge { .. } => .None }
     let .Some(report) = heard else { return 0 }
     let session = std.hot.box_take<Session>(handle)
-    session.guest.hear(move report)
+    session.hear(move report)
     std.hot.box_put(handle, move session)
     1
 }
@@ -58,15 +69,16 @@ pub fn hear(handle: u64, bytes: [u8]) -> u32 {
 @export("manor_paint")
 pub fn paint(handle: u64, seconds: f32, stride_share: f32, aspect: f32, mut header: [f32], mut floats: [f32]) -> u32 {
     let session = std.hot.box_take<Session>(handle)
-    let half_height = if aspect >= 1.0 { VIEW_HALF_HEIGHT } else { VIEW_HALF_HEIGHT / std.num.max(aspect, 0.6) }
     let eye = session.guest.eye(stride_share)
-    session.paint(seconds, parlour.Camera { center: eye, half_width: half_height * aspect, half_height })
+    let camera = parlour.Camera.over(eye, aspect)
+    session.paint(seconds, camera)
     header[0] = eye.x
     header[1] = eye.y
-    header[2] = half_height
+    header[2] = camera.half_height
     header[3] = session.guest.sight.sight_reach.to_f32() / house.TILE.to_f32()
     header[4] = session.world.stroke_count().to_f32()
     header[5] = session.overlay.stroke_count().to_f32()
+    header[6] = session.house_size.to_f32()
     let strokes = copy_floats(mut floats, 0, session.world.floats)
     let overlay = copy_floats(mut floats, strokes, session.overlay.floats)
     let total = copy_floats(mut floats, overlay, session.shadows)

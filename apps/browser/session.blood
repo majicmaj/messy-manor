@@ -8,62 +8,89 @@ pub struct Session {
     pub seat: u32
     pub backdrop: parlour.Backdrop
     pub edges: Vec<parlour.LitEdge>
-    pub world: parlour.Canvas
-    pub overlay: parlour.Canvas
+    pub house_size: u32
+    pub world: easel.Canvas
+    pub overlay: easel.Canvas
     pub shadows: Vec<f32>
     pub last_hud: str
+    pub touching: Touching
+    pub tabletop: Option<parlour.Tabletop>
 }
 
 pub fn Session.visiting() -> Session {
     let guest = parlour.Guest.new()
     let backdrop = parlour.paint_backdrop(guest.manor)
     let edges = parlour.lit_edges(guest.manor)
+    let house_size = guest.manor.people
     Session {
         guest,
         host: .None,
         seat: 0,
         backdrop,
         edges,
-        world: parlour.Canvas.new(),
-        overlay: parlour.Canvas.new(),
+        house_size,
+        world: easel.Canvas.new(),
+        overlay: easel.Canvas.new(),
         shadows: [],
         last_hud: "",
+        touching: Touching.none(),
+        tabletop: .None,
     }
 }
 
 pub fn Session.hosting(move host: table.Table) -> Session {
     let session = Session.visiting()
     session.seat = host.seat_human() ?? 0
-    session.guest.hear(host.report_for(session.seat))
+    session.hear(host.report_for(session.seat))
     session.host = .Some(move host)
     session
 }
 
+pub fn Session.hear(mut session: Session, move report: table.Report) {
+    session.guest.hear(move report)
+    if session.guest.manor.people != session.house_size {
+        session.house_size = session.guest.manor.people
+        session.backdrop = parlour.paint_backdrop(session.guest.manor)
+        session.edges = parlour.lit_edges(session.guest.manor)
+    }
+    session.set_table()
+}
+
 pub fn Session.give_order(mut session: Session, intent: mystery.Intent) -> table.Order {
-    let order = session.guest.give_order(intent)
+    let wish = session.play_tabletop()
+    let deed = if intent.deed == .Idle { wish } else { intent.deed }
+    let order = session.guest.give_order(mystery.Intent { deed, ..intent })
     let hosted = std.mem.take(mut session.host)
     if move hosted is .Some(host) {
         host.take_order(session.seat, order)
         host.advance()
-        session.guest.hear(host.report_for(session.seat))
+        session.hear(host.report_for(session.seat))
         session.host = .Some(move host)
     }
     order
 }
 
 pub fn Session.paint(mut session: Session, seconds: f32, camera: parlour.Camera) {
+    session.touching.camera = camera
     session.guest.glide(seconds)
     session.world.clear()
     session.overlay.clear()
     session.shadows.clear()
     parlour.paint_people(mut session.world, session.guest, camera.center)
-    parlour.paint_goals(mut session.overlay, session.guest, camera)
+    session.paint_overlay(camera)
     let reach = std.num.max(camera.half_width, camera.half_height) + SHADOW_MARGIN
     parlour.cast_shadows(mut session.shadows, session.edges, camera.center, reach)
 }
 
+priv fn Session.paint_overlay(mut session: Session, camera: parlour.Camera) {
+    if session.guest.sight.phase != .Roaming { return }
+    parlour.paint_emergencies(mut session.overlay, session.guest, camera)
+    if session.tabletop is .Some(tabletop) { tabletop.paint(mut session.overlay, camera) }
+    parlour.paint_map(mut session.overlay, session.guest, camera, session.touching.is_map_open)
+}
+
 pub fn Session.fresh_hud(mut session: Session) -> bool {
-    let hud = std.json.encode(parlour.Hud.of(session.guest.sight, session.guest.manor))
+    let hud = std.json.encode(parlour.Hud.of(session.guest))
     if hud == session.last_hud { return false }
     session.last_hud = hud
     true

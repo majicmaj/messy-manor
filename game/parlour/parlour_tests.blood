@@ -30,28 +30,65 @@ test "unacknowledged orders are replayed on top of an old report" {
 }
 
 test "every gallery scene has a hud and something to paint" {
-    let manor = house.House.build()
     for name in table.GALLERY {
         let .Some(host) = table.stage_scene(name) else { assert false; return }
         let guest = Guest.new()
         guest.hear(host.report_for(0))
         guest.glide(0.016)
-        let canvas = Canvas.new()
+        let canvas = easel.Canvas.new()
         paint_people(mut canvas, guest, guest.eye(1.0))
         assert canvas.stroke_count() > 25
-        assert !Hud.of(guest.sight, manor).title.is_empty()
+        assert !Hud.of(guest).title.is_empty()
     }
 }
 
-test "sorting prompts always match the expected bin" {
-    for lesson in SORTING_LESSONS { assert lesson.items.len() == lesson.bins.len() * 2 }
+test "the map marks chores but never people" {
+    let .Some(host) = table.stage_scene("roaming") else { assert false; return }
+    let guest = Guest.new()
+    guest.hear(host.report_for(0))
+    let camera = Camera.over(guest.eye(1.0), 1.6)
+    let crowded = easel.Canvas.new()
+    paint_map(mut crowded, guest, camera, true)
+    guest.sight.people.clear()
+    guest.glide(1.0)
+    let deserted = easel.Canvas.new()
+    paint_map(mut deserted, guest, camera, true)
+    assert crowded.floats == deserted.floats && crowded.stroke_count() > 30
+}
+
+test "the closed map stays in the corner and the open one in the middle" {
+    let camera = Camera.over(easel.Spot { x: 10.0, y: 10.0 }, 1.6)
+    let manor = house.House.build(8)
+    assert !frame_map(manor, camera, false).contains(camera.center)
+    assert frame_map(manor, camera, true).contains(camera.center)
+}
+
+test "the notebook recalls who was last seen where" {
+    let .Some(host) = table.stage_scene("corpse") else { assert false; return }
+    host.game.people[4].at = host.game.people[0].at
+    let guest = Guest.new()
+    guest.hear(host.report_for(0))
+    host.game.tick += 5 * mystery.TICKS_PER_SECOND
+    host.game.call_meeting(0, .Bell)
+    guest.hear(host.report_for(0))
+    let people = Hud.of(guest).people
+    assert people[4].seen == "Kitchen, 5s before"
+    assert people[1].seen == "Not seen by you"
+}
+
+test "the house grows with the party" {
+    let guest = Guest.new()
+    let host = table.Table.open(1)
+    host.invite(12)
+    guest.hear(host.report_for(0))
+    assert guest.manor.people == 12
 }
 
 test "shadows are only cast by nearby walls" {
-    let edges = lit_edges(house.House.build())
+    let edges = lit_edges(house.House.build(8))
     let near: Vec<f32> = []
     let far: Vec<f32> = []
-    cast_shadows(mut near, edges, Spot { x: 5.0, y: 5.0 }, 4.0)
-    cast_shadows(mut far, edges, Spot { x: 5.0, y: 5.0 }, 60.0)
+    cast_shadows(mut near, edges, easel.Spot { x: 5.0, y: 5.0 }, 5.0)
+    cast_shadows(mut far, edges, easel.Spot { x: 5.0, y: 5.0 }, 60.0)
     assert near.len() < far.len() && !near.is_empty()
 }

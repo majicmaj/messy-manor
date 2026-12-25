@@ -1,43 +1,75 @@
 namespace house
 
-test "every plan row has the declared width" {
-    for row in PLAN { assert row.len() == COLUMNS }
+priv fn every_house() -> Vec<House> { [House.build(people) for people in FEWEST_PEOPLE..=MOST_PEOPLE] }
+
+test "every fixture can be reached from the bell in every house" {
+    for house in every_house() {
+        let route = house.route_to(house.spot_of(.Bell).at)
+        for spot in house.fixtures {
+            assert route.steps_from(spot.at) < UNREACHED
+            assert house.can_stand(spot.at)
+            assert house.room_at(spot.at) == spot.room
+        }
+    }
 }
 
-test "every fixture is placed exactly once and is reachable from the bell" {
-    let house = House.build()
-    assert house.fixtures.len() == FIXTURE_SIGNS.len()
-    let route = house.route_to(house.spot_of(.Bell).at)
-    for spot in house.fixtures {
-        assert route.steps_from(spot.at) < UNREACHED
-        assert house.can_stand(spot.at)
+test "every house gives each person about the same space" {
+    for house in every_house() {
+        let floor: u32 = 0
+        for tile in house.tiles {
+            if tile != .Outside { floor += 1 }
+        }
+        let share = floor / house.people
+        assert share >= 110 && share <= 140
+    }
+}
+
+test "larger parties open more rooms" {
+    let smallest = House.build(FEWEST_PEOPLE)
+    let largest = House.build(MOST_PEOPLE)
+    assert smallest.fixtures.len() < largest.fixtures.len()
+    assert largest.fixtures.len() == FIXTURE_SIGNS.len()
+}
+
+test "the same party always gets the same house" {
+    let one = House.build(8)
+    assert one.areas == House.build(8).areas
+}
+
+test "panels form one loop through the house" {
+    for house in every_house() {
+        let panel: Fixture = .LibraryPanel
+        let hops: u64 = 0
+        let panels: u64 = 0
+        for spot in house.fixtures {
+            if spot.fixture.is_panel() { panels += 1 }
+        }
+        while hops == 0 || panel != .LibraryPanel {
+            panel = house.next_panel(panel)
+            hops += 1
+        }
+        assert hops == panels && panels >= 3
     }
 }
 
 test "following a route always arrives" {
-    let house = House.build()
-    let at = house.spot_of(.Teddy).at
+    let house = House.build(8)
+    let at = house.spot_of(.Bathtub).at
     let route = house.route_to(house.spot_of(.FuseBox).at)
     for _ in 0..1200 { at = house.walk(at, route.push_from(at)) }
     assert at.is_within(route.target, STRIDE)
 }
 
 test "walls stop walkers and sight" {
-    let house = House.build()
+    let house = House.build(8)
     let corner = Point.tile_center(1, 1)
     for _ in 0..50 { corner = house.walk(corner, Push { x: -100, y: -100 }) }
     assert house.can_stand(corner)
-    assert !house.has_clear_sight(house.spot_of(.Teddy).at, house.spot_of(.Hamper).at)
-    assert house.has_clear_sight(house.spot_of(.Rug).at, house.spot_of(.Bell).at)
+    assert !house.has_clear_sight(house.spot_of(.Bell).at, house.spot_of(.Sink).at)
+    assert house.has_clear_sight(house.spot_of(.Photos).at, house.spot_of(.Bell).at)
 }
 
 test "diagonal strides are no longer than straight ones" {
     let diagonal = Push { x: 100, y: 100 }.stride()
     assert Point { x: 0, y: 0 }.is_within(diagonal, STRIDE)
-}
-
-test "blocks cover every tile once" {
-    let total: u32 = 0
-    for block in House.build().blocks() { total += block.width }
-    assert total == COLUMNS * ROWS
 }

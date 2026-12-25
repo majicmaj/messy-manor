@@ -1,23 +1,39 @@
 namespace stage
 
-const USAGE: str = "usage: stage SCENE [TICKS] | stage tournament [MATCHES]"
+const USAGE: str = "usage: stage SCENE [TICKS] | stage tournament [MATCHES] [PEOPLE] | stage balance [MATCHES]"
 
 pub fn main() -> u8 needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {
     let arguments = std.os.args()
     let name = arguments.get_cloned(0) ?? "roaming"
     let amount = parse_amount(arguments.get_cloned(1) ?? "")
+    let people = parse_amount(arguments.get_cloned(2) ?? "") ?? 8
+    if name == "balance" { return judge_balance(amount ?? 100)? }
     if name == "tournament" {
-        std.sys.Stdio.write_out(play_tournament(amount ?? 100))?
+        std.sys.Stdio.write_out(play_tournament(amount ?? 100, people.to_u32()).summarise())?
         return 0
     }
+    show_scene(name, amount ?? 0)?
+}
+
+priv fn show_scene(name: str, ticks: u64) -> u8 needs { std.sys.Stdio } fails { std.sys.IoError } {
     let .Some(table) = table.stage_scene(name) else {
         std.sys.Stdio.eprintln(USAGE)
         std.sys.Stdio.eprintln("scenes: ${std.text.join([scene.clone() for scene in table.GALLERY], " ")}")
         return 2
     }
-    for _ in 0..(amount ?? 0) { table.advance() }
+    for _ in 0..ticks { table.advance() }
     std.sys.Stdio.write_out(sketch(table.game))?
     0
+}
+
+priv fn judge_balance(matches: u64) -> u8 needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let lopsided: u8 = 0
+    for people in house.FEWEST_PEOPLE..=house.MOST_PEOPLE {
+        let tally = play_tournament(matches, people)
+        std.sys.Stdio.write_out(tally.summarise())?
+        if !tally.is_balanced() { lopsided = 1 }
+    }
+    lopsided
 }
 
 priv fn parse_amount(text: str) -> Option<u64> {

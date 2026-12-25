@@ -4,27 +4,27 @@ const SHADOW_LENGTH: f32 = 60.0
 
 @derive(Copy)
 pub struct LitEdge {
-    pub start: Spot
-    pub end: Spot
+    pub start: easel.Spot
+    pub end: easel.Spot
 }
 
 pub fn lit_edges(manor: house.House) -> Vec<LitEdge> {
-    [LitEdge { start: Spot.of(edge.start), end: Spot.of(edge.end) } for edge in manor.wall_edges()]
+    [LitEdge { start: spot_of(edge.start), end: spot_of(edge.end) } for edge in manor.wall_edges()]
 }
 
-pub fn cast_shadows(mut floats: Vec<f32>, edges: Vec<LitEdge>, eye: Spot, reach: f32) {
+pub fn cast_shadows(mut floats: Vec<f32>, edges: Vec<LitEdge>, eye: easel.Spot, reach: f32) {
     for edge in edges {
         if edge.is_within(eye, reach) { cast_shadow(mut floats, edge, eye) }
     }
 }
 
-priv fn LitEdge.is_within(edge: LitEdge, eye: Spot, reach: f32) -> bool {
+priv fn LitEdge.is_within(edge: LitEdge, eye: easel.Spot, reach: f32) -> bool {
     let nearest_x = std.f32.clamp(eye.x, edge.start.x, edge.end.x)
     let nearest_y = std.f32.clamp(eye.y, edge.start.y, edge.end.y)
     (nearest_x - eye.x).abs() < reach && (nearest_y - eye.y).abs() < reach
 }
 
-priv fn cast_shadow(mut floats: Vec<f32>, edge: LitEdge, eye: Spot) {
+priv fn cast_shadow(mut floats: Vec<f32>, edge: LitEdge, eye: easel.Spot) {
     let far_start = eye.toward(edge.start, SHADOW_LENGTH)
     let far_end = eye.toward(edge.end, SHADOW_LENGTH)
     let corners: [f32; 12] = [

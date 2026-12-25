@@ -2,7 +2,7 @@ namespace mystery
 
 pub fn Match.reportable_body(game: Match, seat: u32) -> Option<u32> {
     let person = game.people[seat]
-    if !person.alive { return .None }
+    if !person.alive || person.hiding is .Some(_) { return .None }
     let reach = std.num.min(REPORT_REACH, game.sight_reach(seat))
     for body in game.bodies {
         if game.house.can_see(person.at, body.at, reach) { return .Some(body.seat) }
@@ -11,7 +11,10 @@ pub fn Match.reportable_body(game: Match, seat: u32) -> Option<u32> {
 }
 
 pub fn Match.report_body(mut game: Match, seat: u32) {
-    if game.reportable_body(seat) is .Some(victim) { game.call_meeting(seat, .Body(victim)) }
+    let .Some(victim) = game.reportable_body(seat) else { return }
+    for body in game.bodies.clone() {
+        if body.seat == victim { game.call_meeting(seat, .Body { victim, room: game.house.room_at(body.at) }) }
+    }
 }
 
 pub fn Match.ring_bell(mut game: Match, seat: u32) {
@@ -25,7 +28,7 @@ pub fn Match.call_meeting(mut game: Match, caller: u32, alarm: Alarm) {
         person.mourned = !person.alive
     }
     game.bodies.clear()
-    game.blackout = false
+    game.calm_down()
     game.gather_in_foyer()
     game.phase = .Meeting { ends_at: game.tick + MEETING_LENGTH, caller, alarm }
 }
@@ -93,12 +96,13 @@ pub fn Match.resume_after_verdict(mut game: Match) {
         game.people[seat].alive = false
         game.people[seat].mourned = true
     }
+    let strike_rest = rules_for(game.people.len()).strike_rest()
     for person in mut game.people {
-        person.strike_ready_at = game.tick + STRIKE_REST
+        person.strike_ready_at = game.tick + strike_rest
         person.ballot = .Undecided
     }
     game.bell_ready_at = game.tick + BELL_REST
-    game.lights_ready_at = game.tick + LIGHTS_REST
+    game.sabotage_ready_at = game.tick + SABOTAGE_REST
     game.phase = .Roaming
     game.settle()
 }

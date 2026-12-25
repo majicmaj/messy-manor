@@ -2,60 +2,87 @@ namespace house
 
 @derive(Copy, Eq, Show, bind.Pack)
 pub enum Fixture {
-    Teddy, Blocks, Train, ToyChest,
-    Hamper, Bed, Mirror, Tap, Bookshelf,
-    SortingTable, WashingMachine, Rug, Bell, Plants,
-    Sink, Bin, Cupboard, DiningTable, Boiler, FuseBox, RubbishChute,
-    LibraryPanel, CellarPanel, NurseryPanel, KitchenPanel,
+    Bell, Photos, Sink, CutleryDrawer, Stove, SortingTable, Dryer, FuseBox, WineRack,
+    Bookshelf, Fireplace, Curtains, Lawn, HenHouse, LogPile, Bathtub, Mirror, FishTank, Wardrobe, Plants,
+    ToyBox, DiningTable, Armour, Trunk, LibraryPanel, CellarPanel, KitchenPanel, DrawingPanel,
+    BedroomPanel, NurseryPanel,
 }
 
 pub struct FixtureSign {
-    pub letter: u8
     pub fixture: Fixture
+    pub room: Room
+    pub across: u32
+    pub down: u32
     pub label: str
 }
 
-pub const FIXTURE_SIGNS: [FixtureSign; 25] = [
-    FixtureSign { letter: 'A', fixture: .Teddy, label: "Teddy bear" },
-    FixtureSign { letter: 'B', fixture: .Blocks, label: "Wooden blocks" },
-    FixtureSign { letter: 'C', fixture: .Train, label: "Toy train" },
-    FixtureSign { letter: 'D', fixture: .ToyChest, label: "Toy chest" },
-    FixtureSign { letter: 'E', fixture: .Hamper, label: "Hamper" },
-    FixtureSign { letter: 'F', fixture: .Bed, label: "Unmade bed" },
-    FixtureSign { letter: 'G', fixture: .Mirror, label: "Mirror" },
-    FixtureSign { letter: 'H', fixture: .Tap, label: "Tap" },
-    FixtureSign { letter: 'I', fixture: .Bookshelf, label: "Bookshelf" },
-    FixtureSign { letter: 'K', fixture: .SortingTable, label: "Sorting table" },
-    FixtureSign { letter: 'L', fixture: .WashingMachine, label: "Washing machine" },
-    FixtureSign { letter: 'M', fixture: .Rug, label: "Dusty rug" },
-    FixtureSign { letter: 'N', fixture: .Bell, label: "Bell" },
-    FixtureSign { letter: 'O', fixture: .Plants, label: "Plants" },
-    FixtureSign { letter: 'P', fixture: .Sink, label: "Sink" },
-    FixtureSign { letter: 'Q', fixture: .Bin, label: "Bin" },
-    FixtureSign { letter: 'R', fixture: .Cupboard, label: "Cutlery drawer" },
-    FixtureSign { letter: 'S', fixture: .DiningTable, label: "Dining table" },
-    FixtureSign { letter: 'T', fixture: .Boiler, label: "Boiler" },
-    FixtureSign { letter: 'U', fixture: .FuseBox, label: "Fuse box" },
-    FixtureSign { letter: 'V', fixture: .RubbishChute, label: "Rubbish chute" },
-    FixtureSign { letter: 'W', fixture: .LibraryPanel, label: "Loose panel" },
-    FixtureSign { letter: 'X', fixture: .CellarPanel, label: "Loose panel" },
-    FixtureSign { letter: 'Y', fixture: .NurseryPanel, label: "Loose panel" },
-    FixtureSign { letter: 'Z', fixture: .KitchenPanel, label: "Loose panel" },
+pub const FIXTURE_SIGNS: [FixtureSign; 30] = [
+    FixtureSign { fixture: .Bell, room: .Foyer, across: 50, down: 50, label: "Bell" },
+    FixtureSign { fixture: .Photos, room: .Foyer, across: 88, down: 12, label: "Crooked photos" },
+    FixtureSign { fixture: .Curtains, room: .Foyer, across: 10, down: 12, label: "Curtains" },
+    FixtureSign { fixture: .Sink, room: .Kitchen, across: 72, down: 12, label: "Sink" },
+    FixtureSign { fixture: .CutleryDrawer, room: .Kitchen, across: 12, down: 85, label: "Cutlery drawer" },
+    FixtureSign { fixture: .Stove, room: .Kitchen, across: 90, down: 85, label: "Stove" },
+    FixtureSign { fixture: .SortingTable, room: .Laundry, across: 15, down: 15, label: "Sorting table" },
+    FixtureSign { fixture: .Dryer, room: .Laundry, across: 85, down: 85, label: "Dryer" },
+    FixtureSign { fixture: .FuseBox, room: .Cellar, across: 88, down: 15, label: "Fuse box" },
+    FixtureSign { fixture: .WineRack, room: .Cellar, across: 12, down: 60, label: "Wine rack" },
+    FixtureSign { fixture: .Bookshelf, room: .Library, across: 12, down: 12, label: "Bookshelf" },
+    FixtureSign { fixture: .Fireplace, room: .Library, across: 88, down: 45, label: "Fireplace" },
+    FixtureSign { fixture: .Lawn, room: .Garden, across: 40, down: 65, label: "Lawn" },
+    FixtureSign { fixture: .HenHouse, room: .Garden, across: 88, down: 15, label: "Hen house" },
+    FixtureSign { fixture: .LogPile, room: .Garden, across: 88, down: 88, label: "Log pile" },
+    FixtureSign { fixture: .Bathtub, room: .Bathroom, across: 15, down: 15, label: "Bathtub" },
+    FixtureSign { fixture: .Mirror, room: .Bathroom, across: 85, down: 60, label: "Mirror" },
+    FixtureSign { fixture: .FishTank, room: .DrawingRoom, across: 12, down: 80, label: "Fish tank" },
+    FixtureSign { fixture: .Wardrobe, room: .Bedroom, across: 15, down: 40, label: "Laundry basket" },
+    FixtureSign { fixture: .Plants, room: .Conservatory, across: 75, down: 45, label: "Thirsty plants" },
+    FixtureSign { fixture: .ToyBox, room: .Nursery, across: 25, down: 30, label: "Toy box" },
+    FixtureSign { fixture: .DiningTable, room: .DiningRoom, across: 50, down: 55, label: "Dining table" },
+    FixtureSign { fixture: .Armour, room: .Gallery, across: 20, down: 35, label: "Suit of armour" },
+    FixtureSign { fixture: .Trunk, room: .Attic, across: 30, down: 60, label: "Old trunk" },
+    FixtureSign { fixture: .LibraryPanel, room: .Library, across: 15, down: 88, label: "Loose panel" },
+    FixtureSign { fixture: .CellarPanel, room: .Cellar, across: 85, down: 88, label: "Loose panel" },
+    FixtureSign { fixture: .KitchenPanel, room: .Kitchen, across: 12, down: 12, label: "Loose panel" },
+    FixtureSign { fixture: .DrawingPanel, room: .DrawingRoom, across: 88, down: 12, label: "Loose panel" },
+    FixtureSign { fixture: .BedroomPanel, room: .Bedroom, across: 88, down: 12, label: "Loose panel" },
+    FixtureSign { fixture: .NurseryPanel, room: .Nursery, across: 85, down: 85, label: "Loose panel" },
 ]
 
-pub fn Fixture.from_letter(letter: u8) -> Option<Fixture> {
-    for sign in FIXTURE_SIGNS {
-        if sign.letter == letter { return .Some(sign.fixture) }
-    }
-    .None
+pub fn Fixture.is_panel(fixture: Fixture) -> bool {
+    fixture is .LibraryPanel | .CellarPanel | .KitchenPanel | .DrawingPanel | .BedroomPanel | .NurseryPanel
 }
 
-pub fn Fixture.passage_exit(fixture: Fixture) -> Option<Fixture> {
-    match fixture {
-        .LibraryPanel => .Some(.CellarPanel),
-        .CellarPanel => .Some(.LibraryPanel),
-        .NurseryPanel => .Some(.KitchenPanel),
-        .KitchenPanel => .Some(.NurseryPanel),
-        _ => .None,
+@derive(Copy)
+pub struct FixtureSpot {
+    pub fixture: Fixture
+    pub room: Room
+    pub at: Point
+}
+
+pub fn House.has(house: House, fixture: Fixture) -> bool {
+    for spot in house.fixtures {
+        if spot.fixture == fixture { return true }
     }
+    false
+}
+
+pub fn House.spot_of(house: House, fixture: Fixture) -> FixtureSpot {
+    for spot in house.fixtures {
+        if spot.fixture == fixture { return spot }
+    }
+    house.fixtures[0]
+}
+
+pub fn House.next_panel(house: House, panel: Fixture) -> Fixture {
+    let first = panel
+    let has_passed = false
+    for spot in house.fixtures {
+        if spot.fixture.is_panel() {
+            if has_passed { return spot.fixture }
+            if first == panel && spot.fixture != panel { first = spot.fixture }
+            has_passed = spot.fixture == panel
+        }
+    }
+    first
 }

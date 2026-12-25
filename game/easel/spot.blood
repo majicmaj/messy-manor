@@ -1,0 +1,21 @@
+namespace easel
+
+@derive(Copy)
+pub struct Spot {
+    pub x: f32
+    pub y: f32
+}
+
+pub fn Spot.toward(from: Spot, to: Spot, share: f32) -> Spot {
+    Spot { x: from.x + (to.x - from.x) * share, y: from.y + (to.y - from.y) * share }
+}
+
+pub fn Spot.moved(spot: Spot, x: f32, y: f32) -> Spot { Spot { x: spot.x + x, y: spot.y + y } }
+
+pub fn Spot.distance(from: Spot, to: Spot) -> f32 { std.f32.hypot(to.x - from.x, to.y - from.y) }
+
+pub fn Spot.turned(spot: Spot, turn: f32) -> Spot {
+    if turn == 0.0 { return spot }
+    let (sine, cosine) = std.f32.sin_cos(turn)
+    Spot { x: spot.x * cosine - spot.y * sine, y: spot.x * sine + spot.y * cosine }
+}

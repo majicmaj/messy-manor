@@ -1,17 +1,26 @@
 namespace table
 
 const RECKLESS_WHIM: u64 = 60
-const LIGHTS_WHIM: u64 = 400
+const SABOTAGE_WHIM: u64 = 400
+const FIRE_WHIM: u64 = 3
+const CRAWL_WHIM: u64 = 60
+const CLIMB_WHIM: u64 = 90
 const STALKING_REST: u32 = 4 * mystery.TICKS_PER_SECOND
-const FLEEING_REST: u32 = mystery.STRIKE_REST - 10 * mystery.TICKS_PER_SECOND
+const FLEEING_TIME: u32 = 10 * mystery.TICKS_PER_SECOND
 
 pub fn Butler.scheme(mut butler: Butler, sight: mystery.View) -> Option<mystery.Deed> {
     if sight.strike_target is .Some(_) && butler.dares(sight.people.len()) {
         butler.lose_track()
         return .Some(.Strike)
     }
-    if sight.can_cut_lights && butler.has_whim(LIGHTS_WHIM) { return .Some(.CutLights) }
-    .None
+    if sight.hiding { return .Some(butler.lurk(sight)) }
+    if !sight.can_sabotage || !butler.has_whim(SABOTAGE_WHIM) { return .None }
+    .Some(if butler.has_whim(FIRE_WHIM) { .StartFire } else { .CutLights })
+}
+
+priv fn Butler.lurk(mut butler: Butler, sight: mystery.View) -> mystery.Deed {
+    if butler.has_whim(CRAWL_WHIM) { return .Crawl }
+    if sight.people.is_empty() && butler.has_whim(CLIMB_WHIM) { .Use } else { .Idle }
 }
 
 priv fn Butler.dares(mut butler: Butler, witnesses: u64) -> bool {
@@ -25,7 +34,9 @@ pub fn Butler.prowl(mut butler: Butler, manor: house.House, sight: mystery.View)
 }
 
 pub fn Butler.vanish(mut butler: Butler, sight: mystery.View) -> mystery.Intent {
-    if sight.strike_rest < FLEEING_REST || !(sight.opportunity is .SlipAway(_)) { return mystery.Intent {} }
+    let full_rest = mystery.rules_for(sight.roster.len()).strike_rest()
+    let is_fleeing = sight.strike_rest + FLEEING_TIME > full_rest
+    if !is_fleeing || !(sight.opportunity is .HideBehind(_)) { return mystery.Intent {} }
     butler.lose_track()
     mystery.Intent { deed: .Use }
 }

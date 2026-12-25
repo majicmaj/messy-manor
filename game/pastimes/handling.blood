@@ -1,0 +1,87 @@
+namespace pastimes
+
+const HOME_REACH: f32 = 1.3
+const LEVEL_ENOUGH: f32 = 0.05
+const TURN_PER_TILE: f32 = 0.22
+const SWIPE_LENGTH: f32 = 1.6
+
+pub fn Board.carry(mut board: Board, grip: Grip) {
+    let .Some(held) = board.held else { return }
+    let item = board.items[held]
+    if board.is_down {
+        board.items[held].at = board.hand
+    } else if grip.was_down {
+        item.done = board.hand.distance(item.home) < HOME_REACH
+        item.at = if item.done { item.home } else { item.start }
+        board.items[held] = item
+    }
+}
+
+pub fn Board.level(mut board: Board, grip: Grip) {
+    let .Some(held) = board.held else { return }
+    let item = board.items[held]
+    if board.is_down && grip.was_down { item.turn += (board.hand.x - grip.from.x) * TURN_PER_TILE }
+    if !board.is_down && item.turn.abs() < LEVEL_ENOUGH * 2.0 { item.done = true }
+    if item.turn.abs() < LEVEL_ENOUGH { item.done = true }
+    if item.done { item.turn = 0.0 }
+    board.items[held] = item
+    if item.done { board.held = .None }
+}
+
+pub fn Board.wipe(mut board: Board, grip: Grip, reach: f32, effort: f32) {
+    if !grip.was_down { return }
+    let travelled = std.f32.min(grip.from.distance(board.hand), 1.5)
+    for item in mut board.items {
+        if !item.done && distance_to_path(item.at, grip.from, board.hand) < reach {
+            item.amount -= travelled / effort
+            item.done = item.amount <= 0.0
+        }
+    }
+}
+
+priv fn distance_to_path(spot: easel.Spot, from: easel.Spot, to: easel.Spot) -> f32 {
+    let length = from.distance(to)
+    if length < 0.01 { return spot.distance(to) }
+    let along = ((spot.x - from.x) * (to.x - from.x) + (spot.y - from.y) * (to.y - from.y)) / (length * length)
+    spot.distance(from.toward(to, std.f32.clamp(along, 0.0, 1.0)))
+}
+
+pub fn Board.tap(mut board: Board, grip: Grip, regrows: bool) {
+    if grip.was_down || !board.is_down { return }
+    let .Some(tapped) = board.held else { return }
+    if board.items[tapped].decoy {
+        board.undo_one()
+        return
+    }
+    board.items[tapped].amount -= if regrows { 0.34 } else { 1.0 }
+    board.items[tapped].done = board.items[tapped].amount <= 0.0
+}
+
+priv fn Board.undo_one(mut board: Board) {
+    for item in mut board.items {
+        if item.done {
+            item.done = false
+            item.amount = 1.0
+            return
+        }
+    }
+}
+
+pub fn Board.swipe(mut board: Board, grip: Grip) {
+    if !grip.was_down { board.heat = 0.0 }
+    let .Some(next) = board.next_item() else { return }
+    if !board.is_down || !grip.was_down { return }
+    let wanted = easel.Spot { x: 1.0, y: 0.0 }.turned(board.items[next].turn)
+    board.heat += (board.hand.x - grip.from.x) * wanted.x + (board.hand.y - grip.from.y) * wanted.y
+    if board.heat > SWIPE_LENGTH {
+        board.items[next].done = true
+        board.heat = -SWIPE_LENGTH
+    }
+}
+
+pub fn Board.next_item(board: Board) -> Option<u64> {
+    for index in 0..board.items.len() {
+        if !board.items[index].done { return .Some(index) }
+    }
+    .None
+}

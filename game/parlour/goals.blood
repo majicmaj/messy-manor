@@ -1,0 +1,28 @@
+namespace parlour
+
+pub fn marker_color(sight: mystery.View, fixture: house.Fixture) -> Option<u32> {
+    if is_emergency(sight, fixture) { return .Some(DANGER_COLOR) }
+    for chore in sight.chores {
+        if chore.next_fixture() == .Some(fixture) { return .Some(GOAL_COLOR) }
+    }
+    .None
+}
+
+priv fn is_emergency(sight: mystery.View, fixture: house.Fixture) -> bool {
+    if !sight.alive { return false }
+    if sight.blackout && fixture == .FuseBox { return true }
+    for blaze in sight.blazes {
+        if blaze == fixture { return true }
+    }
+    false
+}
+
+pub fn paint_emergencies(mut canvas: easel.Canvas, guest: Guest, camera: Camera) {
+    if guest.sight.phase != .Roaming { return }
+    for fixture in guest.manor.fixtures {
+        let target = spot_of(fixture.at)
+        if is_emergency(guest.sight, fixture.fixture) && !camera.contains(target) {
+            canvas.disc(camera.clamp(target), 0.4, easel.Paint.hex(DANGER_COLOR))
+        }
+    }
+}

@@ -39,9 +39,9 @@ async function openManor(overlay: HTMLElement): Promise<void> {
   const manor = await loading;
   const connection = room ? await joinRoom(room, manor, overlay) : prepareTable(invitation, manor);
   const canvas = requireElement("house", HTMLCanvasElement);
-  const controls = new Controls(canvas);
+  const controls = new Controls(canvas, manor);
   const hud = new HudView(overlay, room, (deed, choice) => controls.perform(deed, choice));
-  const renderer = new Renderer(canvas, manor.labels(), manor.backdrop());
+  const renderer = new Renderer(canvas, manor.labels(), () => manor.backdrop());
   canvas.addEventListener("webglcontextlost", () => location.reload());
   playEvening({ manor, renderer, controls, hud, connection });
 }

@@ -1,16 +1,16 @@
 namespace mystery
 
 priv fn started(seed: u64) -> Match {
-    let game = Match.gather(seed, SEATS)
+    let game = Match.gather(seed, USUAL_PEOPLE)
     game.begin()
     game
 }
 
 priv fn murderer_of(game: Match) -> u32 {
-    for seat in 0..SEATS {
+    for seat in 0..USUAL_PEOPLE {
         if game.people[seat].role == .Murderer { return seat }
     }
-    SEATS
+    USUAL_PEOPLE
 }
 
 priv fn guest_of(game: Match) -> u32 { if murderer_of(game) == 0 { 1 } else { 0 } }
@@ -19,7 +19,7 @@ test "a match deals one murderer and chores to everyone" (seed: u64) {
     let game = started(seed)
     let murderers = [person.role for person in game.people if person.role == .Murderer]
     assert murderers.len() == 1
-    for person in game.people { assert person.chores.len() == CHORES_EACH.to_u64() }
+    for person in game.people { assert person.chores.len() == rules_for(USUAL_PEOPLE.to_u64()).chores }
 }
 
 test "a strike needs a rested murderer and leaves a body" {
@@ -37,42 +37,108 @@ test "a strike needs a rested murderer and leaves a body" {
 test "guests can never strike or cut the lights" {
     let game = started(2)
     let guest = guest_of(game)
-    game.tick = LIGHTS_REST
+    game.tick = SABOTAGE_REST
     game.act(guest, Intent { deed: .Strike })
     game.act(guest, Intent { deed: .CutLights })
-    assert game.bodies.is_empty() && !game.blackout
+    game.act(guest, Intent { deed: .StartFire })
+    assert game.bodies.is_empty() && !game.blackout && game.blazes.is_empty()
 }
 
-test "holding still finishes a chore step and walking away abandons it" {
-    let game = started(3)
+priv fn at_work(seed: u64, errand: Errand) -> (Match, u32) {
+    let game = started(seed)
     let guest = guest_of(game)
-    game.people[guest].chores = [Chore { errand: .Bed }]
-    game.people[guest].at = game.house.spot_of(.Bed).at
+    game.people[guest].chores = [Chore { errand }]
+    game.people[guest].at = game.house.spot_of(errand.fixture(0)).at
     game.act(guest, Intent { deed: .Use })
-    assert game.people[guest].doing is .Some(_)
+    (game, guest)
+}
+
+test "a chore takes a moment, and walking away abandons it" {
+    let (game, guest) = at_work(3, .Dishes)
+    game.act(guest, Intent { deed: .Finish })
+    assert !game.people[guest].chores[0].is_done()
     game.act(guest, Intent { push: house.Push { x: 100 } })
     assert game.people[guest].doing is .None
     game.act(guest, Intent { deed: .Use })
-    for _ in 0..90 { game.advance() }
+    game.tick += QUICKEST_CHORE
+    game.act(guest, Intent { deed: .Finish })
     assert game.people[guest].chores[0].is_done()
 }
 
-test "a wrong answer loses ground when sorting" {
-    let game = started(4)
+test "only a real guest can light the fire" {
+    for role in [Role.Guest, Role.Murderer] {
+        let (game, guest) = at_work(3, .Hearth)
+        game.people[guest].role = role
+        game.people[guest].chores = [Chore { errand: .Hearth, steps_done: 1 }]
+        game.tick += QUICKEST_CHORE
+        game.act(guest, Intent { deed: .Finish })
+        assert game.view_for(guest).hearth_glows == (role == .Guest)
+    }
+}
+
+priv fn burning(seed: u64) -> Match {
+    let game = started(seed)
+    game.tick = SABOTAGE_REST
+    game.act(murderer_of(game), Intent { deed: .StartFire })
+    game
+}
+
+test "a fire spreads, then burns the manor down" {
+    let game = burning(8)
+    assert game.blazes.len() == 1
+    for _ in 0..FIRE_SPREAD { game.advance() }
+    assert game.blazes.len() == 2 && game.phase == .Roaming
+    for _ in 0..FIRE_SPREAD { game.advance() }
+    assert game.phase == .Over(.Murderers)
+}
+
+test "a doused fire stays out and delays the next sabotage" {
+    let game = burning(8)
     let guest = guest_of(game)
-    game.people[guest].doing = .Some(Doing { chore: 0, work: .Sort(6), progress: 3, puzzle: 7 })
-    let .Some(doing) = game.people[guest].doing else { assert false; return }
-    let wrong = (doing.expected_option() + 1) % SORT_BINS
-    game.act(guest, Intent { deed: .Choose(wrong.to_u8()) })
-    let .Some(after) = game.people[guest].doing else { assert false; return }
-    assert after.progress == 2
+    game.people[guest].at = game.house.spot_of(.Stove).at
+    game.act(guest, Intent { deed: .Use })
+    game.tick += QUICKEST_CHORE
+    game.act(guest, Intent { deed: .Finish })
+    assert game.blazes.is_empty()
+    assert !game.can_sabotage(murderer_of(game))
+}
+
+test "a hidden murderer is unseen, unarmed and still" {
+    let game = started(9)
+    let murderer = murderer_of(game)
+    let guest = guest_of(game)
+    game.tick = FIRST_STRIKE_REST
+    game.people[murderer].at = game.house.spot_of(.LibraryPanel).at
+    game.people[guest].at = game.people[murderer].at.moved(200, 0)
+    game.act(murderer, Intent { deed: .Use })
+    assert game.view_for(guest).people.is_empty()
+    let hideout = game.people[murderer].at
+    game.act(murderer, Intent { push: house.Push { x: 100 }, deed: .Strike })
+    assert game.people[murderer].at == hideout && game.bodies.is_empty()
+    game.act(murderer, Intent { deed: .Crawl })
+    assert game.people[murderer].at != hideout
+    game.act(murderer, Intent { deed: .Use })
+    assert game.people[murderer].hiding is .None
+}
+
+test "every party size can be dealt" {
+    for people in house.FEWEST_PEOPLE..=house.MOST_PEOPLE {
+        let game = Match.gather(1, people)
+        game.begin()
+        assert game.people.len() == people
+        for person in game.people {
+            assert person.chores.len() == rules_for(people.to_u64()).chores
+            assert game.house.can_stand(person.at)
+        }
+        assert game.verdict_reached() is .None
+    }
 }
 
 test "banishing the murderer wins the match for the household" {
     let game = started(5)
     let murderer = murderer_of(game)
     game.call_meeting(guest_of(game), .Bell)
-    for seat in 0..SEATS { game.act(seat, Intent { deed: .Accuse(murderer) }) }
+    for seat in 0..USUAL_PEOPLE { game.act(seat, Intent { deed: .Accuse(murderer) }) }
     assert game.phase is .Verdict { banished: .Some(_), .. }
     for _ in 0..VERDICT_LENGTH { game.advance() }
     assert game.phase == .Over(.Household)
@@ -81,7 +147,7 @@ test "banishing the murderer wins the match for the household" {
 test "a tied vote banishes nobody" {
     let game = started(6)
     game.call_meeting(0, .Bell)
-    for seat in 0..SEATS { game.act(seat, Intent { deed: .Accuse(seat % 2) }) }
+    for seat in 0..USUAL_PEOPLE { game.act(seat, Intent { deed: .Accuse(seat % 2) }) }
     assert game.phase is .Verdict { banished: .None, .. }
 }
 

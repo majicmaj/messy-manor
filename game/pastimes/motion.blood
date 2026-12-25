@@ -1,0 +1,78 @@
+namespace pastimes
+
+const FALL_PER_SECOND: f32 = 4.6
+const BASKET_LINE: f32 = 3.6
+const FILL_PER_SECOND: f32 = 0.6
+const FULL_ENOUGH: f32 = 0.68
+const REGROWTH_PER_SECOND: f32 = 0.12
+const STRIKING_LENGTH: f32 = 2.4
+const MATCH_SECONDS: f32 = 4.0
+const MOWER_REACH: f32 = 0.95
+const MATCHBOX: easel.Spot = easel.Spot { x: 0.0, y: 3.6 }
+
+pub fn Board.drift(mut board: Board, regrows: bool) {
+    for item in mut board.items {
+        item.at = item.at.moved(item.drift.x * TICK, item.drift.y * TICK)
+        if item.at.x.abs() > 3.9 { item.drift.x = -item.drift.x.abs() * std.f32.signum(item.at.x) }
+        if (item.at.y - 0.3).abs() > 2.6 { item.drift.y = -item.drift.y.abs() * std.f32.signum(item.at.y - 0.3) }
+        if regrows && !item.done { item.amount = std.f32.min(item.amount + REGROWTH_PER_SECOND * TICK, 1.0) }
+    }
+}
+
+pub fn Board.pour(mut board: Board) {
+    let .Some(held) = board.held else { return }
+    let item = board.items[held]
+    item.amount += FILL_PER_SECOND * TICK
+    if item.amount > 1.0 {
+        item.amount = 0.0
+        board.held = .None
+    }
+    board.items[held] = item
+}
+
+pub fn Board.stop_pouring(mut board: Board) {
+    if board.is_down { return }
+    let .Some(held) = board.held else { return }
+    board.items[held].done = board.items[held].amount >= FULL_ENOUGH
+}
+
+pub fn Board.let_fall(mut board: Board) {
+    let basket = std.f32.clamp(board.hand.x, -4.0, 4.0)
+    for item in mut board.items {
+        if item.done { continue }
+        let before = item.at.y
+        item.at.y += FALL_PER_SECOND * TICK
+        let has_landed = before < BASKET_LINE && item.at.y >= BASKET_LINE
+        if has_landed && (item.at.x - basket).abs() < 1.2 { item.done = true }
+        if item.at.y > HALF_BOARD { item.at.y = -HALF_BOARD - 3.0 }
+    }
+}
+
+pub fn Board.mow(mut board: Board, pace: f32) {
+    if board.is_down {
+        let distance = board.hand.distance(board.tool_target)
+        let share = std.f32.min(pace * TICK / std.f32.max(distance, 0.01), 1.0)
+        board.hand = board.hand.toward(board.tool_target, share)
+    }
+    for item in mut board.items {
+        if item.at.distance(board.hand) < MOWER_REACH { item.done = true }
+    }
+}
+
+pub fn Board.strike_match(mut board: Board, grip: Grip) {
+    if board.heat > 0.0 || !board.is_down { return }
+    if !grip.was_down { board.struck = 0.0 }
+    if grip.was_down && board.hand.distance(MATCHBOX) < 2.2 { board.struck += grip.from.distance(board.hand) }
+    if board.struck > STRIKING_LENGTH {
+        board.heat = 1.0
+        board.struck = 0.0
+    }
+}
+
+pub fn Board.burn(mut board: Board) {
+    if board.heat <= 0.0 { return }
+    board.heat -= TICK / MATCH_SECONDS
+    for item in mut board.items {
+        if item.at.distance(board.hand) < 0.9 { item.done = true }
+    }
+}

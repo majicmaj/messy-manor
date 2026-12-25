@@ -4,31 +4,28 @@ const ROOM_LABEL_HEIGHT: f32 = 0.7
 const ROOM_LABEL_INSET: f32 = 0.75
 
 pub struct Backdrop {
-    pub floors: Canvas
-    pub walls: Canvas
+    pub floors: easel.Canvas
+    pub walls: easel.Canvas
 }
 
 pub fn paint_backdrop(manor: house.House) -> Backdrop {
-    let backdrop = Backdrop { floors: Canvas.new(), walls: Canvas.new() }
-    for block in manor.blocks() {
-        let width = block.width.to_f32()
-        let center = Spot { x: block.column.to_f32() + width / 2.0, y: block.row.to_f32() + 0.5 }
-        let stroke = Stroke { center, width, height: 1.0, paint: Paint.hex(floor_color(block.room)) }
-        if block.room == .Outside { backdrop.walls.stroke(stroke) } else { backdrop.floors.stroke(stroke) }
+    let backdrop = Backdrop { floors: easel.Canvas.new(), walls: easel.Canvas.new() }
+    let ink = easel.Paint.hex(INK_COLOR).faded(0.35)
+    for area in manor.areas {
+        paint_area(mut backdrop.floors, area, floor_color(area.room))
+        if area.room != .Hall {
+            let middle = area.column.to_f32() + area.width.to_f32() / 2.0
+            let center = easel.Spot { x: middle, y: area.row.to_f32() + ROOM_LABEL_INSET }
+            backdrop.floors.caption(center, ROOM_LABEL_HEIGHT, ink, room_label(area.room))
+        }
     }
-    for index in 0..house.ROOM_SIGNS.len() {
-        let center = label_spot(manor, house.ROOM_SIGNS[index].room)
-        backdrop.floors.caption(center, ROOM_LABEL_HEIGHT, Paint.hex(INK_COLOR).faded(0.35), room_label(index))
-    }
+    for run in manor.wall_runs() { paint_area(mut backdrop.walls, run, WALL_COLOR) }
     backdrop
 }
 
-priv fn label_spot(manor: house.House, room: house.Room) -> Spot {
-    for block in manor.blocks() {
-        if block.room == room {
-            let middle = block.column.to_f32() + block.width.to_f32() / 2.0
-            return Spot { x: middle, y: block.row.to_f32() + ROOM_LABEL_INSET }
-        }
-    }
-    Spot { x: 0.0, y: 0.0 }
+pub fn paint_area(mut canvas: easel.Canvas, area: house.Area, color: u32) {
+    let width = area.width.to_f32()
+    let height = area.height.to_f32()
+    let center = easel.Spot { x: area.column.to_f32() + width / 2.0, y: area.row.to_f32() + height / 2.0 }
+    canvas.stroke(easel.Stroke { center, width, height, paint: easel.Paint.hex(color) })
 }

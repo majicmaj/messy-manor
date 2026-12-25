@@ -1,0 +1,122 @@
+namespace pastimes
+
+const BINS: u32 = 3
+const CUTLERY: [Look; 3] = [.Fork, .Knife, .Spoon]
+const TINTS: [u32; 3] = [0xf2ede2, 0xd4574f, 0x3f4a63]
+const TOY_TINTS: [u32; 4] = [0xe2a63d, 0x3fb0a6, 0xe0637a, 0x7f9a4d]
+const CHEST_SPOT: easel.Spot = easel.Spot { x: 0.0, y: 3.0 }
+const LINING: u32 = 0x4a3626
+const DECOYS: u32 = 2
+const QUARTER_TURN: f32 = 1.5708
+
+pub fn BoardPlan.lay_items(plan: BoardPlan, mut random: std.rand.Rng) -> Vec<Item> {
+    let order: Vec<u32> = [rank for rank in 0..plan.count]
+    random.shuffle(mut order)
+    let items = [plan.lay_item(index, order[index], mut random) for index in 0..plan.count]
+    if plan.layout == .Afloat {
+        for _ in 0..DECOYS {
+            let at = plan.place(0, mut random)
+            items.push(Item { look: .Fish, at, start: at, home: at, drift: wander(mut random), decoy: true })
+        }
+    }
+    items
+}
+
+priv fn BoardPlan.lay_item(plan: BoardPlan, index: u32, rank: u32, mut random: std.rand.Rng) -> Item {
+    let at = plan.place(index, mut random)
+    let bin = rank % BINS
+    Item {
+        look: if plan.look == .Spoon { CUTLERY[bin] } else { plan.look },
+        tint: if plan.goal == .Bins { TINTS[bin] } else { TOY_TINTS[rank % 4] },
+        at,
+        start: at,
+        home: plan.home_of(at, index, rank),
+        size: if plan.goal == .Ranks { rank_size(rank) } else { 1.0 },
+        turn: plan.starting_turn(mut random),
+        amount: if plan.rule == .Pour { 0.0 } else { 1.0 },
+        drift: if plan.layout == .Afloat { wander(mut random) } else { easel.Spot { x: 0.0, y: 0.0 } },
+    }
+}
+
+priv fn rank_size(rank: u32) -> f32 { 0.55 + rank.to_f32() * 0.16 }
+
+priv fn wander(mut random: std.rand.Rng) -> easel.Spot {
+    easel.Spot { x: random.range_f32(-1.6, 1.6), y: random.range_f32(-0.8, 0.8) }
+}
+
+priv fn BoardPlan.starting_turn(plan: BoardPlan, mut random: std.rand.Rng) -> f32 {
+    match plan.rule {
+        .Turn => {
+            let tilt = random.range_f32(0.25, 0.6)
+            if random.below(2) == 0 { tilt } else { -tilt }
+        },
+        .Swipe => random.below(4).to_f32() * QUARTER_TURN,
+        _ => 0.0,
+    }
+}
+
+priv fn BoardPlan.place(plan: BoardPlan, index: u32, mut random: std.rand.Rng) -> easel.Spot {
+    match plan.layout {
+        .Row => {
+            let height: f32 = if plan.goal == .Stay { 0.3 } else { -1.8 }
+            easel.Spot { x: spread(index, plan.count), y: height }
+        },
+        .Grid(columns) => {
+            let rows = (plan.count + columns - 1) / columns
+            let row = (index / columns).to_f32() - (rows - 1).to_f32() / 2.0
+            easel.Spot { x: spread(index % columns, columns), y: row * 6.6 / rows.to_f32() + 0.2 }
+        },
+        .Heap => plan.toss(index, mut random),
+        .Rain => easel.Spot { x: random.range_f32(-3.6, 3.6), y: -4.4 - index.to_f32() * 2.4 },
+        .Afloat => easel.Spot { x: random.range_f32(-3.4, 3.4), y: random.range_f32(-1.8, 2.4) },
+    }
+}
+
+priv fn spread(index: u32, count: u32) -> f32 { (index.to_f32() + 0.5) * 8.4 / count.to_f32() - 4.2 }
+
+priv fn BoardPlan.toss(plan: BoardPlan, index: u32, mut random: std.rand.Rng) -> easel.Spot {
+    let is_carried = plan.goal != .Stay
+    let columns: u32 = if is_carried { 4 } else { 3 }
+    let gap: f32 = if is_carried { 2.1 } else { 1.8 }
+    let top: f32 = if is_carried { -2.9 } else { -1.9 }
+    let column = (index % columns).to_f32() - (columns - 1).to_f32() / 2.0
+    let row = (index / columns).to_f32()
+    let across = column * gap + random.range_f32(-0.35, 0.35)
+    easel.Spot { x: across, y: top + row * gap + random.range_f32(-0.3, 0.3) }
+}
+
+priv fn BoardPlan.home_of(plan: BoardPlan, at: easel.Spot, index: u32, rank: u32) -> easel.Spot {
+    match plan.goal {
+        .Stay => at,
+        .Chest => CHEST_SPOT.moved((index % 4).to_f32() * 0.5 - 0.75, -0.3),
+        .Bins => bin_spot(rank % BINS).moved((index % 3).to_f32() * 0.4 - 0.4, -0.3),
+        .Slots | .Ranks => plan.slot(rank),
+    }
+}
+
+priv fn bin_spot(bin: u32) -> easel.Spot { easel.Spot { x: spread(bin, BINS), y: 3.0 } }
+
+pub fn BoardPlan.lay_scenery(plan: BoardPlan) -> Vec<Item> {
+    let .Some(look) = plan.holder else { return [] }
+    match plan.goal {
+        .Chest => [scenic(look, CHEST_SPOT, LINING, 1.0)],
+        .Bins => [scenic(look, bin_spot(bin), TINTS[bin], 0.75) for bin in 0..BINS],
+        .Slots => [scenic(look, plan.slot(rank), LINING, 1.0) for rank in 0..plan.count],
+        .Ranks => [scenic(look, plan.slot(rank), LINING, rank_size(rank)) for rank in 0..plan.count],
+        .Stay => plan.lay_background(look),
+    }
+}
+
+priv fn BoardPlan.lay_background(plan: BoardPlan, look: Look) -> Vec<Item> {
+    if !(plan.layout is .Grid(_)) { return [scenic(look, easel.Spot { x: 0.0, y: 0.3 }, LINING, 1.0)] }
+    let random = std.rand.seeded(1)
+    [scenic(look, plan.place(index, mut random), LINING, 1.0) for index in 0..plan.count]
+}
+
+priv fn BoardPlan.slot(plan: BoardPlan, rank: u32) -> easel.Spot {
+    easel.Spot { x: spread(rank, plan.count), y: 2.2 }
+}
+
+priv fn scenic(look: Look, at: easel.Spot, tint: u32, size: f32) -> Item {
+    Item { look, tint, at, start: at, home: at, size, amount: 1.0 }
+}

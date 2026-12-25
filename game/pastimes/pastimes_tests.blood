@@ -1,0 +1,99 @@
+namespace pastimes
+
+const CENTER: easel.Spot = easel.Spot { x: 0.0, y: 0.0 }
+
+priv fn Board.press(mut board: Board, at: easel.Spot) { board.touch(Touch { at, is_down: true }) }
+
+priv fn Board.release(mut board: Board, at: easel.Spot) { board.touch(Touch { at, is_down: false }) }
+
+priv fn Board.drag(mut board: Board, from: easel.Spot, to: easel.Spot) {
+    board.release(from)
+    board.press(from)
+    for step in 1..=10 { board.press(from.toward(to, step.to_f32() / 10.0)) }
+    board.release(to)
+}
+
+priv fn Board.play_next(mut board: Board) {
+    let .Some(next) = board.next_item() else { return }
+    let item = board.items[next]
+    match board.rule {
+        .Carry => board.drag(item.at, item.home),
+        .Wipe { .. } => board.drag(item.at.moved(-0.7, 0.0), item.at.moved(0.7, 0.0)),
+        .Turn => board.drag(item.at, item.at.moved(-item.turn / 0.22, 0.0)),
+        .Swipe => board.drag(CENTER, easel.Spot { x: 2.0, y: 0.0 }.turned(item.turn)),
+        .Catch | .Steer(_) => board.press(item.at),
+        .Tap(_) => board.hold(item.at, 0),
+        .Pour => board.hold(item.at, 40),
+        .Spark => board.light(item.at),
+    }
+}
+
+priv fn Board.hold(mut board: Board, at: easel.Spot, ticks: u32) {
+    board.press(at)
+    for _ in 0..ticks { board.tick() }
+    board.release(at)
+}
+
+priv fn Board.light(mut board: Board, at: easel.Spot) {
+    if board.heat <= 0.0 { board.drag(MATCHBOX.moved(-1.5, 0.0), MATCHBOX.moved(1.5, 0.0)) }
+    board.press(at)
+}
+
+test "every pastime can be finished by playing it properly" (seed: u64) {
+    for plan in BOARD_PLANS {
+        let board = Board.set(plan.fixture, seed.to_u32())
+        assert !board.is_finished()
+        let moves: u32 = 0
+        while !board.is_finished() && moves < 900 {
+            board.play_next()
+            board.tick()
+            moves += 1
+        }
+        assert board.is_finished()
+        assert board.progress() == 1.0
+    }
+}
+
+test "pastimes do not finish by themselves" {
+    for plan in BOARD_PLANS {
+        let board = Board.set(plan.fixture, 5)
+        for _ in 0..60 { board.tick() }
+        assert !board.is_finished()
+    }
+}
+
+test "a shirt in the wrong basket goes back" {
+    let board = Board.set(.SortingTable, 1)
+    let item = board.items[0]
+    board.drag(item.at, easel.Spot { x: -item.home.x + 0.5, y: -4.0 })
+    assert !board.items[0].done
+    assert board.items[0].at.distance(item.start) < 0.01
+}
+
+test "overfilling a pot empties it" {
+    let board = Board.set(.Plants, 1)
+    board.press(board.items[0].at)
+    for _ in 0..55 { board.tick() }
+    board.release(board.items[0].at)
+    assert !board.items[0].done && board.items[0].amount < 0.2
+}
+
+test "netting a fish puts a weed back" {
+    let board = Board.set(.FishTank, 3)
+    board.items[0].done = true
+    let fish = board.items.len() - 1
+    board.press(board.items[fish].at)
+    let is_fish_nearest = board.held == .Some(fish)
+    assert !is_fish_nearest || !board.items[0].done
+}
+
+test "every look has a shape" {
+    for plan in BOARD_PLANS {
+        let board = Board.set(plan.fixture, 1)
+        for item in board.items {
+            let canvas = easel.Canvas.new()
+            paint_item(mut canvas, item, 1.0)
+            assert canvas.stroke_count() > 0
+        }
+    }
+}

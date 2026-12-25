@@ -8,7 +8,19 @@ import { projectRoot } from "../tools/toolchain.mjs";
 const MEMORY_BUDGET_BYTES = 16 * 1024 * 1024;
 const EVENING_TICKS = 9000;
 const idle = { pushX: 0, pushY: 0, deed: Deed.Idle, choice: 0 };
-const scenes = ["lobby", "roaming", "laundry", "murderer", "corpse", "blackout", "meeting", "verdict", "murderers-win"];
+const scenes = [
+  "lobby",
+  "roaming",
+  "SortingTable",
+  "fire",
+  "hiding",
+  "murderer",
+  "corpse",
+  "blackout",
+  "meeting",
+  "verdict",
+  "murderers-win",
+];
 
 function openManor() {
   const moduleBytes = readFileSync(join(projectRoot, "dist/manor.wasm"));

@@ -1,37 +1,28 @@
 import { button, cssColor, element, type Child } from "./dom.ts";
-import type { Hud, HudChore, HudPerson, HudPuzzle } from "./hud-model.ts";
+import type { Hud, HudChore, HudPerson } from "./hud-model.ts";
 import { Deed, type DeedCode } from "./manor.ts";
+
+const FEWEST_PEOPLE = 4;
+const MOST_PEOPLE = 12;
 
 export type Perform = (deed: DeedCode, choice?: number) => void;
 
-type Notes = Pick<Hud, "title" | "subtitle" | "chores" | "murderer" | "blackout">;
-type Puzzle = Omit<HudPuzzle, "percent">;
-type Abilities = Pick<Hud, "murderer" | "alive" | "use_label" | "can_report" | "can_strike" | "can_cut_lights">;
+type Notes = Pick<Hud, "title" | "subtitle" | "chores" | "murderer" | "alert">;
+type Abilities = Pick<
+  Hud,
+  "murderer" | "alive" | "use_label" | "can_report" | "can_strike" | "can_sabotage" | "hiding"
+>;
 type Gathering = Pick<Hud, "screen" | "title" | "subtitle" | "seat" | "people" | "can_vote"> & {
   room: string | null;
 };
 
 export function buildNotes(notes: Notes | null): Child[] {
   if (!notes) return [];
-  const advice = notes.blackout ? "The lights are out. Find the fuse box in the cellar." : notes.subtitle;
   return [
     element("h1", notes.murderer ? "danger" : "", notes.title),
-    element("p", "quiet", advice),
+    element("p", notes.alert ? "alert" : "quiet", notes.alert || notes.subtitle),
     element("div", "progress"),
     element("ul", "chores", ...notes.chores.map(choreRow)),
-  ];
-}
-
-export function buildPuzzle(puzzle: Puzzle | null, perform: Perform): Child[] {
-  if (!puzzle) return [];
-  const options = puzzle.options.map((option, index) =>
-    button(`${index + 1}  ${option}`, "", true, () => perform(Deed.Choose, index)),
-  );
-  return [
-    element("p", "quiet", puzzle.title),
-    element("h2", "", puzzle.prompt),
-    element("div", "progress"),
-    options.length > 0 ? element("div", "options", ...options) : null,
   ];
 }
 
@@ -46,9 +37,11 @@ export function buildActions(abilities: Abilities | null, perform: Perform): Chi
 }
 
 function schemeButtons(abilities: Abilities, perform: Perform): Child[] {
-  const { can_strike, can_cut_lights } = abilities;
+  const { can_strike, can_sabotage, hiding } = abilities;
+  if (hiding) return [button("Crawl on  C", "danger", true, () => perform(Deed.Crawl))];
   return [
-    button("Cut lights  F", "danger", can_cut_lights, () => perform(Deed.CutLights)),
+    button("Start a fire  G", "danger", can_sabotage, () => perform(Deed.StartFire)),
+    button("Cut lights  F", "danger", can_sabotage, () => perform(Deed.CutLights)),
     button("Strike", "danger strike", can_strike, () => perform(Deed.Strike)),
   ];
 }
@@ -65,14 +58,22 @@ export function buildGathering(gathering: Gathering | null, perform: Perform): C
   ];
 }
 
-function gatheringFooter({ screen, can_vote }: Gathering, perform: Perform): Child[] {
+function gatheringFooter({ screen, can_vote, people }: Gathering, perform: Perform): Child[] {
   if (screen === "lobby" || screen === "over") {
-    return [button("Begin the evening", "primary", true, () => perform(Deed.Begin))];
+    return [partySize(people.length, perform), button("Begin the evening", "primary", true, () => perform(Deed.Begin))];
   }
   return [
     can_vote ? button("Accuse nobody", "", true, () => perform(Deed.Abstain)) : null,
     element("p", "quiet countdown"),
   ];
+}
+
+function partySize(people: number, perform: Perform): HTMLDivElement {
+  const fewer = button("−", "small", people > FEWEST_PEOPLE, () => perform(Deed.Invite, people - 1));
+  const more = button("+", "small", people < MOST_PEOPLE, () => perform(Deed.Invite, people + 1));
+  fewer.ariaLabel = "Smaller party";
+  more.ariaLabel = "Larger party";
+  return element("div", "party", element("span", "", `${people} people`), fewer, more);
 }
 
 function personRow(person: HudPerson, gathering: Gathering, perform: Perform): HTMLLIElement {
@@ -84,10 +85,15 @@ function personRow(person: HudPerson, gathering: Gathering, perform: Perform): H
     "li",
     person.dead ? "gone" : "",
     swatch,
-    element("span", person.murderer ? "danger" : "", isYou ? `${person.name} (you)` : person.name),
+    personName(person, isYou),
     element("span", "quiet", voteSummary(person)),
     canAccuse ? button("Accuse", "small", true, () => perform(Deed.Accuse, person.seat)) : null,
   );
+}
+
+function personName({ name, murderer, seen, dead }: HudPerson, isYou: boolean): HTMLSpanElement {
+  const lastSeen = seen && !dead ? element("small", "quiet", seen) : null;
+  return element("span", murderer ? "danger" : "", isYou ? `${name} (you)` : name, lastSeen);
 }
 
 function voteSummary(person: HudPerson): string {

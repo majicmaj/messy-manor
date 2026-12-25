@@ -1,0 +1,85 @@
+namespace browser
+
+@derive(Copy)
+pub struct Touching {
+    pub camera: parlour.Camera
+    pub is_map_open: bool
+    pub is_down: bool
+    pub is_playing: bool
+    pub wants_to_leave: bool
+}
+
+pub fn Touching.none() -> Touching {
+    Touching {
+        camera: parlour.Camera.over(easel.Spot { x: 0.0, y: 0.0 }, 1.0),
+        is_map_open: false,
+        is_down: false,
+        is_playing: false,
+        wants_to_leave: false,
+    }
+}
+
+pub fn Session.set_table(mut session: Session) {
+    let .Some(doing) = session.guest.sight.doing else {
+        session.tabletop = .None
+        session.touching.is_playing = false
+        return
+    }
+    let is_laid = session.tabletop is .Some(tabletop) && tabletop.seed == doing.seed
+    if !is_laid { session.tabletop = .Some(parlour.Tabletop.lay(session.guest.sight, doing)) }
+}
+
+pub fn Session.play_tabletop(mut session: Session) -> mystery.Deed {
+    let wants_to_leave = session.touching.wants_to_leave
+    session.touching.wants_to_leave = false
+    if session.tabletop is .None { return .Idle }
+    if wants_to_leave { return .Leave }
+    let laid = std.mem.take(mut session.tabletop)
+    let deed: mystery.Deed = .Idle
+    if move laid is .Some(tabletop) {
+        tabletop.board.tick()
+        if tabletop.board.is_finished() { deed = .Finish }
+        session.tabletop = .Some(move tabletop)
+    }
+    deed
+}
+
+pub fn Session.touch(mut session: Session, x: f32, y: f32, is_down: bool) -> bool {
+    let camera = session.touching.camera
+    let spot = camera.center.moved(x * camera.half_height, y * camera.half_height)
+    let is_press = is_down && !session.touching.is_down
+    session.touching.is_down = is_down
+    if session.guest.sight.phase != .Roaming { return false }
+    if is_press && session.map_contains(spot) {
+        session.touching.is_map_open = !session.touching.is_map_open
+        return true
+    }
+    if session.tabletop is .None { return false }
+    session.touch_tabletop(parlour.on_tabletop(camera, spot), is_press, is_down)
+}
+
+priv fn Session.map_contains(session: Session, spot: easel.Spot) -> bool {
+    parlour.frame_map(session.guest.manor, session.touching.camera, session.touching.is_map_open).contains(spot)
+}
+
+priv fn Session.play(mut session: Session, touch: pastimes.Touch) {
+    let laid = std.mem.take(mut session.tabletop)
+    if move laid is .Some(tabletop) {
+        tabletop.board.touch(touch)
+        session.tabletop = .Some(move tabletop)
+    }
+}
+
+priv fn Session.touch_tabletop(mut session: Session, at: easel.Spot, is_press: bool, is_down: bool) -> bool {
+    let is_inside = parlour.is_inside_tabletop(at)
+    if is_press {
+        session.touching.is_playing = is_inside
+        session.touching.wants_to_leave = !is_inside
+    }
+    let is_playing = session.touching.is_playing
+    if is_playing || !is_down {
+        session.play(pastimes.Touch { at, is_down: is_down && is_playing })
+    }
+    if !is_down { session.touching.is_playing = false }
+    is_playing
+}

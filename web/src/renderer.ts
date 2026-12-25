@@ -16,19 +16,20 @@ export class Renderer {
   private readonly backdropLayer: StrokeLayer;
   private readonly frameLayer: StrokeLayer;
   private readonly shadowLayer: ShadowLayer;
-  private readonly backdrop: Backdrop;
+  private readonly fetchBackdrop: () => Backdrop;
+  private backdrop: Backdrop = { floorStrokes: 0, wallStrokes: 0, floats: new Float32Array() };
+  private houseSize = 0;
 
-  constructor(canvas: HTMLCanvasElement, labels: string[], backdrop: Backdrop) {
+  constructor(canvas: HTMLCanvasElement, labels: string[], fetchBackdrop: () => Backdrop) {
     this.canvas = canvas;
     this.gl = requireContext(canvas);
     this.strokeProgram = linkProgram(this.gl, strokeVertexSource, strokeFragmentSource);
     this.uniforms = locateUniforms(this.gl, this.strokeProgram, ["eye", "halfView", "atlasGrid"]);
     this.atlasGrid = uploadAtlas(this.gl, labels);
     this.backdropLayer = new StrokeLayer(this.gl);
-    this.backdropLayer.upload(backdrop.floats, this.gl.STATIC_DRAW);
     this.frameLayer = new StrokeLayer(this.gl);
     this.shadowLayer = new ShadowLayer(this.gl);
-    this.backdrop = { ...backdrop, floats: new Float32Array() };
+    this.fetchBackdrop = fetchBackdrop;
     this.gl.enable(this.gl.BLEND);
     this.gl.blendFunc(this.gl.ONE, this.gl.ONE_MINUS_SRC_ALPHA);
     this.gl.clearColor(0.05, 0.043, 0.058, 1);
@@ -39,6 +40,10 @@ export class Renderer {
   }
 
   draw(frame: Frame): void {
+    if (frame.houseSize !== this.houseSize) {
+      this.moveHouse(frame.houseSize);
+      return;
+    }
     this.fitCanvas();
     const { gl, backdrop } = this;
     const strokeFloats = (frame.worldStrokes + frame.overlayStrokes) * FLOATS_PER_STROKE;
@@ -51,6 +56,12 @@ export class Renderer {
     this.useStrokes(frame);
     this.backdropLayer.draw(backdrop.floorStrokes, backdrop.wallStrokes);
     this.frameLayer.draw(frame.worldStrokes, frame.overlayStrokes);
+  }
+
+  private moveHouse(houseSize: number): void {
+    this.houseSize = houseSize;
+    this.backdrop = this.fetchBackdrop();
+    this.backdropLayer.upload(this.backdrop.floats, this.gl.STATIC_DRAW);
   }
 
   private useStrokes(frame: Frame): void {

@@ -7,13 +7,6 @@ export interface HudChore {
   step_count: number;
 }
 
-export interface HudPuzzle {
-  title: string;
-  prompt: string;
-  options: string[];
-  percent: number;
-}
-
 export interface HudPerson {
   seat: number;
   name: string;
@@ -22,24 +15,25 @@ export interface HudPerson {
   voted: boolean;
   votes: number;
   murderer: boolean;
+  seen: string;
 }
 
 export interface Hud {
   screen: Screen;
   title: string;
   subtitle: string;
+  alert: string;
   seat: number;
   murderer: boolean;
   alive: boolean;
   tidiness: number;
-  blackout: boolean;
+  hiding: boolean;
   chores: HudChore[];
-  puzzle: HudPuzzle | null;
   use_label: string;
   can_report: boolean;
   can_strike: boolean;
   strike_seconds: number;
-  can_cut_lights: boolean;
+  can_sabotage: boolean;
   can_vote: boolean;
   seconds_left: number;
   people: HudPerson[];

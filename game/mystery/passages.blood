@@ -1,0 +1,19 @@
+namespace mystery
+
+pub fn Match.panel_beside(game: Match, person: Person) -> Opportunity {
+    if person.role != .Murderer { return .Nothing }
+    for spot in game.house.fixtures {
+        if spot.fixture.is_panel() && person.at.is_within(spot.at, ARM_REACH) { return .HideBehind(spot.fixture) }
+    }
+    .Nothing
+}
+
+pub fn Match.hide(mut game: Match, seat: u32, panel: house.Fixture) {
+    game.people[seat].hiding = .Some(panel)
+    game.people[seat].at = game.house.spot_of(panel).at
+}
+
+pub fn Match.crawl(mut game: Match, seat: u32) {
+    let .Some(panel) = game.people[seat].hiding else { return }
+    game.hide(seat, game.house.next_panel(panel))
+}

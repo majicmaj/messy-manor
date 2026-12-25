@@ -8,6 +8,8 @@ Package {
         Dep { name: "mystery", caps: [] },
         Dep { name: "table", caps: [] },
         Dep { name: "parlour", caps: [] },
+        Dep { name: "easel", caps: [] },
+        Dep { name: "pastimes", caps: [] },
     ]
     ffi: Ffi { symbols: ["manor_*"] }
 }

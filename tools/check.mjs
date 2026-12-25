@@ -1,4 +1,3 @@
-import { buildClient, buildServer } from "./build.mjs";
 import { lintBlood, run } from "./toolchain.mjs";
 
 const steps = {
@@ -14,7 +13,9 @@ const steps = {
     lintBlood();
     run("blood", "test");
   },
+  balance: () => run("node", "tools/stage.mjs", "balance", "100"),
   play: async () => {
+    const { buildClient, buildServer } = await import("./build.mjs");
     await buildClient();
     buildServer();
     run("node", "--test", "tests/contract.test.mjs");

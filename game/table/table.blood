@@ -13,16 +13,38 @@ pub struct Table {
     pub game: mystery.Match
     pub pilots: Vec<Pilot>
     pub bots_awake: bool
+    priv wanted: Option<u32>
 }
 
-pub fn Table.open(seed: u64) -> Table { Table.around(mystery.Match.gather(seed, mystery.SEATS), seed) }
+pub fn Table.open(seed: u64) -> Table { Table.around(mystery.Match.gather(seed, mystery.USUAL_PEOPLE), seed) }
 
 pub fn Table.around(move game: mystery.Match, seed: u64) -> Table {
     let pilots = [Pilot { butler: Butler.new(seed + seat) } for seat in 0..game.people.len()]
-    Table { game, pilots, bots_awake: true }
+    Table { game, pilots, bots_awake: true, wanted: .None }
+}
+
+pub fn Table.invite(mut table: Table, people: u32) {
+    if !(table.game.phase is .Lobby | .Over(_)) { return }
+    let seats = std.num.clamp(std.num.max(people, table.seats_in_use()), house.FEWEST_PEOPLE, house.MOST_PEOPLE)
+    if seats == table.pilots.len() { return }
+    table.game.invite(seats)
+    if table.pilots.len() > seats { table.pilots.truncate(seats.to_u64()) }
+    while table.pilots.len() < seats {
+        let seed = table.game.random.next()
+        table.pilots.push(Pilot { butler: Butler.new(seed) })
+    }
+}
+
+priv fn Table.seats_in_use(table: Table) -> u32 {
+    let last: u32 = 0
+    for seat in 0..table.pilots.len().to_u32() {
+        if table.pilots[seat].is_human { last = seat + 1 }
+    }
+    last
 }
 
 pub fn Table.seat_human(mut table: Table) -> Option<u32> {
+    if table.human_count() == table.pilots.len() { table.invite(table.pilots.len().to_u32() + 1) }
     for seat in 0..table.pilots.len().to_u32() {
         if !table.pilots[seat].is_human && table.game.people[seat].alive {
             table.pilots[seat].is_human = true
@@ -55,16 +77,22 @@ pub fn Table.advance(mut table: Table) {
         }
     }
     table.game.advance()
+    if table.wanted is .Some(people) { table.invite(people) }
+    table.wanted = .None
 }
 
 priv fn Table.follow_human(mut table: Table, seat: u32) {
     let overdue = table.pilots[seat].queue.len().saturating_sub(QUEUE_LIMIT)
     for _ in 0..overdue {
         let late = table.next_order(seat)
-        table.game.act(seat, mystery.Intent { deed: late.deed })
+        table.act(seat, mystery.Intent { deed: late.deed })
     }
     let intent = table.next_order(seat)
-    table.game.act(seat, intent)
+    table.act(seat, intent)
+}
+
+priv fn Table.act(mut table: Table, seat: u32, intent: mystery.Intent) {
+    if intent.deed is .Invite(people) { table.wanted = .Some(people) } else { table.game.act(seat, intent) }
 }
 
 priv fn Table.next_order(mut table: Table, seat: u32) -> mystery.Intent {

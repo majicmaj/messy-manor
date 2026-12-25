@@ -1,0 +1,85 @@
+namespace pastimes
+
+pub const HALF_BOARD: f32 = 5.0
+pub const TICK: f32 = 0.0333
+
+@derive(Copy)
+pub struct Item {
+    pub look: Look
+    pub tint: u32 = 0xffffff
+    pub at: easel.Spot
+    pub start: easel.Spot
+    pub home: easel.Spot
+    pub size: f32 = 1.0
+    pub turn: f32 = 0.0
+    pub amount: f32 = 0.0
+    pub drift: easel.Spot = easel.Spot { x: 0.0, y: 0.0 }
+    pub done: bool = false
+    pub decoy: bool = false
+}
+
+@derive(Copy)
+pub struct Touch {
+    pub at: easel.Spot
+    pub is_down: bool
+}
+
+pub struct Board {
+    pub rule: Rule
+    pub items: Vec<Item>
+    pub scenery: Vec<Item>
+    pub tool: Option<Look>
+    pub hand: easel.Spot
+    pub is_down: bool
+    pub held: Option<u64>
+    pub heat: f32
+    pub struck: f32
+    pub tool_target: easel.Spot
+}
+
+pub fn Board.set(fixture: house.Fixture, seed: u32) -> Board {
+    let plan = plan_of(fixture)
+    let random = std.rand.seeded(seed.to_u64())
+    Board {
+        rule: BOARD_PLANS[plan].rule,
+        items: BOARD_PLANS[plan].lay_items(mut random),
+        scenery: BOARD_PLANS[plan].lay_scenery(),
+        tool: BOARD_PLANS[plan].tool,
+        hand: easel.Spot { x: 0.0, y: 3.0 },
+        is_down: false,
+        held: .None,
+        heat: 0.0,
+        struck: 0.0,
+        tool_target: easel.Spot { x: 0.0, y: 3.0 },
+    }
+}
+
+pub fn Board.is_finished(board: Board) -> bool {
+    for item in board.items {
+        if !item.done && !item.decoy { return false }
+    }
+    true
+}
+
+pub fn Board.progress(board: Board) -> f32 {
+    let done: f32 = 0.0
+    let total: f32 = 0.0
+    for item in board.items {
+        if !item.decoy { total += 1.0 }
+        if item.done { done += 1.0 }
+    }
+    if total == 0.0 { 1.0 } else { done / total }
+}
+
+pub fn Board.item_under(board: Board, at: easel.Spot) -> Option<u64> {
+    let nearest: Option<u64> = .None
+    let reach: f32 = 1.1
+    for index in 0..board.items.len() {
+        let distance = board.items[index].at.distance(at)
+        if !board.items[index].done && distance < reach {
+            nearest = .Some(index)
+            reach = distance
+        }
+    }
+    nearest
+}

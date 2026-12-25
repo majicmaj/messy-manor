@@ -6,7 +6,9 @@
 - Put rules in `game`. Keep `web` to input, WebGL and DOM.
 - Give players only what `Match.view_for` returns. Bots read the same view.
 - Keep positions in whole numbers so every machine agrees.
-- Put new numbers for balance in `game/mystery/tuning.blood`, then run `pnpm stage tournament 500`.
+- Put new numbers for balance in `game/mystery/tuning.blood`, then run `pnpm stage tournament 500 8`.
 - Add a scene to `game/table/gallery.blood` for each new situation, then look at it with `pnpm shoot`.
+- To add a chore, add a fixture, a `STEPS` row and a `BOARD_PLANS` row. Prefer an existing `Rule`.
+- The browser plays the mini-game and the table checks place and time. Never let a mini-game decide anything else.
 - When a `Deed` changes, change `apps/browser/exports.blood` and `web/src/manor.ts` together.
 - Look up Blood syntax with `blood guide <topic>`. It is pre-alpha and changes often.

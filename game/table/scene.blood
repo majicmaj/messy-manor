@@ -5,14 +5,16 @@ pub struct Scene {
     priv bots_awake: bool = true
 }
 
-pub fn Scene.roaming(seed: u64) -> Scene {
-    let game = mystery.Match.gather(seed, mystery.SEATS)
+pub fn Scene.roaming(seed: u64) -> Scene { Scene.party(seed, mystery.USUAL_PEOPLE) }
+
+pub fn Scene.party(seed: u64, people: u32) -> Scene {
+    let game = mystery.Match.gather(seed, people)
     game.begin()
     let scene = Scene { game }
-    scene.cast_murderer(mystery.SEATS - 1)
+    scene.cast_murderer(mystery.USUAL_PEOPLE - 1)
 }
 
-pub fn Scene.lobby(seed: u64) -> Scene { Scene { game: mystery.Match.gather(seed, mystery.SEATS) } }
+pub fn Scene.lobby(seed: u64) -> Scene { Scene { game: mystery.Match.gather(seed, mystery.USUAL_PEOPLE) } }
 
 pub fn Scene.cast_murderer(move scene: Scene, murderer: u32) -> Scene {
     for seat in 0..scene.game.people.len() {
@@ -56,13 +58,24 @@ pub fn Scene.kill(move scene: Scene, seat: u32) -> Scene {
 
 pub fn Scene.rested(move scene: Scene) -> Scene {
     for person in mut scene.game.people { person.strike_ready_at = 0 }
-    scene.game.lights_ready_at = 0
+    scene.game.sabotage_ready_at = 0
     scene.game.bell_ready_at = 0
     scene
 }
 
 pub fn Scene.lights_out(move scene: Scene) -> Scene {
     scene.game.blackout = true
+    scene
+}
+
+pub fn Scene.burning(move scene: Scene) -> Scene {
+    scene.game.blazes.push(.Stove)
+    scene.game.fire_ends_at = scene.game.tick + mystery.FIRE_SPREAD
+    scene
+}
+
+pub fn Scene.glowing(move scene: Scene) -> Scene {
+    scene.game.hearth_glows_until = scene.game.tick + mystery.HEARTH_GLOW
     scene
 }
 
@@ -93,6 +106,7 @@ pub fn Scene.frozen_bots(move scene: Scene) -> Scene {
 
 pub fn Scene.set_table(move scene: Scene) -> Table {
     let awake = scene.bots_awake
+    scene.game.measure_tidiness()
     let table = Table.around(move scene.game, 1)
     table.bots_awake = awake
     table

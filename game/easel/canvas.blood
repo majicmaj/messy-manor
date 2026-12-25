@@ -1,6 +1,7 @@
-namespace parlour
+namespace easel
 
-pub const FLOATS_PER_STROKE: u64 = 10
+pub const FLOATS_PER_STROKE: u64 = 11
+pub const LABEL_ASPECT: f32 = 8.0
 pub const PLAIN: f32 = -1.0
 
 @derive(Copy)
@@ -11,22 +12,37 @@ pub struct Stroke {
     pub paint: Paint
     pub roundness: f32 = 0.0
     pub label: f32 = PLAIN
+    pub turn: f32 = 0.0
 }
 
-pub struct Canvas { pub floats: Vec<f32> }
+pub struct Canvas {
+    pub floats: Vec<f32>
+    priv origin: Spot
+    priv scale: f32
+}
 
-pub fn Canvas.new() -> Canvas { Canvas { floats: [] } }
+pub fn Canvas.new() -> Canvas { Canvas { floats: [], origin: Spot { x: 0.0, y: 0.0 }, scale: 1.0 } }
 
-pub fn Canvas.clear(mut canvas: Canvas) { canvas.floats.clear() }
+pub fn Canvas.clear(mut canvas: Canvas) {
+    canvas.floats.clear()
+    canvas.frame(Spot { x: 0.0, y: 0.0 }, 1.0)
+}
+
+pub fn Canvas.frame(mut canvas: Canvas, origin: Spot, scale: f32) {
+    canvas.origin = origin
+    canvas.scale = scale
+}
 
 pub fn Canvas.stroke_count(canvas: Canvas) -> u32 { (canvas.floats.len() / FLOATS_PER_STROKE).to_u32() }
 
 pub fn Canvas.stroke(mut canvas: Canvas, stroke: Stroke) {
     let paint = stroke.paint
-    let floats: [f32; 10] = [
-        stroke.center.x, stroke.center.y, stroke.width, stroke.height,
+    let scale = canvas.scale
+    let floats: [f32; 11] = [
+        canvas.origin.x + stroke.center.x * scale, canvas.origin.y + stroke.center.y * scale,
+        stroke.width * scale, stroke.height * scale,
         paint.red, paint.green, paint.blue, paint.alpha,
-        stroke.roundness, stroke.label,
+        stroke.roundness * scale, stroke.label, stroke.turn,
     ]
     for float in floats { canvas.floats.push(float) }
 }

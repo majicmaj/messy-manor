@@ -1,15 +1,19 @@
+import type { ManorExports } from "./manor-exports.ts";
 import type { Hud } from "./hud-model.ts";
 
 export const Deed = {
   Idle: 0,
   Begin: 1,
   Use: 2,
-  Choose: 3,
-  Strike: 4,
-  Report: 5,
-  CutLights: 6,
-  Accuse: 7,
-  Abstain: 8,
+  Leave: 4,
+  Strike: 5,
+  Report: 6,
+  CutLights: 7,
+  StartFire: 8,
+  Crawl: 9,
+  Abstain: 10,
+  Accuse: 11,
+  Invite: 12,
 } as const;
 
 export type DeedCode = (typeof Deed)[keyof typeof Deed];
@@ -21,38 +25,6 @@ export interface Intent {
   choice: number;
 }
 
-interface ManorExports {
-  memory: WebAssembly.Memory;
-  __wasm_call_ctors?: () => void;
-  blood_alloc(size: number, alignment: number): number;
-  manor_host(seed: number): bigint;
-  manor_visit(): bigint;
-  manor_stage(name: number, length: number): bigint;
-  manor_order(
-    handle: bigint,
-    x: number,
-    y: number,
-    deed: number,
-    choice: number,
-    out: number,
-    capacity: number,
-  ): number;
-  manor_hear(handle: bigint, bytes: number, length: number): number;
-  manor_paint(
-    handle: bigint,
-    seconds: number,
-    strideShare: number,
-    aspect: number,
-    header: number,
-    headerCapacity: number,
-    floats: number,
-    floatCapacity: number,
-  ): number;
-  manor_backdrop(handle: bigint, header: number, headerCapacity: number, floats: number, floatCapacity: number): number;
-  manor_hud(handle: bigint, out: number, capacity: number): number;
-  manor_labels(out: number, capacity: number): number;
-}
-
 export interface Frame {
   eyeX: number;
   eyeY: number;
@@ -60,6 +32,7 @@ export interface Frame {
   sightReach: number;
   worldStrokes: number;
   overlayStrokes: number;
+  houseSize: number;
   floats: Float32Array;
 }
 
@@ -130,6 +103,14 @@ export class Manor {
     return this.bytes(length).slice();
   }
 
+  touch(x: number, y: number, isDown: boolean): boolean {
+    return this.exports.manor_touch(this.handle, x, y, isDown ? 1 : 0) === 1;
+  }
+
+  toggleMap(): void {
+    this.exports.manor_toggle_map(this.handle);
+  }
+
   hear(report: Uint8Array): void {
     this.bytes(report.length).set(report);
     this.exports.manor_hear(this.handle, this.byteAddress, report.length);
@@ -146,8 +127,9 @@ export class Manor {
       this.floatAddress,
       FLOAT_CAPACITY,
     );
-    const [eyeX = 0, eyeY = 0, halfHeight = 1, sightReach = 1, worldStrokes = 0, overlayStrokes = 0] = this.header();
-    return { eyeX, eyeY, halfHeight, sightReach, worldStrokes, overlayStrokes, floats: this.floats(length) };
+    const [eyeX = 0, eyeY = 0, halfHeight = 1, sightReach = 1, ...counts] = this.header();
+    const [worldStrokes = 0, overlayStrokes = 0, houseSize = 0] = counts;
+    return { eyeX, eyeY, halfHeight, sightReach, worldStrokes, overlayStrokes, houseSize, floats: this.floats(length) };
   }
 
   backdrop(): Backdrop {

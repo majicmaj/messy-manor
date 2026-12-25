@@ -2,33 +2,37 @@ namespace house
 
 @derive(Copy, Eq, Show, bind.Pack)
 pub enum Room {
-    Outside, Hall, Nursery, Bedroom, Bathroom, Library, Laundry, Foyer, Conservatory, Kitchen, DiningRoom, Cellar,
+    Outside, Hall, Foyer, Kitchen, Laundry, Cellar, Library, Garden,
+    Bathroom, DrawingRoom, Bedroom, Conservatory, Nursery, DiningRoom, Gallery, Attic,
 }
 
 pub struct RoomSign {
     pub letter: u8
     pub room: Room
     pub label: str
+    pub weight: u32
 }
 
-pub const ROOM_SIGNS: [RoomSign; 10] = [
-    RoomSign { letter: 'n', room: .Nursery, label: "Nursery" },
-    RoomSign { letter: 'b', room: .Bedroom, label: "Bedroom" },
-    RoomSign { letter: 't', room: .Bathroom, label: "Bathroom" },
-    RoomSign { letter: 'l', room: .Library, label: "Library" },
-    RoomSign { letter: 'w', room: .Laundry, label: "Laundry" },
-    RoomSign { letter: 'f', room: .Foyer, label: "Foyer" },
-    RoomSign { letter: 'g', room: .Conservatory, label: "Conservatory" },
-    RoomSign { letter: 'k', room: .Kitchen, label: "Kitchen" },
-    RoomSign { letter: 'd', room: .DiningRoom, label: "Dining Room" },
-    RoomSign { letter: 'c', room: .Cellar, label: "Cellar" },
+pub const ROOM_SIGNS: [RoomSign; 14] = [
+    RoomSign { letter: 'F', room: .Foyer, label: "Foyer", weight: 14 },
+    RoomSign { letter: 'K', room: .Kitchen, label: "Kitchen", weight: 11 },
+    RoomSign { letter: 'W', room: .Laundry, label: "Laundry", weight: 9 },
+    RoomSign { letter: 'C', room: .Cellar, label: "Cellar", weight: 11 },
+    RoomSign { letter: 'L', room: .Library, label: "Library", weight: 11 },
+    RoomSign { letter: 'G', room: .Garden, label: "Garden", weight: 12 },
+    RoomSign { letter: 'B', room: .Bathroom, label: "Bathroom", weight: 8 },
+    RoomSign { letter: 'D', room: .DrawingRoom, label: "Drawing Room", weight: 11 },
+    RoomSign { letter: 'E', room: .Bedroom, label: "Bedroom", weight: 10 },
+    RoomSign { letter: 'V', room: .Conservatory, label: "Conservatory", weight: 10 },
+    RoomSign { letter: 'N', room: .Nursery, label: "Nursery", weight: 10 },
+    RoomSign { letter: 'S', room: .DiningRoom, label: "Dining Room", weight: 11 },
+    RoomSign { letter: 'Y', room: .Gallery, label: "Gallery", weight: 10 },
+    RoomSign { letter: 'A', room: .Attic, label: "Attic", weight: 9 },
 ]
 
-pub fn Room.from_letter(letter: u8) -> Option<Room> {
-    if letter == '#' { return .Some(.Outside) }
-    if letter == '.' { return .Some(.Hall) }
-    for sign in ROOM_SIGNS {
-        if sign.letter == letter { return .Some(sign.room) }
+pub fn sign_for(letter: u8) -> Option<u64> {
+    for index in 0..ROOM_SIGNS.len() {
+        if ROOM_SIGNS[index].letter == letter { return .Some(index) }
     }
     .None
 }
@@ -37,5 +41,5 @@ pub fn Room.label(room: Room) -> str {
     for sign in ROOM_SIGNS {
         if sign.room == room { return sign.label.clone() }
     }
-    "Hall"
+    "Hallway"
 }

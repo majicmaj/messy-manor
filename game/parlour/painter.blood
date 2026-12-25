@@ -4,91 +4,65 @@ const FIXTURE_SIZE: f32 = 0.7
 const PERSON_SIZE: f32 = 0.78
 const NAME_HEIGHT: f32 = 0.38
 const FIXTURE_NAME_REACH: f32 = 3.0
-const GOAL_MARGIN: f32 = 0.7
 
-@derive(Copy)
-pub struct Camera {
-    pub center: Spot
-    pub half_width: f32
-    pub half_height: f32
-}
-
-pub fn paint_people(mut canvas: Canvas, guest: Guest, eye: Spot) {
+pub fn paint_people(mut canvas: easel.Canvas, guest: Guest, eye: easel.Spot) {
     paint_fixtures(mut canvas, guest.manor, guest.sight, eye)
+    paint_fires(mut canvas, guest.manor, guest.sight)
     for body in guest.sight.bodies { paint_body(mut canvas, body) }
     for silhouette in guest.silhouettes {
-        paint_person(mut canvas, silhouette)
+        paint_person(mut canvas, silhouette, 1.0)
         paint_name(mut canvas, silhouette, guest.sight.roster[silhouette.seat].known_murderer)
     }
-    paint_person(mut canvas, Silhouette { seat: guest.sight.seat, spot: eye, alive: guest.sight.alive })
+    let presence: f32 = if guest.sight.hiding { 0.45 } else { 1.0 }
+    paint_person(mut canvas, Silhouette { seat: guest.sight.seat, spot: eye, alive: guest.sight.alive }, presence)
 }
 
-priv fn paint_fixtures(mut canvas: Canvas, manor: house.House, sight: mystery.View, eye: Spot) {
+priv fn paint_fixtures(mut canvas: easel.Canvas, manor: house.House, sight: mystery.View, eye: easel.Spot) {
     for fixture in manor.fixtures {
-        let center = Spot.of(fixture.at)
-        let is_goal = is_goal(sight, fixture.fixture)
-        let paint = Paint.hex(if is_goal { GOAL_COLOR } else { FIXTURE_COLOR })
-        canvas.stroke(Stroke { center, width: FIXTURE_SIZE, height: FIXTURE_SIZE, paint, roundness: 0.12 })
-        let is_near = (center.x - eye.x).abs() < FIXTURE_NAME_REACH && (center.y - eye.y).abs() < FIXTURE_NAME_REACH
-        if is_near || is_goal {
-            let below = Spot { x: center.x, y: center.y + 0.65 }
-            canvas.caption(below, NAME_HEIGHT, paint, fixture_label(fixture.fixture))
+        let center = spot_of(fixture.at)
+        let marker = marker_color(sight, fixture.fixture)
+        let paint = easel.Paint.hex(marker ?? FIXTURE_COLOR)
+        canvas.stroke(easel.Stroke { center, width: FIXTURE_SIZE, height: FIXTURE_SIZE, paint, roundness: 0.12 })
+        if marker is .Some(_) || center.distance(eye) < FIXTURE_NAME_REACH {
+            canvas.caption(center.moved(0.0, 0.65), NAME_HEIGHT, paint, fixture_label(fixture.fixture))
         }
     }
 }
 
-priv fn is_goal(sight: mystery.View, fixture: house.Fixture) -> bool {
-    if sight.blackout && fixture == .FuseBox { return true }
-    for chore in sight.chores {
-        if chore.next_fixture() == .Some(fixture) { return true }
-    }
-    false
+priv fn paint_fires(mut canvas: easel.Canvas, manor: house.House, sight: mystery.View) {
+    let flicker = (sight.tick % 12).to_f32() / 12.0
+    let sway = std.f32.abs(flicker - 0.5)
+    for blaze in sight.blazes { paint_fire(mut canvas, spot_of(manor.spot_of(blaze).at), 1.0 + sway * 0.6) }
+    if sight.hearth_glows { paint_fire(mut canvas, spot_of(manor.spot_of(.Fireplace).at), 0.8 + sway * 0.4) }
 }
 
-priv fn paint_body(mut canvas: Canvas, body: mystery.Body) {
-    let center = Spot.of(body.at)
-    canvas.disc(center, 1.3, Paint.hex(BODY_COLOR).faded(0.55))
-    let paint = Paint.hex(PEOPLE_COLORS[body.seat])
-    canvas.stroke(Stroke { center, width: 0.95, height: 0.42, paint, roundness: 0.2 })
+priv fn paint_fire(mut canvas: easel.Canvas, at: easel.Spot, size: f32) {
+    canvas.disc(at, size * 4.0, easel.Paint.hex(GOAL_COLOR).faded(0.14))
+    canvas.disc(at, size * 2.4, easel.Paint.hex(DANGER_COLOR).faded(0.2))
+    pastimes.paint_item(mut canvas, pastimes.Item { look: .Flame, at, start: at, home: at, size }, 1.0)
+}
+
+priv fn paint_body(mut canvas: easel.Canvas, body: mystery.Body) {
+    let center = spot_of(body.at)
+    canvas.disc(center, 1.3, easel.Paint.hex(BODY_COLOR).faded(0.55))
+    let paint = easel.Paint.hex(PEOPLE_COLORS[body.seat])
+    canvas.stroke(easel.Stroke { center, width: 0.95, height: 0.42, paint, roundness: 0.2, turn: 0.4 })
 }
 
 priv fn Silhouette.opacity(silhouette: Silhouette) -> f32 { if silhouette.alive { 1.0 } else { 0.4 } }
 
-priv fn paint_person(mut canvas: Canvas, silhouette: Silhouette) {
-    let alpha = silhouette.opacity()
+priv fn paint_person(mut canvas: easel.Canvas, silhouette: Silhouette, presence: f32) {
+    let alpha = silhouette.opacity() * presence
     let spot = silhouette.spot
-    let paint = Paint.hex(PEOPLE_COLORS[silhouette.seat]).faded(alpha)
-    canvas.disc(Spot { x: spot.x, y: spot.y + 0.08 }, PERSON_SIZE + 0.08, Paint.hex(EYE_COLOR).faded(alpha * 0.5))
-    canvas.disc(spot, PERSON_SIZE, paint)
-    canvas.disc(Spot { x: spot.x - 0.13, y: spot.y - 0.06 }, 0.12, Paint.hex(EYE_COLOR).faded(alpha))
-    canvas.disc(Spot { x: spot.x + 0.13, y: spot.y - 0.06 }, 0.12, Paint.hex(EYE_COLOR).faded(alpha))
+    let ink = easel.Paint.hex(EYE_COLOR)
+    canvas.disc(spot.moved(0.0, 0.08), PERSON_SIZE + 0.08, ink.faded(alpha * 0.5))
+    canvas.disc(spot, PERSON_SIZE, easel.Paint.hex(PEOPLE_COLORS[silhouette.seat]).faded(alpha))
+    canvas.disc(spot.moved(-0.13, -0.06), 0.12, ink.faded(alpha))
+    canvas.disc(spot.moved(0.13, -0.06), 0.12, ink.faded(alpha))
 }
 
-priv fn paint_name(mut canvas: Canvas, silhouette: Silhouette, is_accomplice: bool) {
-    let above = Spot { x: silhouette.spot.x, y: silhouette.spot.y - 0.68 }
-    let paint = Paint.hex(if is_accomplice { ACCOMPLICE_COLOR } else { INK_COLOR }).faded(silhouette.opacity())
-    canvas.caption(above, NAME_HEIGHT, paint, person_label(silhouette.seat))
-}
-
-pub fn paint_goals(mut canvas: Canvas, guest: Guest, camera: Camera) {
-    if guest.sight.phase != .Roaming { return }
-    for fixture in guest.manor.fixtures {
-        let target = Spot.of(fixture.at)
-        if is_goal(guest.sight, fixture.fixture) && !camera.contains(target) {
-            canvas.disc(camera.clamp(target), 0.32, Paint.hex(GOAL_COLOR))
-        }
-    }
-}
-
-priv fn Camera.contains(camera: Camera, spot: Spot) -> bool {
-    (spot.x - camera.center.x).abs() < camera.half_width && (spot.y - camera.center.y).abs() < camera.half_height
-}
-
-priv fn Camera.clamp(camera: Camera, spot: Spot) -> Spot {
-    let width = camera.half_width - GOAL_MARGIN
-    let height = camera.half_height - GOAL_MARGIN
-    Spot {
-        x: std.f32.clamp(spot.x, camera.center.x - width, camera.center.x + width),
-        y: std.f32.clamp(spot.y, camera.center.y - height, camera.center.y + height),
-    }
+priv fn paint_name(mut canvas: easel.Canvas, silhouette: Silhouette, is_accomplice: bool) {
+    let color = if is_accomplice { ACCOMPLICE_COLOR } else { INK_COLOR }
+    let paint = easel.Paint.hex(color).faded(silhouette.opacity())
+    canvas.caption(silhouette.spot.moved(0.0, -0.68), NAME_HEIGHT, paint, person_label(silhouette.seat))
 }

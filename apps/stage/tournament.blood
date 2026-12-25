@@ -1,29 +1,43 @@
 namespace stage
 
+const LEAST_WINS_PERCENT: u64 = 20
+const MOST_WINS_PERCENT: u64 = 80
 const LONGEST_EVENING: u32 = 40_000
 
 @derive(Copy)
-priv struct Tally {
+pub struct Tally {
+    pub people: u32
+    pub matches: u64
     pub household: u64 = 0
     pub banishments: u64 = 0
     pub deaths: u64 = 0
     pub ticks: u64 = 0
 }
 
-pub fn play_tournament(matches: u64) -> str {
-    let tally = Tally {}
-    for seed in 0..matches { tally.count_evening(play_evening(seed)) }
-    let played = std.num.max(matches, 1)
-    let seconds = tally.ticks / played / mystery.TICKS_PER_SECOND.to_u64()
-    let victories = tally.household * 100 / played
-    let deaths = tally.deaths * 10 / played
-    let summary = "household won $victories% of $played, ${tally.banishments} by banishing\n"
+pub fn play_tournament(matches: u64, people: u32) -> Tally {
+    let tally = Tally { people, matches: std.num.max(matches, 1) }
+    for seed in 0..tally.matches { tally.count_evening(play_evening(seed, people)) }
+    tally
+}
+
+pub fn Tally.is_balanced(tally: Tally) -> bool {
+    let victories = tally.household * 100
+    victories >= tally.matches * LEAST_WINS_PERCENT && victories <= tally.matches * MOST_WINS_PERCENT
+}
+
+pub fn Tally.summarise(tally: Tally) -> str {
+    let seconds = tally.ticks / tally.matches / mystery.TICKS_PER_SECOND.to_u64()
+    let victories = tally.household * 100 / tally.matches
+    let deaths = tally.deaths * 10 / tally.matches
+    let summary = "${tally.people} people: household won $victories% of ${tally.matches}, "
+    summary.push("${tally.banishments} by banishing\n")
     summary.push("${deaths / 10}.${deaths % 10} people lost and $seconds seconds per evening\n")
     summary
 }
 
-priv fn play_evening(seed: u64) -> mystery.Match {
+priv fn play_evening(seed: u64, people: u32) -> mystery.Match {
     let table = table.Table.open(seed)
+    table.invite(people)
     table.game.begin()
     while !(table.game.phase is .Over(_)) && table.game.tick < LONGEST_EVENING { table.advance() }
     table.game

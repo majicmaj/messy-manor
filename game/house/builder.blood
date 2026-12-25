@@ -1,0 +1,67 @@
+namespace house
+
+const DOOR_WIDTH: u32 = 2
+const STOREY: u32 = BAND_HEIGHT + CORRIDOR_HEIGHT + 2
+
+pub fn House.build(people: u32) -> House {
+    let size = std.num.clamp(people, FEWEST_PEOPLE, MOST_PEOPLE)
+    let bands = std.text.split(plan_for(size), "|")
+    let rows = bands.len().to_u32() * STOREY - CORRIDOR_HEIGHT
+    let columns = size * TILES_PER_PERSON / rows
+    let house = House {
+        people: size,
+        columns,
+        rows,
+        tiles: [Room.Outside for _ in 0..columns * rows],
+        areas: [],
+        fixtures: [],
+    }
+    for index in 1..bands.len().to_u32() { house.lay_corridor(index * STOREY - CORRIDOR_HEIGHT) }
+    for index in 0..bands.len() { house.lay_band(bands[index], index.to_u32(), bands.len().to_u32()) }
+    house.furnish()
+    house
+}
+
+priv fn House.lay_corridor(mut house: House, row: u32) {
+    house.lay_area(Area { room: .Hall, column: 1, row, width: house.columns - 2, height: CORRIDOR_HEIGHT })
+}
+
+priv fn House.lay_band(mut house: House, letters: str, band: u32, bands: u32) {
+    let signs = [sign_for(letters.byte(index)) ?? 0 for index in 0..letters.len()]
+    let total: u32 = 0
+    for sign in signs { total += ROOM_SIGNS[sign].weight }
+    let row = band * STOREY + 1
+    let passed: u32 = 0
+    for index in 0..signs.len() {
+        let sign = signs[index]
+        let column = (house.columns - 1) * passed / total + 1
+        passed += ROOM_SIGNS[sign].weight
+        let width = (house.columns - 1) * passed / total - column
+        let area = Area { room: ROOM_SIGNS[sign].room, column, row, width, height: BAND_HEIGHT }
+        house.lay_area(area)
+        if band > 0 { house.lay_corridor_door(area, area.width / 4, row - 1) }
+        if band + 1 < bands { house.lay_corridor_door(area, area.width * 3 / 4, row + BAND_HEIGHT) }
+        if index % 2 == 1 { house.lay_side_door(area) }
+    }
+}
+
+priv fn House.lay_corridor_door(mut house: House, area: Area, inset: u32, row: u32) {
+    let column = area.column + std.num.min(inset, area.width - DOOR_WIDTH)
+    house.lay_area(Area { room: .Hall, column, row, width: DOOR_WIDTH, height: 1 })
+}
+
+priv fn House.lay_side_door(mut house: House, area: Area) {
+    let row = area.row + BAND_HEIGHT / 2 - 1
+    house.lay_area(Area { room: .Hall, column: area.column - 1, row, width: 1, height: DOOR_WIDTH })
+}
+
+priv fn House.furnish(mut house: House) {
+    for sign in FIXTURE_SIGNS {
+        for area in house.areas.clone() {
+            if area.room == sign.room {
+                let at = area.spot(sign.across, sign.down)
+                house.fixtures.push(FixtureSpot { fixture: sign.fixture, room: sign.room, at })
+            }
+        }
+    }
+}

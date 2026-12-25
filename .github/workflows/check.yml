@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [style, rules, play]
+        part: [style, rules, balance, play]
     steps:
       - uses: actions/checkout@v7
       - name: Install Blood
@@ -34,8 +34,15 @@ jobs:
         run: |
           curl -fsSL -o "$RUNNER_TEMP/install.sh" "$BLOOD_INSTALLER"
           sh "$RUNNER_TEMP/install.sh" --version "$BLOOD_VERSION"
+      - name: Restore compiled packages
+        if: matrix.part != 'style'
+        uses: actions/cache@v6
+        with:
+          path: .blood
+          key: blood-${{ env.BLOOD_VERSION }}-${{ matrix.part }}-${{ hashFiles('**/*.blood') }}
+          restore-keys: blood-${{ env.BLOOD_VERSION }}-${{ matrix.part }}-
       - name: Install packages
-        if: matrix.part != 'rules'
+        if: matrix.part == 'style' || matrix.part == 'play'
         run: |
           corepack enable
           pnpm install --frozen-lockfile

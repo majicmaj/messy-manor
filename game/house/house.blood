@@ -1,40 +1,35 @@
 namespace house
 
-@derive(Copy)
-pub struct FixtureSpot {
-    pub fixture: Fixture
+@derive(Copy, Eq, Show)
+pub struct Area {
     pub room: Room
-    pub at: Point
+    pub column: u32
+    pub row: u32
+    pub width: u32
+    pub height: u32
 }
 
 pub struct House {
+    pub people: u32
+    pub columns: u32
+    pub rows: u32
     pub tiles: Vec<Room>
+    pub areas: Vec<Area>
     pub fixtures: Vec<FixtureSpot>
 }
 
-pub fn House.build() -> House {
-    let house = House { tiles: [], fixtures: [] }
-    for row in 0..ROWS {
-        house.lay_row(row)
-    }
-    house
-}
-
-priv fn House.lay_row(mut house: House, row: u32) {
-    let room: Room = .Outside
-    for column in 0..COLUMNS {
-        let letter = PLAN[row].byte(column.to_u64())
-        room = Room.from_letter(letter) ?? room
-        house.tiles.push(room)
-        if Fixture.from_letter(letter) is .Some(fixture) {
-            house.fixtures.push(FixtureSpot { fixture, room, at: Point.tile_center(column, row) })
+pub fn House.lay_area(mut house: House, area: Area) {
+    for row in area.row..area.row + area.height {
+        for column in area.column..area.column + area.width {
+            house.tiles[row * house.columns + column] = area.room
         }
     }
+    house.areas.push(area)
 }
 
 pub fn House.room_at_tile(house: House, column: u32, row: u32) -> Room {
-    if column >= COLUMNS || row >= ROWS { return .Outside }
-    house.tiles[row * COLUMNS + column]
+    if column >= house.columns || row >= house.rows { return .Outside }
+    house.tiles[row * house.columns + column]
 }
 
 pub fn House.room_at(house: House, point: Point) -> Room {
@@ -42,13 +37,10 @@ pub fn House.room_at(house: House, point: Point) -> Room {
     house.room_at_tile(point.column(), point.row())
 }
 
-pub fn House.is_wall(house: House, column: u32, row: u32) -> bool {
-    house.room_at_tile(column, row) == .Outside
-}
+pub fn House.is_wall(house: House, column: u32, row: u32) -> bool { house.room_at_tile(column, row) == .Outside }
 
-pub fn House.spot_of(house: House, fixture: Fixture) -> FixtureSpot {
-    for spot in house.fixtures {
-        if spot.fixture == fixture { return spot }
-    }
-    house.fixtures[0]
+pub fn Area.spot(area: Area, across: u32, down: u32) -> Point {
+    let column = area.column + area.width * across / 100
+    let row = area.row + area.height * down / 100
+    Point.tile_center(std.num.min(column, area.column + area.width - 1), std.num.min(row, area.row + area.height - 1))
 }

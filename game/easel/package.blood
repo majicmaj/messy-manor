@@ -1,0 +1,1 @@
+Package { name: "easel", src: ".", caps: [], deps: [] }

@@ -4,19 +4,20 @@ pub const UNREACHED: u32 = 65535
 
 pub struct Route {
     pub target: Point
+    priv columns: u32
     priv steps_left: Vec<u32>
 }
 
-pub fn Route.none() -> Route { Route { target: Point { x: 0, y: 0 }, steps_left: [] } }
+pub fn Route.none() -> Route { Route { target: Point { x: 0, y: 0 }, columns: 1, steps_left: [] } }
 
 pub fn House.route_to(house: House, target: Point) -> Route {
     let steps_left: Vec<u32> = [UNREACHED for _ in 0..house.tiles.len()]
-    let frontier: Vec<u32> = [target.row() * COLUMNS + target.column()]
+    let frontier: Vec<u32> = [target.row() * house.columns + target.column()]
     steps_left[frontier[0]] = 0
     let visited: u64 = 0
     while visited < frontier.len() {
         let tile = frontier[visited]
-        for neighbor in neighbors(tile) {
+        for neighbor in neighbors(tile, house.columns) {
             if steps_left[neighbor] == UNREACHED && house.tiles[neighbor] != .Outside {
                 steps_left[neighbor] = steps_left[tile] + 1
                 frontier.push(neighbor)
@@ -24,25 +25,25 @@ pub fn House.route_to(house: House, target: Point) -> Route {
         }
         visited += 1
     }
-    Route { target, steps_left }
+    Route { target, columns: house.columns, steps_left }
 }
 
-priv fn neighbors(tile: u32) -> [u32; 4] { [tile - 1, tile + 1, tile - COLUMNS, tile + COLUMNS] }
+priv fn neighbors(tile: u32, columns: u32) -> [u32; 4] { [tile - 1, tile + 1, tile - columns, tile + columns] }
 
 pub fn Route.is_set(route: Route) -> bool { !route.steps_left.is_empty() }
 
 pub fn Route.steps_from(route: Route, from: Point) -> u32 {
-    route.steps_left.get_cloned((from.row() * COLUMNS + from.column()).to_u64()) ?? UNREACHED
+    route.steps_left.get_cloned((from.row() * route.columns + from.column()).to_u64()) ?? UNREACHED
 }
 
 pub fn Route.push_from(route: Route, from: Point) -> Push {
-    let tile = from.row() * COLUMNS + from.column()
+    let tile = from.row() * route.columns + from.column()
     let here = route.steps_from(from)
     if here == UNREACHED { return Push {} }
     if here == 0 { return push_toward(from, route.target) }
-    for neighbor in neighbors(tile) {
+    for neighbor in neighbors(tile, route.columns) {
         if route.steps_left[neighbor] < here {
-            return push_toward(from, Point.tile_center(neighbor % COLUMNS, neighbor / COLUMNS))
+            return push_toward(from, Point.tile_center(neighbor % route.columns, neighbor / route.columns))
         }
     }
     Push {}

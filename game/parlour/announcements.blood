@@ -12,7 +12,7 @@ pub fn screen_name(phase: mystery.Phase) -> str {
 
 pub fn announce(sight: mystery.View) -> (str, str) {
     match sight.phase {
-        .Lobby => ("Messy Manor", "Eight guests, one filthy house, and somebody is not here to clean."),
+        .Lobby => ("Messy Manor", "One filthy house, and somebody is not here to clean."),
         .Roaming => announce_role(sight),
         .Meeting { caller, alarm, .. } => announce_meeting(caller, alarm),
         .Verdict { banished, .. } => announce_verdict(sight, banished),
@@ -28,11 +28,23 @@ priv fn announce_role(sight: mystery.View) -> (str, str) {
     }
 }
 
+pub fn raise_alert(sight: mystery.View) -> str {
+    if sight.phase != .Roaming { return "" }
+    if sight.blackout { return "The lights are out. Mend the fuse box in the Cellar." }
+    if sight.blazes.is_empty() { return "" }
+    let seconds = seconds_in(sight.fire_ends_at.saturating_sub(sight.tick))
+    if sight.blazes.len() > 1 { return "The fire has spread! The manor falls in $seconds." }
+    let place = if sight.blazes[0] == .Stove { "Kitchen" } else { "Foyer" }
+    "Fire in the $place! It gets worse in $seconds."
+}
+
 priv fn announce_meeting(caller: u32, alarm: mystery.Alarm) -> (str, str) {
     let name = mystery.NAMES[caller]
     match alarm {
         .Bell => ("Everyone to the foyer", "$name rang the bell."),
-        .Body(victim) => ("A body!", "$name found ${mystery.NAMES[victim]} dead."),
+        .Body { victim, room } => {
+            ("A body!", "$name found ${mystery.NAMES[victim]} dead in the ${room.label()}.")
+        },
     }
 }
 

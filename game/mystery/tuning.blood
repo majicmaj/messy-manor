@@ -1,9 +1,36 @@
 namespace mystery
 
 pub const TICKS_PER_SECOND: u32 = 30
-pub const SEATS: u32 = 8
-pub const CHORES_EACH: u32 = 7
-pub const SEATS_PER_MURDERER: u32 = 8
+pub const USUAL_PEOPLE: u32 = 8
+
+@derive(Copy)
+pub struct PartyRules {
+    pub people: u32
+    pub murderers: u64
+    pub chores: u64
+    pub strike_seconds: u32
+}
+
+pub const PARTY_RULES: [PartyRules; 9] = [
+    PartyRules { people: 4, murderers: 1, chores: 4, strike_seconds: 40 },
+    PartyRules { people: 5, murderers: 1, chores: 5, strike_seconds: 34 },
+    PartyRules { people: 6, murderers: 1, chores: 7, strike_seconds: 31 },
+    PartyRules { people: 7, murderers: 1, chores: 7, strike_seconds: 24 },
+    PartyRules { people: 8, murderers: 1, chores: 8, strike_seconds: 20 },
+    PartyRules { people: 9, murderers: 1, chores: 8, strike_seconds: 18 },
+    PartyRules { people: 10, murderers: 2, chores: 5, strike_seconds: 30 },
+    PartyRules { people: 11, murderers: 2, chores: 6, strike_seconds: 28 },
+    PartyRules { people: 12, murderers: 2, chores: 7, strike_seconds: 26 },
+]
+
+pub fn rules_for(people: u64) -> PartyRules {
+    for rules in PARTY_RULES {
+        if rules.people >= people { return rules }
+    }
+    PARTY_RULES[PARTY_RULES.len() - 1]
+}
+
+pub fn PartyRules.strike_rest(rules: PartyRules) -> u32 { rules.strike_seconds * TICKS_PER_SECOND }
 
 pub const ARM_REACH: i32 = 360
 pub const STRIKE_REACH: i32 = 400
@@ -11,9 +38,13 @@ pub const REPORT_REACH: i32 = 900
 pub const CLEAR_SIGHT: i32 = 2300
 pub const DARK_SIGHT: i32 = 700
 
-pub const STRIKE_REST: u32 = 20 * TICKS_PER_SECOND
+pub const QUICKEST_CHORE: u32 = 45
+pub const REPAIR_SECONDS: u32 = 4
+pub const HEARTH_GLOW: u32 = 12 * TICKS_PER_SECOND
+
 pub const FIRST_STRIKE_REST: u32 = 15 * TICKS_PER_SECOND
-pub const LIGHTS_REST: u32 = 40 * TICKS_PER_SECOND
+pub const SABOTAGE_REST: u32 = 35 * TICKS_PER_SECOND
+pub const FIRE_SPREAD: u32 = 30 * TICKS_PER_SECOND
 pub const BELL_REST: u32 = 15 * TICKS_PER_SECOND
 pub const MEETING_LENGTH: u32 = 45 * TICKS_PER_SECOND
 pub const VERDICT_LENGTH: u32 = 6 * TICKS_PER_SECOND

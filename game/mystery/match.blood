@@ -1,7 +1,7 @@
 namespace mystery
 
 @derive(Copy, Eq, Show, bind.Pack)
-pub enum Alarm { Bell, Body { victim: u32 } }
+pub enum Alarm { Bell, Body { victim: u32, room: house.Room } }
 
 @derive(Copy, Eq, Show, bind.Pack)
 pub enum Winner { Household, Murderers }
@@ -26,12 +26,16 @@ pub enum Deed {
     Idle
     Begin
     Use
-    Choose { option: u8 }
+    Finish
+    Leave
     Strike
     Report
     CutLights
+    StartFire
+    Crawl
     Accuse { seat: u32 }
     Abstain
+    Invite { people: u32 }
 }
 
 @derive(Copy, Eq, Show, bind.Pack)
@@ -47,35 +51,53 @@ pub struct Match {
     pub phase: Phase
     pub people: Vec<Person>
     pub bodies: Vec<Body>
+    pub tidiness: u32
     pub blackout: bool
-    pub lights_ready_at: u32
+    pub blazes: Vec<house.Fixture>
+    pub has_fire_spread: bool
+    pub fire_ends_at: u32
+    pub sabotage_ready_at: u32
+    pub hearth_glows_until: u32
     pub bell_ready_at: u32
 }
 
 pub fn Match.gather(seed: u64, seats: u32) -> Match {
     let game = Match {
-        house: house.House.build(),
+        house: house.House.build(seats),
         random: std.rand.seeded(seed),
         tick: 0,
         phase: .Lobby,
         people: [],
         bodies: [],
+        tidiness: 0,
         blackout: false,
-        lights_ready_at: 0,
+        blazes: [],
+        has_fire_spread: false,
+        fire_ends_at: 0,
+        sabotage_ready_at: 0,
+        hearth_glows_until: 0,
         bell_ready_at: 0,
     }
-    for _ in 0..seats {
-        game.people.push(Person { at: house.Point { x: 0, y: 0 } })
-    }
-    game.gather_in_foyer()
+    game.invite(seats)
     game
+}
+
+pub fn Match.invite(mut game: Match, people: u32) {
+    let seats = std.num.clamp(people, house.FEWEST_PEOPLE, house.MOST_PEOPLE)
+    game.house = house.House.build(seats)
+    game.people = [Person { at: house.Point { x: 0, y: 0 } } for _ in 0..seats]
+    game.phase = .Lobby
+    game.bodies.clear()
+    game.calm_down()
+    game.gather_in_foyer()
 }
 
 pub fn Match.begin(mut game: Match) {
     game.phase = .Roaming
     game.bodies.clear()
-    game.blackout = false
-    game.lights_ready_at = game.tick + LIGHTS_REST
+    game.hearth_glows_until = 0
+    game.tidiness = 0
+    game.calm_down()
     game.bell_ready_at = game.tick + BELL_REST
     for seat in 0..game.people.len() {
         let chores = game.draw_chores()
@@ -90,16 +112,16 @@ pub fn Match.begin(mut game: Match) {
 }
 
 priv fn Match.draw_chores(mut game: Match) -> Vec<Chore> {
-    let deck = ERRANDS
+    let deck = errands_in(game.house)
     game.random.shuffle(mut deck)
-    [Chore { errand: deck[index] } for index in 0..CHORES_EACH]
+    let chores = std.num.min(rules_for(game.people.len()).chores, deck.len())
+    [Chore { errand: deck[index] } for index in 0..chores]
 }
 
 priv fn Match.draw_murderers(mut game: Match) {
     let seats: Vec<u64> = [seat for seat in 0..game.people.len()]
     game.random.shuffle(mut seats)
-    let murderers = std.num.max(game.people.len() / SEATS_PER_MURDERER.to_u64(), 1)
-    for index in 0..std.num.min(murderers, seats.len()) {
+    for index in 0..rules_for(seats.len()).murderers {
         game.people[seats[index]].role = .Murderer
     }
 }
@@ -108,9 +130,10 @@ pub fn Match.gather_in_foyer(mut game: Match) {
     let bell = game.house.spot_of(.Bell).at
     for seat in 0..game.people.len() {
         let column = (seat % 4).to_i32() * 2 - 3
-        let row = (seat / 4).to_i32() * 2 - 1
-        game.people[seat].at = bell.moved(column * house.TILE, row * 2 * house.TILE)
+        let row = (seat / 4).to_i32() * 2 - 2
+        game.people[seat].at = bell.moved(column * house.TILE, row * house.TILE)
         game.people[seat].doing = .None
+        game.people[seat].hiding = .None
     }
 }
 
@@ -127,7 +150,7 @@ pub fn Match.act(mut game: Match, seat: u32, intent: Intent) {
 pub fn Phase.allows_walking(phase: Phase) -> bool { phase is .Lobby | .Roaming }
 
 priv fn Match.walk(mut game: Match, seat: u32, push: house.Push) {
-    if push.is_still() { return }
+    if push.is_still() || game.people[seat].hiding is .Some(_) { return }
     game.people[seat].at = game.house.walk(game.people[seat].at, push)
     game.people[seat].doing = .None
 }
@@ -135,18 +158,21 @@ priv fn Match.walk(mut game: Match, seat: u32, push: house.Push) {
 priv fn Match.act_while_roaming(mut game: Match, seat: u32, deed: Deed) {
     match deed {
         .Use => game.use_nearby(seat),
-        .Choose(option) => game.answer_puzzle(seat, option),
+        .Finish => game.finish_task(seat),
+        .Leave => game.people[seat].doing = .None,
         .Strike => game.strike(seat),
         .Report => game.report_body(seat),
         .CutLights => game.cut_lights(seat),
-        .Idle | .Begin | .Accuse(_) | .Abstain => {},
+        .StartFire => game.start_fire(seat),
+        .Crawl => game.crawl(seat),
+        .Idle | .Begin | .Accuse(_) | .Abstain | .Invite(_) => {},
     }
 }
 
 pub fn Match.advance(mut game: Match) {
     game.tick += 1
     match game.phase {
-        .Roaming => game.advance_chores(),
+        .Roaming => game.advance_fire(),
         .Meeting { ends_at, .. } => if game.tick >= ends_at { game.close_ballot() },
         .Verdict { ends_at, .. } => if game.tick >= ends_at { game.resume_after_verdict() },
         .Lobby | .Over(_) => {},

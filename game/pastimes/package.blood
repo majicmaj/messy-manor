@@ -1,0 +1,6 @@
+Package {
+    name: "pastimes"
+    src: "."
+    caps: []
+    deps: [Dep { name: "house", caps: [] }, Dep { name: "easel", caps: [] }]
+}

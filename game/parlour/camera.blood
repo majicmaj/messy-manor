@@ -1,0 +1,31 @@
+namespace parlour
+
+const GOAL_MARGIN: f32 = 0.7
+const VIEW_HALF_HEIGHT: f32 = 7.5
+const NARROWEST_ASPECT: f32 = 0.6
+
+@derive(Copy)
+pub struct Camera {
+    pub center: easel.Spot
+    pub half_width: f32
+    pub half_height: f32
+}
+
+pub fn Camera.over(center: easel.Spot, aspect: f32) -> Camera {
+    let narrowness = std.f32.clamp(aspect, NARROWEST_ASPECT, 1.0)
+    let half_height = VIEW_HALF_HEIGHT / narrowness
+    Camera { center, half_width: half_height * aspect, half_height }
+}
+
+pub fn Camera.contains(camera: Camera, spot: easel.Spot) -> bool {
+    (spot.x - camera.center.x).abs() < camera.half_width && (spot.y - camera.center.y).abs() < camera.half_height
+}
+
+pub fn Camera.clamp(camera: Camera, spot: easel.Spot) -> easel.Spot {
+    let width = camera.half_width - GOAL_MARGIN
+    let height = camera.half_height - GOAL_MARGIN
+    easel.Spot {
+        x: std.f32.clamp(spot.x, camera.center.x - width, camera.center.x + width),
+        y: std.f32.clamp(spot.y, camera.center.y - height, camera.center.y + height),
+    }
+}

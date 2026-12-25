@@ -1,0 +1,23 @@
+namespace table
+
+const VOLUNTEERS: u32 = 3
+const PANIC: u32 = 20 * mystery.TICKS_PER_SECOND
+
+pub fn Butler.emergency(butler: Butler, sight: mystery.View) -> Option<house.Fixture> {
+    if !sight.alive || sight.role == .Murderer { return .None }
+    let is_volunteer = sight.seat % VOLUNTEERS == butler.shift % VOLUNTEERS
+    if sight.blackout && is_volunteer { return .Some(.FuseBox) }
+    if sight.blazes.is_empty() { return .None }
+    let is_panicking = sight.fire_ends_at < sight.tick + PANIC
+    if !is_volunteer && !is_panicking { return .None }
+    .Some(sight.blazes[sight.seat.to_u64() % sight.blazes.len()])
+}
+
+pub fn Butler.toil(butler: Butler, sight: mystery.View, doing: mystery.Doing) -> mystery.Deed {
+    let seconds = match doing.task {
+        .Chore(index) => sight.chores[index].errand.seconds(sight.chores[index].steps_done),
+        .Fuse | .Blaze(_) => mystery.REPAIR_SECONDS,
+    }
+    let patience = seconds * mystery.TICKS_PER_SECOND + butler.shift % mystery.TICKS_PER_SECOND
+    if sight.tick >= doing.started_at + patience { .Finish } else { .Idle }
+}

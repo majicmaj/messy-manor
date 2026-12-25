@@ -24,14 +24,18 @@ pub struct View {
     pub alive: bool
     pub at: house.Point
     pub sight_reach: i32
+    pub hiding: bool
     pub blackout: bool
+    pub blazes: Vec<house.Fixture>
+    pub fire_ends_at: u32
+    pub hearth_glows: bool
     pub tidiness: u32
     pub chores: Vec<Chore>
     pub doing: Option<Doing>
     pub opportunity: Opportunity
     pub strike_target: Option<u32>
     pub strike_rest: u32
-    pub can_cut_lights: bool
+    pub can_sabotage: bool
     pub reportable: Option<u32>
     pub people: Vec<Sighting>
     pub bodies: Vec<Body>
@@ -49,14 +53,18 @@ pub fn Match.view_for(game: Match, seat: u32) -> View {
         alive: person.alive,
         at: person.at,
         sight_reach: game.sight_reach(seat),
+        hiding: person.hiding is .Some(_),
         blackout: game.blackout,
-        tidiness: game.tidiness(),
+        blazes: game.blazes.clone(),
+        fire_ends_at: game.fire_ends_at,
+        hearth_glows: game.tick < game.hearth_glows_until,
+        tidiness: game.tidiness,
         chores: person.chores.clone(),
         doing: person.doing,
         opportunity: if roaming { game.opportunity(seat) } else { .Nothing },
         strike_target: if roaming { game.strike_target(seat) } else { .None },
         strike_rest: game.strike_rest(person),
-        can_cut_lights: roaming && game.can_cut_lights(seat),
+        can_sabotage: roaming && game.can_sabotage(seat),
         reportable: if roaming { game.reportable_body(seat) } else { .None },
         people: game.visible_people(seat),
         bodies: [body for body in game.bodies if game.notices(seat, body.at)],
@@ -79,7 +87,7 @@ priv fn Match.visible_people(game: Match, seat: u32) -> Vec<Sighting> {
     let people: Vec<Sighting> = []
     for other in 0..game.people.len().to_u32() {
         let person = game.people[other]
-        let perceptible = person.alive || !game.people[seat].alive
+        let perceptible = (person.alive && person.hiding is .None) || !game.people[seat].alive
         if other != seat && perceptible && game.notices(seat, person.at) {
             people.push(Sighting { seat: other, at: person.at, alive: person.alive })
         }

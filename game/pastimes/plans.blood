@@ -1,0 +1,97 @@
+namespace pastimes
+
+@derive(Copy, Eq, Show)
+pub enum Layout { Heap, Row, Grid { columns: u32 }, Rain, Afloat }
+
+@derive(Copy, Eq, Show)
+pub enum Goal { Stay, Chest, Bins, Slots, Ranks }
+
+@derive(Copy)
+pub struct BoardPlan {
+    pub fixture: house.Fixture
+    pub rule: Rule
+    pub look: Look
+    pub count: u32
+    pub layout: Layout
+    pub goal: Goal = .Stay
+    pub holder: Option<Look> = .None
+    pub tool: Option<Look> = .None
+}
+
+const DUSTING: Rule = .Wipe { reach: 1.0, effort: 1.6 }
+const SCRUBBING: Rule = .Wipe { reach: 1.2, effort: 7.0 }
+
+pub const BOARD_PLANS: [BoardPlan; 23] = [
+    BoardPlan {
+        fixture: .SortingTable, rule: .Carry, look: .Shirt, count: 6, layout: .Heap,
+        goal: .Bins, holder: .Some(.Basket),
+    },
+    BoardPlan {
+        fixture: .Dryer, rule: .Carry, look: .Sock, count: 6, layout: .Heap,
+        goal: .Chest, holder: .Some(.Drum),
+    },
+    BoardPlan {
+        fixture: .Sink, rule: SCRUBBING, look: .Stain, count: 7, layout: .Heap,
+        holder: .Some(.Plate), tool: .Some(.Sponge),
+    },
+    BoardPlan { fixture: .HenHouse, rule: .Catch, look: .Egg, count: 6, layout: .Rain, tool: .Some(.Basket) },
+    BoardPlan { fixture: .Lawn, rule: .Steer(9.0), look: .Grass, count: 42, layout: .Grid(7), tool: .Some(.Mower) },
+    BoardPlan {
+        fixture: .Bookshelf, rule: .Carry, look: .Book, count: 5, layout: .Row,
+        goal: .Ranks, holder: .Some(.Slot),
+    },
+    BoardPlan {
+        fixture: .LogPile, rule: .Carry, look: .Log, count: 5, layout: .Heap,
+        goal: .Chest, holder: .Some(.Basket),
+    },
+    BoardPlan {
+        fixture: .Fireplace, rule: .Spark, look: .Log, count: 3, layout: .Row,
+        holder: .Some(.Hearth), tool: .Some(.Match),
+    },
+    BoardPlan { fixture: .Photos, rule: .Turn, look: .Photo, count: 4, layout: .Grid(2) },
+    BoardPlan {
+        fixture: .WineRack, rule: DUSTING, look: .Dust, count: 15, layout: .Grid(5),
+        holder: .Some(.Bottle), tool: .Some(.Duster),
+    },
+    BoardPlan {
+        fixture: .Bathtub, rule: .Carry, look: .Duck, count: 5, layout: .Row,
+        goal: .Ranks, holder: .Some(.Slot),
+    },
+    BoardPlan {
+        fixture: .Mirror, rule: DUSTING, look: .Stain, count: 9, layout: .Heap,
+        holder: .Some(.Glass), tool: .Some(.Sponge),
+    },
+    BoardPlan { fixture: .FishTank, rule: .Tap(false), look: .Weed, count: 7, layout: .Afloat, holder: .Some(.Tank) },
+    BoardPlan { fixture: .Wardrobe, rule: .Swipe, look: .Arrow, count: 6, layout: .Row, holder: .Some(.Linen) },
+    BoardPlan { fixture: .Plants, rule: .Pour, look: .Pot, count: 3, layout: .Row },
+    BoardPlan {
+        fixture: .ToyBox, rule: .Carry, look: .Block, count: 7, layout: .Heap,
+        goal: .Chest, holder: .Some(.Chest),
+    },
+    BoardPlan {
+        fixture: .CutleryDrawer, rule: .Carry, look: .Spoon, count: 6, layout: .Heap,
+        goal: .Bins, holder: .Some(.Tray),
+    },
+    BoardPlan {
+        fixture: .DiningTable, rule: .Carry, look: .Dish, count: 4, layout: .Row,
+        goal: .Slots, holder: .Some(.Slot),
+    },
+    BoardPlan {
+        fixture: .Armour, rule: DUSTING, look: .Dust, count: 12, layout: .Heap,
+        holder: .Some(.Helm), tool: .Some(.Duster),
+    },
+    BoardPlan {
+        fixture: .Trunk, rule: .Carry, look: .Book, count: 6, layout: .Heap,
+        goal: .Chest, holder: .Some(.Chest),
+    },
+    BoardPlan { fixture: .FuseBox, rule: .Tap(false), look: .Switch, count: 6, layout: .Grid(3) },
+    BoardPlan { fixture: .Stove, rule: .Tap(true), look: .Flame, count: 6, layout: .Heap, holder: .Some(.Hob) },
+    BoardPlan { fixture: .Curtains, rule: .Tap(true), look: .Flame, count: 6, layout: .Grid(3), holder: .Some(.Drape) },
+]
+
+pub fn plan_of(fixture: house.Fixture) -> u64 {
+    for index in 0..BOARD_PLANS.len() {
+        if BOARD_PLANS[index].fixture == fixture { return index }
+    }
+    0
+}

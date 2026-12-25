@@ -1,5 +1,6 @@
 const CELL_WIDTH = 512;
 const CELL_HEIGHT = 64;
+const CELL_PADDING = 24;
 const COLUMNS = 4;
 const FONT = '600 44px "Iowan Old Style", Palatino, Georgia, serif';
 
@@ -33,7 +34,7 @@ function drawLabels(labels: string[], grid: AtlasGrid): HTMLCanvasElement {
   for (const [index, label] of labels.entries()) {
     const column = index % grid.columns;
     const row = Math.floor(index / grid.columns);
-    pen.fillText(label, (column + 0.5) * CELL_WIDTH, (row + 0.5) * CELL_HEIGHT);
+    pen.fillText(label, (column + 0.5) * CELL_WIDTH, (row + 0.5) * CELL_HEIGHT, CELL_WIDTH - CELL_PADDING);
   }
   return sheet;
 }
