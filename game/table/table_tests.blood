@@ -1,0 +1,57 @@
+namespace table
+
+test "every gallery scene can be staged and viewed from every seat" {
+    for name in GALLERY {
+        let .Some(table) = stage_scene(name) else { assert false; return }
+        for seat in 0..mystery.SEATS {
+            let report = table.report_for(seat)
+            assert Report.decode(report.encode())? == report
+        }
+    }
+}
+
+test "reports stay small on the wire" {
+    let .Some(table) = stage_scene("roaming") else { assert false; return }
+    assert table.report_for(0).encode().len() < 160
+}
+
+test "a truncated report is refused" {
+    let bytes = Table.open(1).report_for(0).encode()
+    let refused = try {
+        let _ = Report.decode(bytes.view_of()[..bytes.len() - 1])?
+        false
+    } catch { std.Malformed { .. } | bind.TooLarge { .. } => true }
+    assert refused
+}
+
+test "humans take seats from bots and give them back" {
+    let table = Table.open(1)
+    assert table.seat_human() == .Some(0)
+    assert table.seat_human() == .Some(1)
+    table.release_seat(0)
+    assert table.human_count() == 1
+    assert table.seat_human() == .Some(0)
+}
+
+test "late orders are trimmed without granting extra strides" {
+    let table = Table.open(1)
+    let _ = table.seat_human()
+    let start = table.game.people[0].at
+    for sequence in 1u32..=40 {
+        table.take_order(0, Order { sequence, intent: mystery.Intent { push: house.Push { y: 100 } } })
+    }
+    table.advance()
+    assert table.game.people[0].at.distance(start) <= house.STRIDE
+    assert table.pilots[0].queue.len() < QUEUE_LIMIT
+}
+
+test "a house full of bots always finishes the evening" (seed: u64) {
+    let table = Table.open(seed)
+    table.game.begin()
+    let ticks: u32 = 0
+    while !(table.game.phase is .Over(_)) && ticks < 40_000 {
+        table.advance()
+        ticks += 1
+    }
+    assert table.game.phase is .Over(_)
+}

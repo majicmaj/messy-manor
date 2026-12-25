@@ -1,0 +1,67 @@
+namespace mystery
+
+pub fn Match.strike_target(game: Match, seat: u32) -> Option<u32> {
+    let murderer = game.people[seat]
+    if !murderer.is_living_murderer() || game.tick < murderer.strike_ready_at { return .None }
+    let nearest: Option<u32> = .None
+    let reach = STRIKE_REACH
+    for other in 0..game.people.len().to_u32() {
+        let victim = game.people[other]
+        if victim.is_living_guest() && game.house.can_see(murderer.at, victim.at, reach) {
+            nearest = .Some(other)
+            reach = murderer.at.distance(victim.at)
+        }
+    }
+    nearest
+}
+
+pub fn Match.strike(mut game: Match, seat: u32) {
+    let .Some(victim) = game.strike_target(seat) else { return }
+    let at = game.people[victim].at
+    game.bodies.push(Body { seat: victim, at })
+    game.people[victim].alive = false
+    game.people[victim].doing = .None
+    game.people[seat].at = at
+    game.people[seat].doing = .None
+    game.people[seat].strike_ready_at = game.tick + STRIKE_REST
+    game.settle()
+}
+
+pub fn Match.can_cut_lights(game: Match, seat: u32) -> bool {
+    game.people[seat].is_living_murderer() && !game.blackout && game.tick >= game.lights_ready_at
+}
+
+pub fn Match.cut_lights(mut game: Match, seat: u32) {
+    if game.can_cut_lights(seat) { game.blackout = true }
+}
+
+pub fn Match.mend_fuse(mut game: Match) {
+    game.blackout = false
+    game.lights_ready_at = game.tick + LIGHTS_REST
+}
+
+pub fn Match.slip_away(mut game: Match, seat: u32, panel: house.Fixture) {
+    if panel.passage_exit() is .Some(exit) {
+        game.people[seat].at = game.house.spot_of(exit).at
+    }
+}
+
+pub fn Match.sight_reach(game: Match, seat: u32) -> i32 {
+    if game.blackout && game.people[seat].is_living_guest() { DARK_SIGHT } else { CLEAR_SIGHT }
+}
+
+pub fn Match.settle(mut game: Match) {
+    if game.verdict_reached() is .Some(winner) { game.phase = .Over(winner) }
+}
+
+pub fn Match.verdict_reached(game: Match) -> Option<Winner> {
+    let murderers: u32 = 0
+    let guests: u32 = 0
+    for person in game.people {
+        if person.is_living_murderer() { murderers += 1 }
+        if person.is_living_guest() { guests += 1 }
+    }
+    if murderers == 0 || game.tidiness() == 100 { return .Some(.Household) }
+    if murderers >= guests { return .Some(.Murderers) }
+    .None
+}

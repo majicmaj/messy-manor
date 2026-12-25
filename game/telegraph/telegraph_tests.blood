@@ -1,0 +1,52 @@
+namespace telegraph
+
+test "a browser greeting is understood" {
+    let text = "GET /table/ABCD?x=1 HTTP/1.1\r\nHost: manor\r\n"
+    text.push("Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nAccept-Encoding: gzip, br\r\n\r\nrest")
+    let .Asked { request, consumed } = read_greeting(text) else { assert false; return }
+    assert request.path == "/table/ABCD"
+    assert request.socket_key == "dGhlIHNhbXBsZSBub25jZQ=="
+    assert request.accepts_gzip
+    assert consumed == text.len() - 4
+}
+
+test "the handshake matches the standard example" {
+    assert accept_socket("dGhlIHNhbXBsZSBub25jZQ==").contains("s3pPLMBiTxaQ9kYGzzhZRbK+xOo=")
+}
+
+test "partial and hostile greetings are not accepted" {
+    assert read_greeting("GET / HTTP/1.1\r\n") == .Incomplete
+    assert read_greeting("POST / HTTP/1.1\r\n\r\n") == .Refused
+    assert read_greeting("\r\n\r\n") == .Refused
+    let flood: Vec<u8> = ['a' for _ in 0..9000]
+    assert read_greeting(flood) == .Refused
+}
+
+test "masked messages are unmasked" {
+    let bytes: [u8; 11] = [0x82, 0x85, 1, 2, 3, 4, 'h' ^ 1, 'e' ^ 2, 'l' ^ 3, 'l' ^ 4, 'o' ^ 1]
+    assert read_frame(bytes) == .Message { payload: b"hello", consumed: 11 }
+    assert read_frame(bytes[..10]) == .Incomplete
+}
+
+test "unmasked, oversized and fragmented frames are refused" {
+    assert read_frame(b"\x82\x05hello") == .Refused
+    assert read_frame(b"\x82\xfe\x01\x01") == .Refused
+    assert read_frame(b"\x02\x80\x00\x00\x00\x00") == .Refused
+    assert read_frame(b"\x88\x80\x00\x00\x00\x00") == .Closing
+}
+
+test "any bytes are read without trapping" (seed: u64) {
+    let random = std.rand.seeded(seed)
+    for _ in 0..200 {
+        let noise: Vec<u8> = [random.next().to_u8() for _ in 0..random.below(40)]
+        assert consumed_by(read_frame(noise)) <= noise.len()
+        assert !(read_greeting(noise) is .Asked { .. })
+    }
+}
+
+priv fn consumed_by(frame: Frame) -> u64 {
+    match frame {
+        .Message { consumed, .. } => consumed,
+        _ => 0,
+    }
+}

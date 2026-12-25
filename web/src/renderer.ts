@@ -1,0 +1,73 @@
+import { uploadAtlas, type AtlasGrid } from "./atlas.ts";
+import type { Backdrop, Frame } from "./manor.ts";
+import { strokeFragmentSource, strokeVertexSource } from "./shaders.ts";
+import { ShadowLayer } from "./shadow-layer.ts";
+import { FLOATS_PER_STROKE, StrokeLayer } from "./stroke-layer.ts";
+import { linkProgram, locateUniforms, requireContext, type Uniforms } from "./webgl.ts";
+
+const SHARPEST_PIXEL_RATIO = 2;
+
+export class Renderer {
+  private readonly canvas: HTMLCanvasElement;
+  private readonly gl: WebGL2RenderingContext;
+  private readonly strokeProgram: WebGLProgram;
+  private readonly uniforms: Uniforms<"eye" | "halfView" | "atlasGrid">;
+  private readonly atlasGrid: AtlasGrid;
+  private readonly backdropLayer: StrokeLayer;
+  private readonly frameLayer: StrokeLayer;
+  private readonly shadowLayer: ShadowLayer;
+  private readonly backdrop: Backdrop;
+
+  constructor(canvas: HTMLCanvasElement, labels: string[], backdrop: Backdrop) {
+    this.canvas = canvas;
+    this.gl = requireContext(canvas);
+    this.strokeProgram = linkProgram(this.gl, strokeVertexSource, strokeFragmentSource);
+    this.uniforms = locateUniforms(this.gl, this.strokeProgram, ["eye", "halfView", "atlasGrid"]);
+    this.atlasGrid = uploadAtlas(this.gl, labels);
+    this.backdropLayer = new StrokeLayer(this.gl);
+    this.backdropLayer.upload(backdrop.floats, this.gl.STATIC_DRAW);
+    this.frameLayer = new StrokeLayer(this.gl);
+    this.shadowLayer = new ShadowLayer(this.gl);
+    this.backdrop = { ...backdrop, floats: new Float32Array() };
+    this.gl.enable(this.gl.BLEND);
+    this.gl.blendFunc(this.gl.ONE, this.gl.ONE_MINUS_SRC_ALPHA);
+    this.gl.clearColor(0.05, 0.043, 0.058, 1);
+  }
+
+  get aspect(): number {
+    return this.canvas.clientWidth / Math.max(this.canvas.clientHeight, 1);
+  }
+
+  draw(frame: Frame): void {
+    this.fitCanvas();
+    const { gl, backdrop } = this;
+    const strokeFloats = (frame.worldStrokes + frame.overlayStrokes) * FLOATS_PER_STROKE;
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
+    this.frameLayer.upload(frame.floats.subarray(0, strokeFloats), gl.DYNAMIC_DRAW);
+    this.useStrokes(frame);
+    this.backdropLayer.draw(0, backdrop.floorStrokes);
+    this.frameLayer.draw(0, frame.worldStrokes);
+    this.shadowLayer.draw(frame, frame.floats.subarray(strokeFloats), this.aspect);
+    this.useStrokes(frame);
+    this.backdropLayer.draw(backdrop.floorStrokes, backdrop.wallStrokes);
+    this.frameLayer.draw(frame.worldStrokes, frame.overlayStrokes);
+  }
+
+  private useStrokes(frame: Frame): void {
+    const { gl, uniforms, atlasGrid } = this;
+    gl.useProgram(this.strokeProgram);
+    gl.uniform2f(uniforms.eye, frame.eyeX, frame.eyeY);
+    gl.uniform2f(uniforms.halfView, frame.halfHeight * this.aspect, frame.halfHeight);
+    gl.uniform2f(uniforms.atlasGrid, atlasGrid.columns, atlasGrid.rows);
+  }
+
+  private fitCanvas(): void {
+    const ratio = Math.min(devicePixelRatio, SHARPEST_PIXEL_RATIO);
+    const width = Math.round(this.canvas.clientWidth * ratio);
+    const height = Math.round(this.canvas.clientHeight * ratio);
+    if (this.canvas.width === width && this.canvas.height === height) return;
+    this.canvas.width = width;
+    this.canvas.height = height;
+    this.gl.viewport(0, 0, width, height);
+  }
+}

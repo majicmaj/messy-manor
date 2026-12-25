@@ -1,0 +1,73 @@
+namespace mystery
+
+@derive(Copy, Eq, Show, bind.Pack)
+pub enum Work {
+    Hold { ticks: u32 }
+    Scrub { strokes: u32 }
+    Sort { items: u32 }
+}
+
+@derive(Copy, Eq, Show, bind.Pack)
+pub enum Errand { Laundry, Dishes, Toys, Books, Bed, Mirror, Plants, Rubbish, Rug, Table, Boiler }
+
+pub const ERRANDS: [Errand; 11] = [
+    .Laundry, .Dishes, .Toys, .Books, .Bed, .Mirror, .Plants, .Rubbish, .Rug, .Table, .Boiler,
+]
+
+pub struct Step {
+    pub errand: Errand
+    pub fixture: house.Fixture
+    pub work: Work
+    pub hint: str
+}
+
+pub const STEPS: [Step; 20] = [
+    Step { errand: .Laundry, fixture: .Hamper, work: .Hold(45), hint: "Collect the hamper" },
+    Step { errand: .Laundry, fixture: .SortingTable, work: .Sort(6), hint: "Sort the colours" },
+    Step { errand: .Laundry, fixture: .WashingMachine, work: .Hold(60), hint: "Start the wash" },
+    Step { errand: .Dishes, fixture: .DiningTable, work: .Hold(45), hint: "Clear the plates" },
+    Step { errand: .Dishes, fixture: .Sink, work: .Scrub(12), hint: "Wash the dishes" },
+    Step { errand: .Toys, fixture: .Teddy, work: .Hold(20), hint: "Pick up the teddy bear" },
+    Step { errand: .Toys, fixture: .Blocks, work: .Hold(20), hint: "Pick up the blocks" },
+    Step { errand: .Toys, fixture: .Train, work: .Hold(20), hint: "Pick up the train" },
+    Step { errand: .Toys, fixture: .ToyChest, work: .Hold(45), hint: "Fill the toy chest" },
+    Step { errand: .Books, fixture: .Bookshelf, work: .Sort(6), hint: "Shelve the books" },
+    Step { errand: .Bed, fixture: .Bed, work: .Hold(90), hint: "Make the bed" },
+    Step { errand: .Mirror, fixture: .Mirror, work: .Scrub(10), hint: "Polish the mirror" },
+    Step { errand: .Plants, fixture: .Tap, work: .Hold(45), hint: "Fill the watering can" },
+    Step { errand: .Plants, fixture: .Plants, work: .Hold(75), hint: "Water the plants" },
+    Step { errand: .Rubbish, fixture: .Bin, work: .Hold(45), hint: "Empty the bin" },
+    Step { errand: .Rubbish, fixture: .RubbishChute, work: .Hold(45), hint: "Drop the bags" },
+    Step { errand: .Rug, fixture: .Rug, work: .Scrub(12), hint: "Beat the rug" },
+    Step { errand: .Table, fixture: .Cupboard, work: .Sort(6), hint: "Sort the cutlery" },
+    Step { errand: .Table, fixture: .DiningTable, work: .Hold(60), hint: "Set the table" },
+    Step { errand: .Boiler, fixture: .Boiler, work: .Hold(90), hint: "Stoke the boiler" },
+]
+
+pub fn Errand.step_count(errand: Errand) -> u32 {
+    let count: u32 = 0
+    for step in STEPS {
+        if step.errand == errand { count += 1 }
+    }
+    count
+}
+
+priv fn Errand.step_index(errand: Errand, step: u32) -> u32 {
+    let first: u32 = 0
+    while STEPS[first].errand != errand { first += 1 }
+    first + step
+}
+
+pub fn Errand.fixture(errand: Errand, step: u32) -> house.Fixture { STEPS[errand.step_index(step)].fixture }
+
+pub fn Errand.work(errand: Errand, step: u32) -> Work { STEPS[errand.step_index(step)].work }
+
+pub fn Errand.hint(errand: Errand, step: u32) -> str { STEPS[errand.step_index(step)].hint.clone() }
+
+pub fn Work.goal(work: Work) -> u32 {
+    match work {
+        .Hold(ticks) => ticks,
+        .Scrub(strokes) => strokes,
+        .Sort(items) => items,
+    }
+}

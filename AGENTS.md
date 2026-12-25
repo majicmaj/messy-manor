@@ -1,0 +1,12 @@
+# Working on Messy Manor
+
+- Run `pnpm check` before you finish. Run `pnpm check rules` while you work on Blood code.
+- Write no comments. Rename or split until the code explains itself.
+- Never raise a limit in `tools/quality/limits.mjs` to make a change pass.
+- Put rules in `game`. Keep `web` to input, WebGL and DOM.
+- Give players only what `Match.view_for` returns. Bots read the same view.
+- Keep positions in whole numbers so every machine agrees.
+- Put new numbers for balance in `game/mystery/tuning.blood`, then run `pnpm stage tournament 500`.
+- Add a scene to `game/table/gallery.blood` for each new situation, then look at it with `pnpm shoot`.
+- When a `Deed` changes, change `apps/browser/exports.blood` and `web/src/manor.ts` together.
+- Look up Blood syntax with `blood guide <topic>`. It is pre-alpha and changes often.

@@ -1,0 +1,39 @@
+namespace house
+
+pub const COLUMNS: u32 = 46
+pub const ROWS: u32 = 32
+
+pub const PLAN: [str; 32] = [
+    "##############################################",
+    "#nnnnnnnnnn#bbbbbbbbbb#tttttttt#lllllllllllll#",
+    "#nAnnnnnnnn#bEbbbbbbFb#tGtttttt#llIllllllllll#",
+    "#nnnnnnnnBn#bbbbbbbbbb#ttttttHt#lllllllllllWl#",
+    "#nnnnnDnnnn#bbbbbbbbbb#tttttttt#lllllllllllll#",
+    "#nnnnnnnnnn#bbbbbbbbbb#tttttttt#lllllllllllll#",
+    "#nnCnnnnnYn#bbbbbbbbbb#tttttttt#lllllllllllll#",
+    "#nnnnnnnnnn#bbbbbbbbbb#tttttttt#lllllllllllll#",
+    "#####..#########..########..#########..#######",
+    "#............................................#",
+    "#............................................#",
+    "#####..#########..##########..########..######",
+    "#wwwwwwwwwww#fffffffffffffffffff#gggggggggggg#",
+    "#wwwwwwwwwww#fffffffffffffffffff#gggggggggggg#",
+    "#wwwwwwwwwww#fffMfffffffffffffff#gggggggggggg#",
+    "#wwwwwKwwwww.fffffffffNfffffffff.gggggggggggg#",
+    "#wwwwwwwwwww.fffffffffffffffffff.gggggggggOgg#",
+    "#wwwwwwwwwww#fffffffffffffffffff#gggggggggggg#",
+    "#wLwwwwwwwww#fffffffffffffffffff#gggggggggggg#",
+    "#wwwwwwwwwww#fffffffffffffffffff#gggggggggggg#",
+    "#####..#########..##########..########..######",
+    "#............................................#",
+    "#............................................#",
+    "######..#############..##############..#######",
+    "#kkkkkkkkkkkkk#ddddddddddddddd#cccccccccccccc#",
+    "#kQkkkkkkkkkkk#ddddddddddddddd#ccccccccccccTc#",
+    "#kkkkkkkkkkkkk.ddddddddddddddd#cccccccccccccc#",
+    "#kkkkkkkkkkkkk.dddddddSddddddd#ccccccXccccccc#",
+    "#kkkkkkkkkkkkk#ddddddddddddddd#cccccccccccccc#",
+    "#kZkkkPkkkkkRk#ddddddddddddddd#ccVcccccccccUc#",
+    "#kkkkkkkkkkkkk#ddddddddddddddd#cccccccccccccc#",
+    "##############################################",
+]

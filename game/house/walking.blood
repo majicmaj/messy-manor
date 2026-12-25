@@ -1,0 +1,42 @@
+namespace house
+
+pub const BODY_RADIUS: i32 = 80
+pub const STRIDE: i32 = 34
+pub const FULL_PUSH: i32 = 100
+
+@derive(Copy, Eq, Show, bind.Pack)
+pub struct Push {
+    pub x: i8 = 0
+    pub y: i8 = 0
+}
+
+pub fn Push.is_still(push: Push) -> bool { push.x == 0 && push.y == 0 }
+
+pub fn Push.stride(push: Push) -> Point {
+    let x = push.x.to_i32()
+    let y = push.y.to_i32()
+    let strength = std.num.max(std.u32.isqrt((x * x + y * y).to_u32()).to_i32(), FULL_PUSH)
+    Point { x: x * STRIDE / strength, y: y * STRIDE / strength }
+}
+
+pub fn House.can_stand(house: House, at: Point) -> bool {
+    for corner in 0u32..4 {
+        let x = if corner % 2 == 0 { -BODY_RADIUS } else { BODY_RADIUS }
+        let y = if corner < 2 { -BODY_RADIUS } else { BODY_RADIUS }
+        if house.room_at(at.moved(x, y)) == .Outside { return false }
+    }
+    true
+}
+
+pub fn House.walk(house: House, from: Point, push: Push) -> Point {
+    let stride = push.stride()
+    let sideways = house.slide(from, stride.x, 0)
+    house.slide(sideways, 0, stride.y)
+}
+
+priv fn House.slide(house: House, from: Point, x: i32, y: i32) -> Point {
+    let whole = from.moved(x, y)
+    if house.can_stand(whole) { return whole }
+    let quarter = from.moved(x / 4, y / 4)
+    if house.can_stand(quarter) { quarter } else { from }
+}

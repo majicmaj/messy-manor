@@ -1,0 +1,58 @@
+namespace parlour
+
+@derive(Copy)
+pub struct Paint {
+    pub red: f32
+    pub green: f32
+    pub blue: f32
+    pub alpha: f32 = 1.0
+}
+
+pub fn Paint.hex(code: u32) -> Paint {
+    Paint {
+        red: ((code >> 16) & 255).to_f32() / 255.0,
+        green: ((code >> 8) & 255).to_f32() / 255.0,
+        blue: (code & 255).to_f32() / 255.0,
+    }
+}
+
+pub fn Paint.faded(paint: Paint, alpha: f32) -> Paint { Paint { alpha, ..paint } }
+
+pub const PEOPLE_COLORS: [u32; 8] = [
+    0xe0637a, 0x7f9a4d, 0x7d8ca3, 0x9a6bd1, 0xe2a63d, 0x3fb0a6, 0xf0835a, 0xe8dfc8,
+]
+
+pub const WALL_COLOR: u32 = 0x120f14
+pub const FIXTURE_COLOR: u32 = 0x8a7a68
+pub const GOAL_COLOR: u32 = 0xf2c879
+pub const BODY_COLOR: u32 = 0xa3263a
+pub const INK_COLOR: u32 = 0xf4ecdf
+pub const ACCOMPLICE_COLOR: u32 = 0xff7a86
+pub const EYE_COLOR: u32 = 0x1a151c
+
+@derive(Copy)
+pub struct FloorPaint {
+    pub room: house.Room
+    pub color: u32
+}
+
+pub const FLOOR_PAINTS: [FloorPaint; 11] = [
+    FloorPaint { room: .Hall, color: 0x3a302f },
+    FloorPaint { room: .Nursery, color: 0x3d4a55 },
+    FloorPaint { room: .Bedroom, color: 0x4b3a4d },
+    FloorPaint { room: .Bathroom, color: 0x3c5050 },
+    FloorPaint { room: .Library, color: 0x4a3a2c },
+    FloorPaint { room: .Laundry, color: 0x3e4658 },
+    FloorPaint { room: .Foyer, color: 0x543433 },
+    FloorPaint { room: .Conservatory, color: 0x35493a },
+    FloorPaint { room: .Kitchen, color: 0x54492f },
+    FloorPaint { room: .DiningRoom, color: 0x4d3238 },
+    FloorPaint { room: .Cellar, color: 0x2f3036 },
+]
+
+pub fn floor_color(room: house.Room) -> u32 {
+    for paint in FLOOR_PAINTS {
+        if paint.room == room { return paint.color }
+    }
+    WALL_COLOR
+}

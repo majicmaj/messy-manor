@@ -1,0 +1,31 @@
+namespace table
+
+const RECKLESS_WHIM: u64 = 60
+const LIGHTS_WHIM: u64 = 400
+const STALKING_REST: u32 = 4 * mystery.TICKS_PER_SECOND
+const FLEEING_REST: u32 = mystery.STRIKE_REST - 10 * mystery.TICKS_PER_SECOND
+
+pub fn Butler.scheme(mut butler: Butler, sight: mystery.View) -> Option<mystery.Deed> {
+    if sight.strike_target is .Some(_) && butler.dares(sight.people.len()) {
+        butler.lose_track()
+        return .Some(.Strike)
+    }
+    if sight.can_cut_lights && butler.has_whim(LIGHTS_WHIM) { return .Some(.CutLights) }
+    .None
+}
+
+priv fn Butler.dares(mut butler: Butler, witnesses: u64) -> bool {
+    witnesses == 1 || butler.has_whim(RECKLESS_WHIM * witnesses)
+}
+
+pub fn Butler.prowl(mut butler: Butler, manor: house.House, sight: mystery.View) -> house.Point {
+    let is_hungry = sight.strike_rest < STALKING_REST
+    if is_hungry && sight.people.len() == 1 { return sight.people[0].at }
+    butler.stroll(manor, sight)
+}
+
+pub fn Butler.vanish(mut butler: Butler, sight: mystery.View) -> mystery.Intent {
+    if sight.strike_rest < FLEEING_REST || !(sight.opportunity is .SlipAway(_)) { return mystery.Intent {} }
+    butler.lose_track()
+    mystery.Intent { deed: .Use }
+}

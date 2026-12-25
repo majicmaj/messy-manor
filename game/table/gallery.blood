@@ -1,0 +1,49 @@
+namespace table
+
+const SEED: u64 = 7
+const YOU: u32 = 0
+
+pub const GALLERY: [str; 12] = [
+    "lobby", "roaming", "laundry", "dishes", "bed", "murderer", "corpse",
+    "blackout", "meeting", "verdict", "household-wins", "murderers-win",
+]
+
+pub fn stage_scene(name: str) -> Option<Table> {
+    let .Some(scene) = compose(name) else { return .None }
+    .Some(scene.set_table())
+}
+
+priv fn compose(name: str) -> Option<Scene> {
+    if compose_household(name) is .Some(scene) { return .Some(scene) }
+    compose_intrigue(name)
+}
+
+priv fn compose_household(name: str) -> Option<Scene> {
+    match name {
+        "lobby" => .Some(Scene.lobby(SEED)),
+        "roaming" => .Some(Scene.roaming(SEED)),
+        "laundry" => .Some(at_chore(.Laundry, 1)),
+        "dishes" => .Some(at_chore(.Dishes, 1)),
+        "bed" => .Some(at_chore(.Bed, 0)),
+        "household-wins" => .Some(Scene.roaming(SEED).over(.Household)),
+        _ => .None,
+    }
+}
+
+priv fn compose_intrigue(name: str) -> Option<Scene> {
+    let calm = Scene.roaming(SEED).rested().frozen_bots()
+    match name {
+        "murderer" => .Some(calm.cast_murderer(YOU).stand(YOU, .WashingMachine).stand_off(1, .WashingMachine, 1, 0)),
+        "corpse" => .Some(calm.stand_off(YOU, .Sink, 2, 0).stand(3, .Sink).kill(3)),
+        "blackout" => .Some(calm.lights_out()),
+        "meeting" => .Some(calm.kill(3).meeting(2, .Body(3)).accuse(1, 5)),
+        "verdict" => .Some(calm.meeting(2, .Bell).accuse(1, 7).accuse(2, 7).accuse(4, 7).verdict()),
+        "murderers-win" => .Some(calm.over(.Murderers)),
+        _ => .None,
+    }
+}
+
+priv fn at_chore(errand: mystery.Errand, step: u32) -> Scene {
+    let scene = Scene.roaming(SEED).frozen_bots().clear_chores(YOU).assign(YOU, errand, step)
+    scene.stand(YOU, errand.fixture(step)).busy(YOU)
+}

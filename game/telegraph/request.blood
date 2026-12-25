@@ -1,0 +1,53 @@
+namespace telegraph
+
+const HEAD_LIMIT: u64 = 8192
+const HEAD_END: [u8; 4] = b"\r\n\r\n"
+const HANDSHAKE_SALT: str = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
+
+@derive(Eq, Show)
+pub struct Request {
+    pub path: str
+    pub socket_key: str = ""
+    pub accepts_gzip: bool = false
+}
+
+@derive(Eq, Show)
+pub enum Greeting { Incomplete, Refused, Asked { request: Request, consumed: u64 } }
+
+pub fn read_greeting(bytes: [u8]) -> Greeting {
+    let head_end = std.bytes.find(bytes, 0, bytes.len(), HEAD_END)
+    if head_end == bytes.len() { return if bytes.len() > HEAD_LIMIT { .Refused } else { .Incomplete } }
+    let head = std.bytes.to_str(bytes[..head_end]) ?? return .Refused
+    let lines = head.split("\r\n")
+    let .Some(path) = requested_path(lines[0]) else { return .Refused }
+    let request = Request { path }
+    for line in lines { request.read_header(line) }
+    .Asked { request, consumed: head_end + HEAD_END.len() }
+}
+
+priv fn requested_path(line: str) -> Option<str> {
+    let words = line.split(" ")
+    if words.len() != 3 || words[0] != "GET" { return .None }
+    .Some(words[1].split("?")[0].clone())
+}
+
+priv fn Request.read_header(mut request: Request, line: str) {
+    let header = line.split_once(":") ?? return
+    let value = header.after.trim()
+    match std.text.ascii_lower_str(header.before) {
+        "sec-websocket-key" => request.socket_key = value,
+        "accept-encoding" => request.accepts_gzip = value.contains("gzip"),
+        _ => {},
+    }
+}
+
+pub fn accept_socket(key: str) -> str {
+    let salted: str = "$key$HANDSHAKE_SALT"
+    let digest = std.crypto.sha1(salted)
+    let token: [u8; 28] = [0u8; 28]
+    let _ = std.enc.base64_encode_into(digest, .Standard, mut token)
+    let accept = std.bytes.to_str(token) ?? ""
+    let reply = "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
+    reply.push("Sec-WebSocket-Accept: $accept\r\n\r\n")
+    reply
+}

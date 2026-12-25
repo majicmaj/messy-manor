@@ -1,0 +1,30 @@
+{
+  "name": "messy-manor",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node tools/dev.mjs",
+    "build": "node tools/build.mjs",
+    "check": "node tools/check.mjs",
+    "quality": "node tools/check.mjs style",
+    "format": "oxfmt --write .",
+    "test:web": "node --test tests/*.test.mjs",
+    "test:play": "node tests/play.mjs",
+    "stage": "node tools/stage.mjs",
+    "measure": "node tools/measure.mjs",
+    "shoot": "node tools/shoot.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "oxc-parser": "^0.164.0",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2"
+  },
+  "engines": {
+    "node": ">=24.2"
+  },
+  "packageManager": "pnpm@11.9.0"
+}

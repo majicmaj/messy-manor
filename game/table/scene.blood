@@ -1,0 +1,99 @@
+namespace table
+
+pub struct Scene {
+    priv game: mystery.Match
+    priv bots_awake: bool = true
+}
+
+pub fn Scene.roaming(seed: u64) -> Scene {
+    let game = mystery.Match.gather(seed, mystery.SEATS)
+    game.begin()
+    let scene = Scene { game }
+    scene.cast_murderer(mystery.SEATS - 1)
+}
+
+pub fn Scene.lobby(seed: u64) -> Scene { Scene { game: mystery.Match.gather(seed, mystery.SEATS) } }
+
+pub fn Scene.cast_murderer(move scene: Scene, murderer: u32) -> Scene {
+    for seat in 0..scene.game.people.len() {
+        scene.game.people[seat].role = if seat == murderer { .Murderer } else { .Guest }
+    }
+    scene
+}
+
+pub fn Scene.stand(move scene: Scene, seat: u32, beside: house.Fixture) -> Scene {
+    scene.game.people[seat].at = scene.game.house.spot_of(beside).at
+    scene
+}
+
+pub fn Scene.stand_off(move scene: Scene, seat: u32, beside: house.Fixture, columns: i32, rows: i32) -> Scene {
+    let spot = scene.game.house.spot_of(beside).at
+    scene.game.people[seat].at = spot.moved(columns * house.TILE, rows * house.TILE)
+    scene
+}
+
+pub fn Scene.assign(move scene: Scene, seat: u32, errand: mystery.Errand, steps_done: u32) -> Scene {
+    scene.game.people[seat].chores.push(mystery.Chore { errand, steps_done })
+    scene
+}
+
+pub fn Scene.clear_chores(move scene: Scene, seat: u32) -> Scene {
+    scene.game.people[seat].chores.clear()
+    scene
+}
+
+pub fn Scene.busy(move scene: Scene, seat: u32) -> Scene {
+    scene.game.act(seat, mystery.Intent { deed: .Use })
+    scene
+}
+
+pub fn Scene.kill(move scene: Scene, seat: u32) -> Scene {
+    let at = scene.game.people[seat].at
+    scene.game.people[seat].alive = false
+    scene.game.bodies.push(mystery.Body { seat, at })
+    scene
+}
+
+pub fn Scene.rested(move scene: Scene) -> Scene {
+    for person in mut scene.game.people { person.strike_ready_at = 0 }
+    scene.game.lights_ready_at = 0
+    scene.game.bell_ready_at = 0
+    scene
+}
+
+pub fn Scene.lights_out(move scene: Scene) -> Scene {
+    scene.game.blackout = true
+    scene
+}
+
+pub fn Scene.meeting(move scene: Scene, caller: u32, alarm: mystery.Alarm) -> Scene {
+    scene.game.call_meeting(caller, alarm)
+    scene
+}
+
+pub fn Scene.accuse(move scene: Scene, seat: u32, suspect: u32) -> Scene {
+    scene.game.act(seat, mystery.Intent { deed: .Accuse(suspect) })
+    scene
+}
+
+pub fn Scene.verdict(move scene: Scene) -> Scene {
+    scene.game.close_ballot()
+    scene
+}
+
+pub fn Scene.over(move scene: Scene, winner: mystery.Winner) -> Scene {
+    scene.game.phase = .Over(winner)
+    scene
+}
+
+pub fn Scene.frozen_bots(move scene: Scene) -> Scene {
+    scene.bots_awake = false
+    scene
+}
+
+pub fn Scene.set_table(move scene: Scene) -> Table {
+    let awake = scene.bots_awake
+    let table = Table.around(move scene.game, 1)
+    table.bots_awake = awake
+    table
+}

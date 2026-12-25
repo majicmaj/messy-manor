@@ -1,0 +1,70 @@
+namespace browser
+
+const SHADOW_MARGIN: f32 = 2.0
+
+pub struct Session {
+    pub guest: parlour.Guest
+    pub host: Option<table.Table>
+    pub seat: u32
+    pub backdrop: parlour.Backdrop
+    pub edges: Vec<parlour.LitEdge>
+    pub world: parlour.Canvas
+    pub overlay: parlour.Canvas
+    pub shadows: Vec<f32>
+    pub last_hud: str
+}
+
+pub fn Session.visiting() -> Session {
+    let guest = parlour.Guest.new()
+    let backdrop = parlour.paint_backdrop(guest.manor)
+    let edges = parlour.lit_edges(guest.manor)
+    Session {
+        guest,
+        host: .None,
+        seat: 0,
+        backdrop,
+        edges,
+        world: parlour.Canvas.new(),
+        overlay: parlour.Canvas.new(),
+        shadows: [],
+        last_hud: "",
+    }
+}
+
+pub fn Session.hosting(move host: table.Table) -> Session {
+    let session = Session.visiting()
+    session.seat = host.seat_human() ?? 0
+    session.guest.hear(host.report_for(session.seat))
+    session.host = .Some(move host)
+    session
+}
+
+pub fn Session.give_order(mut session: Session, intent: mystery.Intent) -> table.Order {
+    let order = session.guest.give_order(intent)
+    let hosted = std.mem.take(mut session.host)
+    if move hosted is .Some(host) {
+        host.take_order(session.seat, order)
+        host.advance()
+        session.guest.hear(host.report_for(session.seat))
+        session.host = .Some(move host)
+    }
+    order
+}
+
+pub fn Session.paint(mut session: Session, seconds: f32, camera: parlour.Camera) {
+    session.guest.glide(seconds)
+    session.world.clear()
+    session.overlay.clear()
+    session.shadows.clear()
+    parlour.paint_people(mut session.world, session.guest, camera.center)
+    parlour.paint_goals(mut session.overlay, session.guest, camera)
+    let reach = std.num.max(camera.half_width, camera.half_height) + SHADOW_MARGIN
+    parlour.cast_shadows(mut session.shadows, session.edges, camera.center, reach)
+}
+
+pub fn Session.fresh_hud(mut session: Session) -> bool {
+    let hud = std.json.encode(parlour.Hud.of(session.guest.sight, session.guest.manor))
+    if hud == session.last_hud { return false }
+    session.last_hud = hud
+    true
+}

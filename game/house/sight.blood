@@ -1,0 +1,18 @@
+namespace house
+
+const SIGHT_SAMPLE: i32 = 48
+
+pub fn House.has_clear_sight(house: House, from: Point, to: Point) -> bool {
+    let x = to.x - from.x
+    let y = to.y - from.y
+    let samples = std.num.max(x.abs(), y.abs()) / SIGHT_SAMPLE + 1
+    for sample in 1..samples {
+        let along = from.moved(x * sample / samples, y * sample / samples)
+        if house.room_at(along) == .Outside { return false }
+    }
+    true
+}
+
+pub fn House.can_see(house: House, from: Point, to: Point, reach: i32) -> bool {
+    from.is_within(to, reach) && house.has_clear_sight(from, to)
+}

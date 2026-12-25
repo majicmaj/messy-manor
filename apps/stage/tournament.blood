@@ -1,0 +1,39 @@
+namespace stage
+
+const LONGEST_EVENING: u32 = 40_000
+
+@derive(Copy)
+priv struct Tally {
+    pub household: u64 = 0
+    pub banishments: u64 = 0
+    pub deaths: u64 = 0
+    pub ticks: u64 = 0
+}
+
+pub fn play_tournament(matches: u64) -> str {
+    let tally = Tally {}
+    for seed in 0..matches { tally.count_evening(play_evening(seed)) }
+    let played = std.num.max(matches, 1)
+    let seconds = tally.ticks / played / mystery.TICKS_PER_SECOND.to_u64()
+    let victories = tally.household * 100 / played
+    let deaths = tally.deaths * 10 / played
+    let summary = "household won $victories% of $played, ${tally.banishments} by banishing\n"
+    summary.push("${deaths / 10}.${deaths % 10} people lost and $seconds seconds per evening\n")
+    summary
+}
+
+priv fn play_evening(seed: u64) -> mystery.Match {
+    let table = table.Table.open(seed)
+    table.game.begin()
+    while !(table.game.phase is .Over(_)) && table.game.tick < LONGEST_EVENING { table.advance() }
+    table.game
+}
+
+priv fn Tally.count_evening(mut tally: Tally, game: mystery.Match) {
+    if game.phase == .Over(.Household) { tally.household += 1 }
+    tally.ticks += game.tick.to_u64()
+    for person in game.people {
+        if !person.alive { tally.deaths += 1 }
+        if person.role == .Murderer && !person.alive { tally.banishments += 1 }
+    }
+}

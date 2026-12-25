@@ -1,0 +1,39 @@
+namespace table
+
+@derive(Copy, Eq, Show, bind.Pack)
+pub struct Order {
+    pub sequence: u32
+    pub intent: mystery.Intent
+}
+
+@derive(Eq, Show, bind.Pack)
+pub struct Report {
+    pub acknowledged: u32
+    pub sight: mystery.View
+}
+
+pub fn Order.encode(order: Order) -> Vec<u8> {
+    let bytes: Vec<u8> = []
+    order.pack(mut bytes.items)
+    bytes
+}
+
+pub fn Order.decode(bytes: [u8]) -> Order fails { std.Malformed, bind.TooLarge } {
+    let reader = bind.reader(bytes)?
+    let order = Order.unpack(bytes, mut reader)?
+    bind.finished(bytes, reader)?
+    order
+}
+
+pub fn Report.encode(report: Report) -> Vec<u8> {
+    let bytes: Vec<u8> = []
+    report.pack(mut bytes.items)
+    bytes
+}
+
+pub fn Report.decode(bytes: [u8]) -> Report fails { std.Malformed, bind.TooLarge } {
+    let reader = bind.reader(bytes)?
+    let report = Report.unpack(bytes, mut reader)?
+    bind.finished(bytes, reader)?
+    report
+}

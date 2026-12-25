@@ -1,0 +1,54 @@
+namespace house
+
+@derive(Copy)
+pub struct FixtureSpot {
+    pub fixture: Fixture
+    pub room: Room
+    pub at: Point
+}
+
+pub struct House {
+    pub tiles: Vec<Room>
+    pub fixtures: Vec<FixtureSpot>
+}
+
+pub fn House.build() -> House {
+    let house = House { tiles: [], fixtures: [] }
+    for row in 0..ROWS {
+        house.lay_row(row)
+    }
+    house
+}
+
+priv fn House.lay_row(mut house: House, row: u32) {
+    let room: Room = .Outside
+    for column in 0..COLUMNS {
+        let letter = PLAN[row].byte(column.to_u64())
+        room = Room.from_letter(letter) ?? room
+        house.tiles.push(room)
+        if Fixture.from_letter(letter) is .Some(fixture) {
+            house.fixtures.push(FixtureSpot { fixture, room, at: Point.tile_center(column, row) })
+        }
+    }
+}
+
+pub fn House.room_at_tile(house: House, column: u32, row: u32) -> Room {
+    if column >= COLUMNS || row >= ROWS { return .Outside }
+    house.tiles[row * COLUMNS + column]
+}
+
+pub fn House.room_at(house: House, point: Point) -> Room {
+    if point.x < 0 || point.y < 0 { return .Outside }
+    house.room_at_tile(point.column(), point.row())
+}
+
+pub fn House.is_wall(house: House, column: u32, row: u32) -> bool {
+    house.room_at_tile(column, row) == .Outside
+}
+
+pub fn House.spot_of(house: House, fixture: Fixture) -> FixtureSpot {
+    for spot in house.fixtures {
+        if spot.fixture == fixture { return spot }
+    }
+    house.fixtures[0]
+}

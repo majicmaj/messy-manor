@@ -1,0 +1,53 @@
+namespace stage
+
+pub fn sketch(game: mystery.Match) -> str {
+    let picture = std.bytes.Bytes.new()
+    for row in 0..house.ROWS {
+        for column in 0..house.COLUMNS { picture.push_byte(glyph_at(game, column, row)) }
+        picture.push_byte('\n')
+    }
+    let drawing = picture.to_str() ?? ""
+    let phase = std.text.show(game.phase)
+    "$drawing\ntick ${game.tick}  $phase  tidy ${game.tidiness()}%  blackout ${game.blackout}\n${describe_people(game)}"
+}
+
+priv fn glyph_at(game: mystery.Match, column: u32, row: u32) -> u8 {
+    person_glyph(game, column, row) ?? furniture_glyph(game, column, row)
+}
+
+priv fn person_glyph(game: mystery.Match, column: u32, row: u32) -> Option<u8> {
+    for seat in 0..game.people.len() {
+        let person = game.people[seat]
+        if person.alive && is_on_tile(person.at, column, row) { return .Some('0' + seat.to_u8()) }
+    }
+    for body in game.bodies {
+        if is_on_tile(body.at, column, row) { return .Some('x') }
+    }
+    .None
+}
+
+priv fn furniture_glyph(game: mystery.Match, column: u32, row: u32) -> u8 {
+    for spot in game.house.fixtures {
+        if is_on_tile(spot.at, column, row) { return '*' }
+    }
+    if game.house.is_wall(column, row) { '#' } else { ' ' }
+}
+
+priv fn is_on_tile(at: house.Point, column: u32, row: u32) -> bool { at.column() == column && at.row() == row }
+
+priv fn describe_people(game: mystery.Match) -> str {
+    let lines = ""
+    for seat in 0..game.people.len() {
+        let person = game.people[seat]
+        let room = game.house.room_at(person.at).label()
+        let doing = std.text.show(person.doing)
+        lines.push("$seat ${mystery.NAMES[seat]}  ${person.role}  alive ${person.alive}  $room  $doing\n")
+    }
+    lines
+}
+
+test "a sketch shows people, bodies and walls" {
+    let .Some(table) = table.stage_scene("corpse") else { assert false; return }
+    let drawing = sketch(table.game)
+    assert drawing.contains("x") && drawing.contains("0") && drawing.contains("####")
+}

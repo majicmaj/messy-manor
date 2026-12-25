@@ -1,0 +1,42 @@
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BLOOD_CC: /usr/bin/clang-22
+  BLOOD_WASM_LD: /usr/bin/wasm-ld-22
+  BLOOD_VERSION: 0.0.22
+  BLOOD_INSTALLER: https://github.com/anomalyco/blood/raw/v0.0.22/tools/install/install.sh
+
+jobs:
+  check:
+    name: ${{ matrix.part }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 1
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [style, rules, play]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Blood
+        if: matrix.part != 'style'
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/install.sh" "$BLOOD_INSTALLER"
+          sh "$RUNNER_TEMP/install.sh" --version "$BLOOD_VERSION"
+      - name: Install packages
+        if: matrix.part != 'rules'
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+      - run: node tools/check.mjs ${{ matrix.part }}

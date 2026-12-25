@@ -1,0 +1,40 @@
+namespace parlour
+
+pub const FLOATS_PER_STROKE: u64 = 10
+pub const PLAIN: f32 = -1.0
+
+@derive(Copy)
+pub struct Stroke {
+    pub center: Spot
+    pub width: f32
+    pub height: f32
+    pub paint: Paint
+    pub roundness: f32 = 0.0
+    pub label: f32 = PLAIN
+}
+
+pub struct Canvas { pub floats: Vec<f32> }
+
+pub fn Canvas.new() -> Canvas { Canvas { floats: [] } }
+
+pub fn Canvas.clear(mut canvas: Canvas) { canvas.floats.clear() }
+
+pub fn Canvas.stroke_count(canvas: Canvas) -> u32 { (canvas.floats.len() / FLOATS_PER_STROKE).to_u32() }
+
+pub fn Canvas.stroke(mut canvas: Canvas, stroke: Stroke) {
+    let paint = stroke.paint
+    let floats: [f32; 10] = [
+        stroke.center.x, stroke.center.y, stroke.width, stroke.height,
+        paint.red, paint.green, paint.blue, paint.alpha,
+        stroke.roundness, stroke.label,
+    ]
+    for float in floats { canvas.floats.push(float) }
+}
+
+pub fn Canvas.disc(mut canvas: Canvas, center: Spot, size: f32, paint: Paint) {
+    canvas.stroke(Stroke { center, width: size, height: size, paint, roundness: size / 2.0 })
+}
+
+pub fn Canvas.caption(mut canvas: Canvas, center: Spot, height: f32, paint: Paint, label: u64) {
+    canvas.stroke(Stroke { center, width: height * LABEL_ASPECT, height, paint, label: label.to_f32() })
+}

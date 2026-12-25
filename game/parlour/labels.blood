@@ -1,0 +1,22 @@
+namespace parlour
+
+pub const LABEL_ASPECT: f32 = 8.0
+
+pub fn all_labels() -> Vec<str> {
+    let labels = [name.clone() for name in mystery.NAMES]
+    for sign in house.ROOM_SIGNS { labels.push(sign.label.clone()) }
+    for sign in house.FIXTURE_SIGNS { labels.push(sign.label.clone()) }
+    labels
+}
+
+pub fn person_label(seat: u32) -> u64 { seat.to_u64() }
+
+pub fn room_label(sign: u64) -> u64 { mystery.NAMES.len() + sign }
+
+pub fn fixture_label(fixture: house.Fixture) -> u64 {
+    let first = mystery.NAMES.len() + house.ROOM_SIGNS.len()
+    for index in 0..house.FIXTURE_SIGNS.len() {
+        if house.FIXTURE_SIGNS[index].fixture == fixture { return first + index }
+    }
+    first
+}

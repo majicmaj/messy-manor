@@ -1,0 +1,93 @@
+namespace mystery
+
+priv fn started(seed: u64) -> Match {
+    let game = Match.gather(seed, SEATS)
+    game.begin()
+    game
+}
+
+priv fn murderer_of(game: Match) -> u32 {
+    for seat in 0..SEATS {
+        if game.people[seat].role == .Murderer { return seat }
+    }
+    SEATS
+}
+
+priv fn guest_of(game: Match) -> u32 { if murderer_of(game) == 0 { 1 } else { 0 } }
+
+test "a match deals one murderer and chores to everyone" (seed: u64) {
+    let game = started(seed)
+    let murderers = [person.role for person in game.people if person.role == .Murderer]
+    assert murderers.len() == 1
+    for person in game.people { assert person.chores.len() == CHORES_EACH.to_u64() }
+}
+
+test "a strike needs a rested murderer and leaves a body" {
+    let game = started(1)
+    let murderer = murderer_of(game)
+    game.people[guest_of(game)].at = game.people[murderer].at.moved(200, 0)
+    game.act(murderer, Intent { deed: .Strike })
+    assert game.bodies.is_empty()
+    game.tick = FIRST_STRIKE_REST
+    game.act(murderer, Intent { deed: .Strike })
+    assert game.bodies.len() == 1
+    assert game.people[murderer].at == game.bodies[0].at
+}
+
+test "guests can never strike or cut the lights" {
+    let game = started(2)
+    let guest = guest_of(game)
+    game.tick = LIGHTS_REST
+    game.act(guest, Intent { deed: .Strike })
+    game.act(guest, Intent { deed: .CutLights })
+    assert game.bodies.is_empty() && !game.blackout
+}
+
+test "holding still finishes a chore step and walking away abandons it" {
+    let game = started(3)
+    let guest = guest_of(game)
+    game.people[guest].chores = [Chore { errand: .Bed }]
+    game.people[guest].at = game.house.spot_of(.Bed).at
+    game.act(guest, Intent { deed: .Use })
+    assert game.people[guest].doing is .Some(_)
+    game.act(guest, Intent { push: house.Push { x: 100 } })
+    assert game.people[guest].doing is .None
+    game.act(guest, Intent { deed: .Use })
+    for _ in 0..90 { game.advance() }
+    assert game.people[guest].chores[0].is_done()
+}
+
+test "a wrong answer loses ground when sorting" {
+    let game = started(4)
+    let guest = guest_of(game)
+    game.people[guest].doing = .Some(Doing { chore: 0, work: .Sort(6), progress: 3, puzzle: 7 })
+    let .Some(doing) = game.people[guest].doing else { assert false; return }
+    let wrong = (doing.expected_option() + 1) % SORT_BINS
+    game.act(guest, Intent { deed: .Choose(wrong.to_u8()) })
+    let .Some(after) = game.people[guest].doing else { assert false; return }
+    assert after.progress == 2
+}
+
+test "banishing the murderer wins the match for the household" {
+    let game = started(5)
+    let murderer = murderer_of(game)
+    game.call_meeting(guest_of(game), .Bell)
+    for seat in 0..SEATS { game.act(seat, Intent { deed: .Accuse(murderer) }) }
+    assert game.phase is .Verdict { banished: .Some(_), .. }
+    for _ in 0..VERDICT_LENGTH { game.advance() }
+    assert game.phase == .Over(.Household)
+}
+
+test "a tied vote banishes nobody" {
+    let game = started(6)
+    game.call_meeting(0, .Bell)
+    for seat in 0..SEATS { game.act(seat, Intent { deed: .Accuse(seat % 2) }) }
+    assert game.phase is .Verdict { banished: .None, .. }
+}
+
+test "a guest view never reveals the murderer" (seed: u64) {
+    let game = started(seed)
+    let sight = game.view_for(guest_of(game))
+    for entry in sight.roster { assert !entry.known_murderer }
+    assert sight.strike_target == .None
+}

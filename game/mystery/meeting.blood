@@ -1,0 +1,104 @@
+namespace mystery
+
+pub fn Match.reportable_body(game: Match, seat: u32) -> Option<u32> {
+    let person = game.people[seat]
+    if !person.alive { return .None }
+    let reach = std.num.min(REPORT_REACH, game.sight_reach(seat))
+    for body in game.bodies {
+        if game.house.can_see(person.at, body.at, reach) { return .Some(body.seat) }
+    }
+    .None
+}
+
+pub fn Match.report_body(mut game: Match, seat: u32) {
+    if game.reportable_body(seat) is .Some(victim) { game.call_meeting(seat, .Body(victim)) }
+}
+
+pub fn Match.ring_bell(mut game: Match, seat: u32) {
+    game.people[seat].bell_used = true
+    game.call_meeting(seat, .Bell)
+}
+
+pub fn Match.call_meeting(mut game: Match, caller: u32, alarm: Alarm) {
+    for person in mut game.people {
+        person.ballot = .Undecided
+        person.mourned = !person.alive
+    }
+    game.bodies.clear()
+    game.blackout = false
+    game.gather_in_foyer()
+    game.phase = .Meeting { ends_at: game.tick + MEETING_LENGTH, caller, alarm }
+}
+
+pub fn Match.cast_ballot(mut game: Match, seat: u32, deed: Deed) {
+    let voter = game.people[seat]
+    if !voter.alive || voter.ballot != .Undecided { return }
+    let ballot: Ballot = match deed {
+        .Accuse(suspect) => if game.can_be_accused(suspect) { .Accused(suspect) } else { .Undecided },
+        .Abstain => .Abstained,
+        _ => .Undecided,
+    }
+    game.people[seat].ballot = ballot
+    if game.everyone_voted() { game.close_ballot() }
+}
+
+priv fn Match.can_be_accused(game: Match, seat: u32) -> bool {
+    seat < game.people.len() && game.people[seat].alive
+}
+
+priv fn Match.everyone_voted(game: Match) -> bool {
+    for person in game.people {
+        if person.alive && person.ballot == .Undecided { return false }
+    }
+    true
+}
+
+pub fn Match.votes_against(game: Match, seat: u32) -> u32 {
+    let votes: u32 = 0
+    for person in game.people {
+        if person.alive && person.ballot == .Accused(seat) { votes += 1 }
+    }
+    votes
+}
+
+priv fn Match.count_abstentions(game: Match) -> u32 {
+    let votes: u32 = 0
+    for person in game.people {
+        if person.alive && !(person.ballot is .Accused(_)) { votes += 1 }
+    }
+    votes
+}
+
+priv fn Match.most_accused(game: Match) -> Option<u32> {
+    let most = game.count_abstentions()
+    let leader: Option<u32> = .None
+    for seat in 0..game.people.len().to_u32() {
+        let votes = game.votes_against(seat)
+        if votes == most { leader = .None }
+        if votes > most {
+            most = votes
+            leader = .Some(seat)
+        }
+    }
+    leader
+}
+
+pub fn Match.close_ballot(mut game: Match) {
+    game.phase = .Verdict { ends_at: game.tick + VERDICT_LENGTH, banished: game.most_accused() }
+}
+
+pub fn Match.resume_after_verdict(mut game: Match) {
+    let .Verdict { banished, .. } = game.phase else { return }
+    if banished is .Some(seat) {
+        game.people[seat].alive = false
+        game.people[seat].mourned = true
+    }
+    for person in mut game.people {
+        person.strike_ready_at = game.tick + STRIKE_REST
+        person.ballot = .Undecided
+    }
+    game.bell_ready_at = game.tick + BELL_REST
+    game.lights_ready_at = game.tick + LIGHTS_REST
+    game.phase = .Roaming
+    game.settle()
+}

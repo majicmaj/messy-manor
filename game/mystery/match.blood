@@ -1,0 +1,154 @@
+namespace mystery
+
+@derive(Copy, Eq, Show, bind.Pack)
+pub enum Alarm { Bell, Body { victim: u32 } }
+
+@derive(Copy, Eq, Show, bind.Pack)
+pub enum Winner { Household, Murderers }
+
+@derive(Copy, Eq, Show, bind.Pack)
+pub enum Phase {
+    Lobby
+    Roaming
+    Meeting { ends_at: u32, caller: u32, alarm: Alarm }
+    Verdict { ends_at: u32, banished: Option<u32> }
+    Over { winner: Winner }
+}
+
+@derive(Copy, Eq, Show, bind.Pack)
+pub struct Body {
+    pub seat: u32
+    pub at: house.Point
+}
+
+@derive(Copy, Eq, Show, bind.Pack)
+pub enum Deed {
+    Idle
+    Begin
+    Use
+    Choose { option: u8 }
+    Strike
+    Report
+    CutLights
+    Accuse { seat: u32 }
+    Abstain
+}
+
+@derive(Copy, Eq, Show, bind.Pack)
+pub struct Intent {
+    pub push: house.Push = house.Push {}
+    pub deed: Deed = .Idle
+}
+
+pub struct Match {
+    pub house: house.House
+    pub random: std.rand.Rng
+    pub tick: u32
+    pub phase: Phase
+    pub people: Vec<Person>
+    pub bodies: Vec<Body>
+    pub blackout: bool
+    pub lights_ready_at: u32
+    pub bell_ready_at: u32
+}
+
+pub fn Match.gather(seed: u64, seats: u32) -> Match {
+    let game = Match {
+        house: house.House.build(),
+        random: std.rand.seeded(seed),
+        tick: 0,
+        phase: .Lobby,
+        people: [],
+        bodies: [],
+        blackout: false,
+        lights_ready_at: 0,
+        bell_ready_at: 0,
+    }
+    for _ in 0..seats {
+        game.people.push(Person { at: house.Point { x: 0, y: 0 } })
+    }
+    game.gather_in_foyer()
+    game
+}
+
+pub fn Match.begin(mut game: Match) {
+    game.phase = .Roaming
+    game.bodies.clear()
+    game.blackout = false
+    game.lights_ready_at = game.tick + LIGHTS_REST
+    game.bell_ready_at = game.tick + BELL_REST
+    for seat in 0..game.people.len() {
+        let chores = game.draw_chores()
+        game.people[seat] = Person {
+            at: game.people[seat].at,
+            chores,
+            strike_ready_at: game.tick + FIRST_STRIKE_REST,
+        }
+    }
+    game.draw_murderers()
+    game.gather_in_foyer()
+}
+
+priv fn Match.draw_chores(mut game: Match) -> Vec<Chore> {
+    let deck = ERRANDS
+    game.random.shuffle(mut deck)
+    [Chore { errand: deck[index] } for index in 0..CHORES_EACH]
+}
+
+priv fn Match.draw_murderers(mut game: Match) {
+    let seats: Vec<u64> = [seat for seat in 0..game.people.len()]
+    game.random.shuffle(mut seats)
+    let murderers = std.num.max(game.people.len() / SEATS_PER_MURDERER.to_u64(), 1)
+    for index in 0..std.num.min(murderers, seats.len()) {
+        game.people[seats[index]].role = .Murderer
+    }
+}
+
+pub fn Match.gather_in_foyer(mut game: Match) {
+    let bell = game.house.spot_of(.Bell).at
+    for seat in 0..game.people.len() {
+        let column = (seat % 4).to_i32() * 2 - 3
+        let row = (seat / 4).to_i32() * 2 - 1
+        game.people[seat].at = bell.moved(column * house.TILE, row * 2 * house.TILE)
+        game.people[seat].doing = .None
+    }
+}
+
+pub fn Match.act(mut game: Match, seat: u32, intent: Intent) {
+    if game.phase.allows_walking() { game.walk(seat, intent.push) }
+    match game.phase {
+        .Lobby | .Over(_) => if intent.deed == .Begin { game.begin() },
+        .Roaming => game.act_while_roaming(seat, intent.deed),
+        .Meeting { .. } => game.cast_ballot(seat, intent.deed),
+        .Verdict { .. } => {},
+    }
+}
+
+pub fn Phase.allows_walking(phase: Phase) -> bool { phase is .Lobby | .Roaming }
+
+priv fn Match.walk(mut game: Match, seat: u32, push: house.Push) {
+    if push.is_still() { return }
+    game.people[seat].at = game.house.walk(game.people[seat].at, push)
+    game.people[seat].doing = .None
+}
+
+priv fn Match.act_while_roaming(mut game: Match, seat: u32, deed: Deed) {
+    match deed {
+        .Use => game.use_nearby(seat),
+        .Choose(option) => game.answer_puzzle(seat, option),
+        .Strike => game.strike(seat),
+        .Report => game.report_body(seat),
+        .CutLights => game.cut_lights(seat),
+        .Idle | .Begin | .Accuse(_) | .Abstain => {},
+    }
+}
+
+pub fn Match.advance(mut game: Match) {
+    game.tick += 1
+    match game.phase {
+        .Roaming => game.advance_chores(),
+        .Meeting { ends_at, .. } => if game.tick >= ends_at { game.close_ballot() },
+        .Verdict { ends_at, .. } => if game.tick >= ends_at { game.resume_after_verdict() },
+        .Lobby | .Over(_) => {},
+    }
+}

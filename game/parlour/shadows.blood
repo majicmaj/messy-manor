@@ -1,0 +1,35 @@
+namespace parlour
+
+const SHADOW_LENGTH: f32 = 60.0
+
+@derive(Copy)
+pub struct LitEdge {
+    pub start: Spot
+    pub end: Spot
+}
+
+pub fn lit_edges(manor: house.House) -> Vec<LitEdge> {
+    [LitEdge { start: Spot.of(edge.start), end: Spot.of(edge.end) } for edge in manor.wall_edges()]
+}
+
+pub fn cast_shadows(mut floats: Vec<f32>, edges: Vec<LitEdge>, eye: Spot, reach: f32) {
+    for edge in edges {
+        if edge.is_within(eye, reach) { cast_shadow(mut floats, edge, eye) }
+    }
+}
+
+priv fn LitEdge.is_within(edge: LitEdge, eye: Spot, reach: f32) -> bool {
+    let nearest_x = std.f32.clamp(eye.x, edge.start.x, edge.end.x)
+    let nearest_y = std.f32.clamp(eye.y, edge.start.y, edge.end.y)
+    (nearest_x - eye.x).abs() < reach && (nearest_y - eye.y).abs() < reach
+}
+
+priv fn cast_shadow(mut floats: Vec<f32>, edge: LitEdge, eye: Spot) {
+    let far_start = eye.toward(edge.start, SHADOW_LENGTH)
+    let far_end = eye.toward(edge.end, SHADOW_LENGTH)
+    let corners: [f32; 12] = [
+        edge.start.x, edge.start.y, edge.end.x, edge.end.y, far_start.x, far_start.y,
+        far_start.x, far_start.y, edge.end.x, edge.end.y, far_end.x, far_end.y,
+    ]
+    for float in corners { floats.push(float) }
+}

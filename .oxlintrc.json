@@ -1,0 +1,18 @@
+{
+  "categories": { "correctness": "error", "suspicious": "error", "perf": "error" },
+  "options": { "typeAware": false, "reportUnusedDisableDirectives": "error" },
+  "env": { "browser": true, "node": true, "es2024": true },
+  "ignorePatterns": ["dist", "build"],
+  "rules": {
+    "id-length": ["error", { "min": 2, "exceptions": ["x", "y", "_"], "properties": "never" }],
+    "no-await-in-loop": "off",
+    "no-underscore-dangle": ["error", { "allow": ["__wasm_call_ctors"] }],
+    "no-explicit-any": "error",
+    "no-non-null-assertion": "error",
+    "no-nested-ternary": "error",
+    "no-param-reassign": "error",
+    "no-var": "error",
+    "prefer-const": "error",
+    "eqeqeq": "error"
+  }
+}

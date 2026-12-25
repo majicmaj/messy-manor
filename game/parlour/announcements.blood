@@ -1,0 +1,50 @@
+namespace parlour
+
+pub fn screen_name(phase: mystery.Phase) -> str {
+    match phase {
+        .Lobby => "lobby",
+        .Roaming => "roaming",
+        .Meeting { .. } => "meeting",
+        .Verdict { .. } => "verdict",
+        .Over(_) => "over",
+    }
+}
+
+pub fn announce(sight: mystery.View) -> (str, str) {
+    match sight.phase {
+        .Lobby => ("Messy Manor", "Eight guests, one filthy house, and somebody is not here to clean."),
+        .Roaming => announce_role(sight),
+        .Meeting { caller, alarm, .. } => announce_meeting(caller, alarm),
+        .Verdict { banished, .. } => announce_verdict(sight, banished),
+        .Over(winner) => announce_winner(winner),
+    }
+}
+
+priv fn announce_role(sight: mystery.View) -> (str, str) {
+    if !sight.alive { return ("You are a ghost", "The chores, regrettably, remain.") }
+    match sight.role {
+        .Guest => ("You are a guest", "Tidy the manor. Trust nobody."),
+        .Murderer => ("You are the murderer", "Look busy. Strike when nobody is watching."),
+    }
+}
+
+priv fn announce_meeting(caller: u32, alarm: mystery.Alarm) -> (str, str) {
+    let name = mystery.NAMES[caller]
+    match alarm {
+        .Bell => ("Everyone to the foyer", "$name rang the bell."),
+        .Body(victim) => ("A body!", "$name found ${mystery.NAMES[victim]} dead."),
+    }
+}
+
+priv fn announce_verdict(sight: mystery.View, banished: Option<u32>) -> (str, str) {
+    let .Some(seat) = banished else { return ("Nobody was banished", "The household could not agree.") }
+    let title = "${mystery.NAMES[seat]} was banished"
+    if sight.roster[seat].known_murderer { (title, "They were the murderer.") } else { (title, "They were innocent.") }
+}
+
+priv fn announce_winner(winner: mystery.Winner) -> (str, str) {
+    match winner {
+        .Household => ("The household prevails", "Justice, and a spotless parlour."),
+        .Murderers => ("The murderer prevails", "And the washing-up is still not done."),
+    }
+}

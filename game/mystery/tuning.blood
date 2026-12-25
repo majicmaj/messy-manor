@@ -1,0 +1,19 @@
+namespace mystery
+
+pub const TICKS_PER_SECOND: u32 = 30
+pub const SEATS: u32 = 8
+pub const CHORES_EACH: u32 = 7
+pub const SEATS_PER_MURDERER: u32 = 8
+
+pub const ARM_REACH: i32 = 360
+pub const STRIKE_REACH: i32 = 400
+pub const REPORT_REACH: i32 = 900
+pub const CLEAR_SIGHT: i32 = 2300
+pub const DARK_SIGHT: i32 = 700
+
+pub const STRIKE_REST: u32 = 20 * TICKS_PER_SECOND
+pub const FIRST_STRIKE_REST: u32 = 15 * TICKS_PER_SECOND
+pub const LIGHTS_REST: u32 = 40 * TICKS_PER_SECOND
+pub const BELL_REST: u32 = 15 * TICKS_PER_SECOND
+pub const MEETING_LENGTH: u32 = 45 * TICKS_PER_SECOND
+pub const VERDICT_LENGTH: u32 = 6 * TICKS_PER_SECOND

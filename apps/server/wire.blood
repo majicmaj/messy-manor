@@ -1,0 +1,50 @@
+namespace server
+
+const READ_SIZE: u64 = 4096
+
+@derive(Copy, Eq)
+pub enum Transfer { Moved { bytes: u64 }, Blocked, Broken }
+
+priv fn transfer_failure(problem: std.sys.IoError) -> Transfer {
+    match problem.kind {
+        .WouldBlock => .Blocked,
+        .Other(code) => if code == std.os.EINTR { .Blocked } else { .Broken },
+        _ => .Broken,
+    }
+}
+
+pub fn read_wire(wire: i32, mut inbox: std.bytes.Bytes) -> Transfer needs { std.sys.Net } {
+    let socket = std.os.from_raw(wire)
+    let result: Transfer = try {
+        let bytes = std.sys.Net.recv_upto(socket, mut inbox, READ_SIZE)?
+        if bytes == 0 { .Broken } else { .Moved(bytes) }
+    } catch { problem => transfer_failure(problem) }
+    let _ = std.os.into_raw(move socket)
+    result
+}
+
+pub fn write_wire(wire: i32, mut outbox: std.bytes.Bytes) -> Transfer needs { std.sys.Net } {
+    let socket = std.os.from_raw(wire)
+    let sent: u64 = 0
+    let result: Transfer = .Moved(0)
+    while result is .Moved(_) && sent < outbox.len() {
+        result = try {
+            .Moved(std.sys.Net.send_from(socket, outbox, sent)?)
+        } catch { problem => transfer_failure(problem) }
+        if result is .Moved(bytes) { sent += bytes }
+    }
+    let _ = std.os.into_raw(move socket)
+    outbox.consume(sent)
+    result
+}
+
+pub fn accept_wire(listener: i32) -> Option<i32> needs { std.sys.Net } {
+    let socket = std.os.from_raw(listener)
+    let accepted: Option<i32> = try {
+        .Some(std.os.into_raw(std.sys.Net.accept_nonblocking(socket)?))
+    } catch { std.sys.IoError { .. } => .None }
+    let _ = std.os.into_raw(move socket)
+    accepted
+}
+
+pub fn close_wire(wire: i32) needs { std.sys.Net } { std.sys.Net.close_quiet(std.os.from_raw(wire)) }

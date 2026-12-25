@@ -1,0 +1,74 @@
+namespace house
+
+@derive(Copy, Eq, Show)
+pub struct Block {
+    pub column: u32
+    pub row: u32
+    pub width: u32
+    pub room: Room
+}
+
+@derive(Copy, Eq, Show)
+pub struct WallEdge {
+    pub start: Point
+    pub end: Point
+}
+
+pub fn House.blocks(house: House) -> Vec<Block> {
+    let blocks: Vec<Block> = []
+    for row in 0..ROWS {
+        let open = Block { column: 0, row, width: 0, room: house.room_at_tile(0, row) }
+        for column in 0..COLUMNS {
+            let room = house.room_at_tile(column, row)
+            if room != open.room {
+                blocks.push(open)
+                open = Block { column, row, width: 0, room }
+            }
+            open.width += 1
+        }
+        blocks.push(open)
+    }
+    blocks
+}
+
+pub fn House.wall_edges(house: House) -> Vec<WallEdge> {
+    let edges: Vec<WallEdge> = []
+    for row in 1..ROWS {
+        house.trace_line(mut edges, row, COLUMNS, false)
+    }
+    for column in 1..COLUMNS {
+        house.trace_line(mut edges, column, ROWS, true)
+    }
+    edges
+}
+
+@derive(Copy, Eq)
+priv enum Side { Open, WallAfter, WallBefore }
+
+priv fn House.side_of(house: House, line: u32, along: u32, upright: bool) -> Side {
+    let before = if upright { house.is_wall(line - 1, along) } else { house.is_wall(along, line - 1) }
+    let after = if upright { house.is_wall(line, along) } else { house.is_wall(along, line) }
+    if before == after { return .Open }
+    if after { .WallAfter } else { .WallBefore }
+}
+
+priv fn House.trace_line(house: House, mut edges: Vec<WallEdge>, line: u32, length: u32, upright: bool) {
+    let started: u32 = 0
+    let side: Side = .Open
+    for along in 0..=length {
+        let next = if along < length { house.side_of(line, along, upright) } else { Side.Open }
+        if next != side {
+            if side != .Open { edges.push(edge_between(line, started, along, upright)) }
+            started = along
+            side = next
+        }
+    }
+}
+
+priv fn edge_between(line: u32, start: u32, end: u32, upright: bool) -> WallEdge {
+    let fixed = line.to_i32() * TILE
+    let from = start.to_i32() * TILE
+    let to = end.to_i32() * TILE
+    if upright { return WallEdge { start: Point { x: fixed, y: from }, end: Point { x: fixed, y: to } } }
+    WallEdge { start: Point { x: from, y: fixed }, end: Point { x: to, y: fixed } }
+}

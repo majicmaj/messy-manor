@@ -1,0 +1,109 @@
+namespace browser
+
+const VIEW_HALF_HEIGHT: f32 = 7.5
+
+pub fn root() -> u64 { 0 }
+
+@export("manor_host")
+pub fn open_hosted(seed: u32) -> u64 { std.hot.box_new(Session.hosting(table.Table.open(seed.to_u64()))) }
+
+@export("manor_visit")
+pub fn open_visiting() -> u64 { std.hot.box_new(Session.visiting()) }
+
+@export("manor_stage")
+pub fn open_scene(name: [u8]) -> u64 {
+    let wanted = std.bytes.to_str(name) ?? return 0
+    let .Some(host) = table.stage_scene(wanted) else { return 0 }
+    std.hot.box_new(Session.hosting(move host))
+}
+
+@export("manor_close")
+pub fn close(handle: u64) { std.hot.box_drop<Session>(handle) }
+
+@export("manor_order")
+pub fn give_order(handle: u64, push_x: i32, push_y: i32, deed: u32, choice: u32, mut out: [u8]) -> u32 {
+    let session = std.hot.box_take<Session>(handle)
+    let push = house.Push { x: push_x.to_i8(), y: push_y.to_i8() }
+    let order = session.give_order(mystery.Intent { push, deed: read_deed(deed, choice) })
+    std.hot.box_put(handle, move session)
+    std.slice.copy_bytes(mut out, order.encode()).to_u32()
+}
+
+priv fn read_deed(deed: u32, choice: u32) -> mystery.Deed {
+    match deed {
+        1 => .Begin,
+        2 => .Use,
+        3 => .Choose(choice.to_u8()),
+        4 => .Strike,
+        5 => .Report,
+        6 => .CutLights,
+        7 => .Accuse(choice),
+        8 => .Abstain,
+        _ => .Idle,
+    }
+}
+
+@export("manor_hear")
+pub fn hear(handle: u64, bytes: [u8]) -> u32 {
+    let heard: Option<table.Report> = try {
+        .Some(table.Report.decode(bytes)?)
+    } catch { std.Malformed { .. } | bind.TooLarge { .. } => .None }
+    let .Some(report) = heard else { return 0 }
+    let session = std.hot.box_take<Session>(handle)
+    session.guest.hear(move report)
+    std.hot.box_put(handle, move session)
+    1
+}
+
+@export("manor_paint")
+pub fn paint(handle: u64, seconds: f32, stride_share: f32, aspect: f32, mut header: [f32], mut floats: [f32]) -> u32 {
+    let session = std.hot.box_take<Session>(handle)
+    let half_height = if aspect >= 1.0 { VIEW_HALF_HEIGHT } else { VIEW_HALF_HEIGHT / std.num.max(aspect, 0.6) }
+    let eye = session.guest.eye(stride_share)
+    session.paint(seconds, parlour.Camera { center: eye, half_width: half_height * aspect, half_height })
+    header[0] = eye.x
+    header[1] = eye.y
+    header[2] = half_height
+    header[3] = session.guest.sight.sight_reach.to_f32() / house.TILE.to_f32()
+    header[4] = session.world.stroke_count().to_f32()
+    header[5] = session.overlay.stroke_count().to_f32()
+    let strokes = copy_floats(mut floats, 0, session.world.floats)
+    let overlay = copy_floats(mut floats, strokes, session.overlay.floats)
+    let total = copy_floats(mut floats, overlay, session.shadows)
+    std.hot.box_put(handle, move session)
+    total.to_u32()
+}
+
+priv fn copy_floats(mut target: [f32], start: u64, source: [f32]) -> u64 {
+    let end = std.num.min(start + source.len(), target.len())
+    for index in start..end { target[index] = source[index - start] }
+    end
+}
+
+@export("manor_backdrop")
+pub fn backdrop(handle: u64, mut header: [f32], mut floats: [f32]) -> u32 {
+    let session = std.hot.box_take<Session>(handle)
+    header[0] = session.backdrop.floors.stroke_count().to_f32()
+    header[1] = session.backdrop.walls.stroke_count().to_f32()
+    let floors = copy_floats(mut floats, 0, session.backdrop.floors.floats)
+    let total = copy_floats(mut floats, floors, session.backdrop.walls.floats)
+    std.hot.box_put(handle, move session)
+    total.to_u32()
+}
+
+@export("manor_hud")
+pub fn hud(handle: u64, mut out: [u8]) -> u32 {
+    let session = std.hot.box_take<Session>(handle)
+    let size = if session.fresh_hud() { std.slice.copy_bytes(mut out, session.last_hud) } else { 0 }
+    std.hot.box_put(handle, move session)
+    size.to_u32()
+}
+
+@export("manor_labels")
+pub fn labels(mut out: [u8]) -> u32 { std.slice.copy_bytes(mut out, std.json.encode(parlour.all_labels())).to_u32() }
+
+@export("manor_scenes")
+pub fn scenes(mut out: [u8]) -> u32 {
+    let names = [name.clone() for name in table.GALLERY]
+    std.slice.copy_bytes(mut out, std.json.encode(names)).to_u32()
+}

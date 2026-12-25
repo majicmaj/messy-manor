@@ -1,0 +1,117 @@
+namespace mystery
+
+pub const SORT_BINS: u32 = 3
+pub const SCRUB_SIDES: u32 = 2
+
+@derive(Copy, Eq, Show, bind.Pack)
+pub enum Opportunity {
+    Nothing
+    StartChore { chore: u32 }
+    RingBell
+    MendFuse
+    SlipAway { panel: house.Fixture }
+}
+
+pub fn Match.opportunity(game: Match, seat: u32) -> Opportunity {
+    let person = game.people[seat]
+    for index in 0..person.chores.len() {
+        if game.can_start_chore(person, person.chores[index]) { return .StartChore(index.to_u32()) }
+    }
+    if !person.alive { return .Nothing }
+    if game.blackout && game.is_beside(person, .FuseBox) { return .MendFuse }
+    if game.can_ring(person) { return .RingBell }
+    game.passage_beside(person)
+}
+
+priv fn Match.can_start_chore(game: Match, person: Person, chore: Chore) -> bool {
+    let .Some(fixture) = chore.next_fixture() else { return false }
+    game.is_beside(person, fixture)
+}
+
+priv fn Match.can_ring(game: Match, person: Person) -> bool {
+    !person.bell_used && game.tick >= game.bell_ready_at && game.is_beside(person, .Bell)
+}
+
+priv fn Match.passage_beside(game: Match, person: Person) -> Opportunity {
+    if person.role != .Murderer { return .Nothing }
+    for spot in game.house.fixtures {
+        if spot.fixture.passage_exit() is .Some(_) && person.at.is_within(spot.at, ARM_REACH) {
+            return .SlipAway(spot.fixture)
+        }
+    }
+    .Nothing
+}
+
+pub fn Match.is_beside(game: Match, person: Person, fixture: house.Fixture) -> bool {
+    person.at.is_within(game.house.spot_of(fixture).at, ARM_REACH)
+}
+
+pub fn Match.use_nearby(mut game: Match, seat: u32) {
+    if game.people[seat].doing is .Some(_) { return }
+    match game.opportunity(seat) {
+        .Nothing => {},
+        .StartChore(chore) => game.start_chore(seat, chore),
+        .RingBell => game.ring_bell(seat),
+        .MendFuse => game.mend_fuse(),
+        .SlipAway(panel) => game.slip_away(seat, panel),
+    }
+}
+
+priv fn Match.start_chore(mut game: Match, seat: u32, chore: u32) {
+    let .Some(work) = game.people[seat].chores[chore].next_work() else { return }
+    let puzzle = game.random.next().to_u32()
+    game.people[seat].doing = .Some(Doing { chore, work, puzzle })
+}
+
+pub fn Doing.expected_option(doing: Doing) -> u32 {
+    match doing.work {
+        .Sort(_) => {
+            let draw = std.rand.splitmix_word(doing.puzzle.to_u64(), doing.progress.to_u64())
+            (draw % SORT_BINS.to_u64()).to_u32()
+        },
+        .Scrub(_) => doing.progress % SCRUB_SIDES,
+        .Hold(_) => 0,
+    }
+}
+
+pub fn Match.answer_puzzle(mut game: Match, seat: u32, option: u8) {
+    let .Some(doing) = game.people[seat].doing else { return }
+    if doing.work is .Hold(_) { return }
+    if option == doing.expected_option() {
+        game.progress_to(seat, doing, doing.progress + 1)
+    } else if doing.work is .Sort(_) && doing.progress > 0 {
+        game.progress_to(seat, doing, doing.progress - 1)
+    }
+}
+
+pub fn Match.advance_chores(mut game: Match) {
+    for seat in 0..game.people.len().to_u32() {
+        if game.people[seat].doing is .Some(doing) && doing.work is .Hold(_) {
+            game.progress_to(seat, doing, doing.progress + 1)
+        }
+    }
+}
+
+priv fn Match.progress_to(mut game: Match, seat: u32, doing: Doing, progress: u32) {
+    if progress < doing.work.goal() {
+        game.people[seat].doing = .Some(Doing { progress, ..doing })
+        return
+    }
+    game.people[seat].doing = .None
+    game.people[seat].chores[doing.chore].steps_done += 1
+    game.settle()
+}
+
+pub fn Match.tidiness(game: Match) -> u32 {
+    let done: u32 = 0
+    let total: u32 = 0
+    for person in game.people {
+        if person.role == .Guest {
+            for chore in person.chores {
+                done += chore.steps_done
+                total += chore.errand.step_count()
+            }
+        }
+    }
+    if total == 0 { 0 } else { done * 100 / total }
+}

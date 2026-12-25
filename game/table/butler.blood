@@ -1,0 +1,130 @@
+namespace table
+
+const THINK_BEFORE_SORT: u32 = 22
+const THINK_BEFORE_SCRUB: u32 = 7
+const LINGER: u64 = 90
+const SHORTEST_DAWDLE: u64 = 20
+const LONGEST_DAWDLE: u64 = 110
+const OBSERVANT_PERCENT: u64 = 55
+const SUSPICION_REACH: i32 = 1100
+const FUSE_VOLUNTEERS: u32 = 3
+
+pub struct Butler {
+    priv random: std.rand.Rng
+    priv route: house.Route
+    priv wait: u32 = 0
+    priv suspect: Option<u32> = .None
+    priv has_pondered: bool = false
+}
+
+pub fn Butler.new(seed: u64) -> Butler { Butler { random: std.rand.seeded(seed), route: house.Route.none() } }
+
+pub fn Butler.decide(mut butler: Butler, manor: house.House, sight: mystery.View) -> mystery.Intent {
+    match sight.phase {
+        .Roaming => butler.roam(manor, sight),
+        .Meeting { .. } => mystery.Intent { deed: butler.deliberate(sight) },
+        .Lobby | .Verdict { .. } | .Over(_) => {
+            butler.forget()
+            mystery.Intent {}
+        },
+    }
+}
+
+pub fn Butler.lose_track(mut butler: Butler) { butler.route = house.Route.none() }
+
+pub fn Butler.has_whim(mut butler: Butler, odds: u64) -> bool { butler.random.below(odds) == 0 }
+
+priv fn Butler.forget(mut butler: Butler) {
+    butler.suspect = .None
+    butler.has_pondered = false
+    butler.wait = 0
+    butler.route = house.Route.none()
+}
+
+pub fn Butler.is_waiting(mut butler: Butler) -> bool {
+    if butler.wait == 0 { return false }
+    butler.wait -= 1
+    true
+}
+
+priv fn Butler.roam(mut butler: Butler, manor: house.House, sight: mystery.View) -> mystery.Intent {
+    if butler.urgent_deed(sight) is .Some(deed) { return mystery.Intent { deed } }
+    if sight.doing is .Some(doing) { return mystery.Intent { deed: butler.solve(doing) } }
+    let target = butler.destination(manor, sight)
+    if butler.route.target != target { butler.route = manor.route_to(target) }
+    if !sight.at.is_within(target, house.HALF_TILE) {
+        return mystery.Intent { push: butler.route.push_from(sight.at) }
+    }
+    butler.act_on_arrival(sight)
+}
+
+priv fn Butler.urgent_deed(mut butler: Butler, sight: mystery.View) -> Option<mystery.Deed> {
+    if sight.role == .Murderer { return butler.scheme(sight) }
+    if sight.reportable is .None { return .None }
+    let is_observant = butler.random.below(100) < OBSERVANT_PERCENT
+    butler.suspect = if is_observant { nearest_to_body(sight) } else { .None }
+    .Some(.Report)
+}
+
+priv fn nearest_to_body(sight: mystery.View) -> Option<u32> {
+    if sight.bodies.is_empty() { return .None }
+    let body = sight.bodies[0].at
+    let nearest: Option<u32> = .None
+    let reach = SUSPICION_REACH
+    for person in sight.people {
+        if person.alive && person.at.is_within(body, reach) {
+            nearest = .Some(person.seat)
+            reach = person.at.distance(body)
+        }
+    }
+    nearest
+}
+
+priv fn Butler.solve(mut butler: Butler, doing: mystery.Doing) -> mystery.Deed {
+    if butler.is_waiting() { return .Idle }
+    match doing.work {
+        .Hold(_) => .Idle,
+        .Sort(_) => {
+            butler.wait = THINK_BEFORE_SORT
+            .Choose(doing.expected_option().to_u8())
+        },
+        .Scrub(_) => {
+            butler.wait = THINK_BEFORE_SCRUB
+            .Choose(doing.expected_option().to_u8())
+        },
+    }
+}
+
+priv fn Butler.destination(mut butler: Butler, manor: house.House, sight: mystery.View) -> house.Point {
+    if sight.role == .Murderer { return butler.prowl(manor, sight) }
+    let volunteers = sight.alive && sight.seat % FUSE_VOLUNTEERS == 0
+    if sight.blackout && volunteers { return manor.spot_of(.FuseBox).at }
+    if next_chore_fixture(sight) is .Some(fixture) { return manor.spot_of(fixture).at }
+    butler.stroll(manor, sight)
+}
+
+pub fn Butler.stroll(mut butler: Butler, manor: house.House, sight: mystery.View) -> house.Point {
+    let has_arrived = sight.at.is_within(butler.route.target, house.HALF_TILE)
+    if butler.route.is_set() && (!has_arrived || butler.is_waiting()) { return butler.route.target }
+    butler.wait = butler.random.below(LINGER).to_u32()
+    manor.fixtures[butler.random.below(manor.fixtures.len())].at
+}
+
+priv fn next_chore_fixture(sight: mystery.View) -> Option<house.Fixture> {
+    for chore in sight.chores {
+        if chore.next_fixture() is .Some(fixture) { return .Some(fixture) }
+    }
+    .None
+}
+
+priv fn Butler.act_on_arrival(mut butler: Butler, sight: mystery.View) -> mystery.Intent {
+    if sight.role == .Murderer { return butler.vanish(sight) }
+    if butler.is_waiting() { return mystery.Intent {} }
+    match sight.opportunity {
+        .StartChore(_) | .MendFuse => {
+            butler.wait = butler.random.range_u64(SHORTEST_DAWDLE, LONGEST_DAWDLE).to_u32()
+            mystery.Intent { deed: .Use }
+        },
+        .Nothing | .RingBell | .SlipAway(_) => mystery.Intent {},
+    }
+}

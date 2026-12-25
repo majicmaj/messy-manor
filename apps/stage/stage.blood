@@ -1,0 +1,25 @@
+namespace stage
+
+const USAGE: str = "usage: stage SCENE [TICKS] | stage tournament [MATCHES]"
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {
+    let arguments = std.os.args()
+    let name = arguments.get_cloned(0) ?? "roaming"
+    let amount = parse_amount(arguments.get_cloned(1) ?? "")
+    if name == "tournament" {
+        std.sys.Stdio.write_out(play_tournament(amount ?? 100))?
+        return 0
+    }
+    let .Some(table) = table.stage_scene(name) else {
+        std.sys.Stdio.eprintln(USAGE)
+        std.sys.Stdio.eprintln("scenes: ${std.text.join([scene.clone() for scene in table.GALLERY], " ")}")
+        return 2
+    }
+    for _ in 0..(amount ?? 0) { table.advance() }
+    std.sys.Stdio.write_out(sketch(table.game))?
+    0
+}
+
+priv fn parse_amount(text: str) -> Option<u64> {
+    try { .Some(std.num.parse_u64(text)?) } catch { std.Malformed { .. } | std.Overflow {} => .None }
+}

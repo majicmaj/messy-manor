@@ -1,0 +1,101 @@
+namespace mystery
+
+@derive(Copy, Eq, Show, bind.Pack)
+pub struct Sighting {
+    pub seat: u32
+    pub at: house.Point
+    pub alive: bool
+}
+
+@derive(Copy, Eq, Show, bind.Pack)
+pub struct RosterEntry {
+    pub known_dead: bool
+    pub voted: bool
+    pub votes: u32
+    pub known_murderer: bool
+}
+
+@derive(Eq, Show, bind.Pack)
+pub struct View {
+    pub tick: u32
+    pub seat: u32
+    pub phase: Phase
+    pub role: Role
+    pub alive: bool
+    pub at: house.Point
+    pub sight_reach: i32
+    pub blackout: bool
+    pub tidiness: u32
+    pub chores: Vec<Chore>
+    pub doing: Option<Doing>
+    pub opportunity: Opportunity
+    pub strike_target: Option<u32>
+    pub strike_rest: u32
+    pub can_cut_lights: bool
+    pub reportable: Option<u32>
+    pub people: Vec<Sighting>
+    pub bodies: Vec<Body>
+    pub roster: Vec<RosterEntry>
+}
+
+pub fn Match.view_for(game: Match, seat: u32) -> View {
+    let person = game.people[seat]
+    let roaming = game.phase == .Roaming
+    View {
+        tick: game.tick,
+        seat,
+        phase: game.phase,
+        role: person.role,
+        alive: person.alive,
+        at: person.at,
+        sight_reach: game.sight_reach(seat),
+        blackout: game.blackout,
+        tidiness: game.tidiness(),
+        chores: person.chores.clone(),
+        doing: person.doing,
+        opportunity: if roaming { game.opportunity(seat) } else { .Nothing },
+        strike_target: if roaming { game.strike_target(seat) } else { .None },
+        strike_rest: game.strike_rest(person),
+        can_cut_lights: roaming && game.can_cut_lights(seat),
+        reportable: if roaming { game.reportable_body(seat) } else { .None },
+        people: game.visible_people(seat),
+        bodies: [body for body in game.bodies if game.notices(seat, body.at)],
+        roster: [game.roster_entry(person, other) for other in 0..game.people.len().to_u32()],
+    }
+}
+
+priv fn Match.strike_rest(game: Match, person: Person) -> u32 {
+    if person.role != .Murderer || game.tick >= person.strike_ready_at { return 0 }
+    person.strike_ready_at - game.tick
+}
+
+priv fn Match.notices(game: Match, seat: u32, at: house.Point) -> bool {
+    let viewer = game.people[seat]
+    if !viewer.alive || game.phase != .Roaming { return true }
+    game.house.can_see(viewer.at, at, game.sight_reach(seat))
+}
+
+priv fn Match.visible_people(game: Match, seat: u32) -> Vec<Sighting> {
+    let people: Vec<Sighting> = []
+    for other in 0..game.people.len().to_u32() {
+        let person = game.people[other]
+        let perceptible = person.alive || !game.people[seat].alive
+        if other != seat && perceptible && game.notices(seat, person.at) {
+            people.push(Sighting { seat: other, at: person.at, alive: person.alive })
+        }
+    }
+    people
+}
+
+priv fn Match.roster_entry(game: Match, viewer: Person, seat: u32) -> RosterEntry {
+    let person = game.people[seat]
+    let revealed = game.phase is .Over(_)
+    let banished = game.phase is .Verdict { banished, .. } && banished == .Some(seat)
+    let shares_secret = viewer.role == .Murderer || revealed || banished
+    RosterEntry {
+        known_dead: person.mourned || (revealed && !person.alive),
+        voted: person.ballot != .Undecided,
+        votes: if game.phase is .Meeting { .. } | .Verdict { .. } { game.votes_against(seat) } else { 0 },
+        known_murderer: shares_secret && person.role == .Murderer,
+    }
+}

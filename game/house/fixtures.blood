@@ -1,0 +1,61 @@
+namespace house
+
+@derive(Copy, Eq, Show, bind.Pack)
+pub enum Fixture {
+    Teddy, Blocks, Train, ToyChest,
+    Hamper, Bed, Mirror, Tap, Bookshelf,
+    SortingTable, WashingMachine, Rug, Bell, Plants,
+    Sink, Bin, Cupboard, DiningTable, Boiler, FuseBox, RubbishChute,
+    LibraryPanel, CellarPanel, NurseryPanel, KitchenPanel,
+}
+
+pub struct FixtureSign {
+    pub letter: u8
+    pub fixture: Fixture
+    pub label: str
+}
+
+pub const FIXTURE_SIGNS: [FixtureSign; 25] = [
+    FixtureSign { letter: 'A', fixture: .Teddy, label: "Teddy bear" },
+    FixtureSign { letter: 'B', fixture: .Blocks, label: "Wooden blocks" },
+    FixtureSign { letter: 'C', fixture: .Train, label: "Toy train" },
+    FixtureSign { letter: 'D', fixture: .ToyChest, label: "Toy chest" },
+    FixtureSign { letter: 'E', fixture: .Hamper, label: "Hamper" },
+    FixtureSign { letter: 'F', fixture: .Bed, label: "Unmade bed" },
+    FixtureSign { letter: 'G', fixture: .Mirror, label: "Mirror" },
+    FixtureSign { letter: 'H', fixture: .Tap, label: "Tap" },
+    FixtureSign { letter: 'I', fixture: .Bookshelf, label: "Bookshelf" },
+    FixtureSign { letter: 'K', fixture: .SortingTable, label: "Sorting table" },
+    FixtureSign { letter: 'L', fixture: .WashingMachine, label: "Washing machine" },
+    FixtureSign { letter: 'M', fixture: .Rug, label: "Dusty rug" },
+    FixtureSign { letter: 'N', fixture: .Bell, label: "Bell" },
+    FixtureSign { letter: 'O', fixture: .Plants, label: "Plants" },
+    FixtureSign { letter: 'P', fixture: .Sink, label: "Sink" },
+    FixtureSign { letter: 'Q', fixture: .Bin, label: "Bin" },
+    FixtureSign { letter: 'R', fixture: .Cupboard, label: "Cutlery drawer" },
+    FixtureSign { letter: 'S', fixture: .DiningTable, label: "Dining table" },
+    FixtureSign { letter: 'T', fixture: .Boiler, label: "Boiler" },
+    FixtureSign { letter: 'U', fixture: .FuseBox, label: "Fuse box" },
+    FixtureSign { letter: 'V', fixture: .RubbishChute, label: "Rubbish chute" },
+    FixtureSign { letter: 'W', fixture: .LibraryPanel, label: "Loose panel" },
+    FixtureSign { letter: 'X', fixture: .CellarPanel, label: "Loose panel" },
+    FixtureSign { letter: 'Y', fixture: .NurseryPanel, label: "Loose panel" },
+    FixtureSign { letter: 'Z', fixture: .KitchenPanel, label: "Loose panel" },
+]
+
+pub fn Fixture.from_letter(letter: u8) -> Option<Fixture> {
+    for sign in FIXTURE_SIGNS {
+        if sign.letter == letter { return .Some(sign.fixture) }
+    }
+    .None
+}
+
+pub fn Fixture.passage_exit(fixture: Fixture) -> Option<Fixture> {
+    match fixture {
+        .LibraryPanel => .Some(.CellarPanel),
+        .CellarPanel => .Some(.LibraryPanel),
+        .NurseryPanel => .Some(.KitchenPanel),
+        .KitchenPanel => .Some(.NurseryPanel),
+        _ => .None,
+    }
+}

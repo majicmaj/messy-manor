@@ -1,0 +1,33 @@
+namespace table
+
+const SHORTEST_VOTE_THOUGHT: u64 = 90
+const LONGEST_VOTE_THOUGHT: u64 = 420
+const SWAYED_PERCENT: u64 = 65
+
+pub fn Butler.deliberate(mut butler: Butler, sight: mystery.View) -> mystery.Deed {
+    if !sight.alive { return .Idle }
+    if !butler.has_pondered { butler.ponder() }
+    if butler.is_waiting() { return .Idle }
+    if butler.suspect is .Some(seat) && !sight.roster[seat].known_dead { return .Accuse(seat) }
+    if butler.random.below(100) >= SWAYED_PERCENT { return .Abstain }
+    if most_accused_other(sight) is .Some(seat) { .Accuse(seat) } else { .Abstain }
+}
+
+priv fn Butler.ponder(mut butler: Butler) {
+    let longest = if butler.suspect is .Some(_) { SHORTEST_VOTE_THOUGHT * 2 } else { LONGEST_VOTE_THOUGHT }
+    butler.wait = butler.random.range_u64(SHORTEST_VOTE_THOUGHT, longest).to_u32()
+    butler.has_pondered = true
+}
+
+priv fn most_accused_other(sight: mystery.View) -> Option<u32> {
+    let leader: Option<u32> = .None
+    let most: u32 = 0
+    for seat in 0..sight.roster.len().to_u32() {
+        let entry = sight.roster[seat]
+        if seat != sight.seat && entry.votes > most {
+            most = entry.votes
+            leader = .Some(seat)
+        }
+    }
+    leader
+}

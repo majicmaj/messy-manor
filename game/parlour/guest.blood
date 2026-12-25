@@ -1,0 +1,102 @@
+namespace parlour
+
+const GLIDE_PER_SECOND: f32 = 16.0
+const SNAP_DISTANCE: f32 = 3.0
+const PENDING_LIMIT: u64 = 90
+
+@derive(Copy)
+pub struct Spot {
+    pub x: f32
+    pub y: f32
+}
+
+pub fn Spot.of(point: house.Point) -> Spot {
+    Spot { x: point.x.to_f32() / house.TILE.to_f32(), y: point.y.to_f32() / house.TILE.to_f32() }
+}
+
+pub fn Spot.toward(from: Spot, to: Spot, share: f32) -> Spot {
+    Spot { x: from.x + (to.x - from.x) * share, y: from.y + (to.y - from.y) * share }
+}
+
+priv fn Spot.is_far_from(spot: Spot, other: Spot) -> bool {
+    let x = spot.x - other.x
+    let y = spot.y - other.y
+    x * x + y * y > SNAP_DISTANCE * SNAP_DISTANCE
+}
+
+@derive(Copy)
+pub struct Silhouette {
+    pub seat: u32
+    pub spot: Spot
+    pub alive: bool
+}
+
+pub struct Guest {
+    pub manor: house.House
+    pub sight: mystery.View
+    pub silhouettes: Vec<Silhouette>
+    priv pending: Vec<table.Order>
+    priv sequence: u32
+    priv before: house.Point
+    priv now: house.Point
+}
+
+pub fn Guest.new() -> Guest {
+    let doorstep = house.Point { x: 0, y: 0 }
+    Guest {
+        manor: house.House.build(),
+        sight: mystery.Match.gather(0, mystery.SEATS).view_for(0),
+        silhouettes: [],
+        pending: [],
+        sequence: 0,
+        before: doorstep,
+        now: doorstep,
+    }
+}
+
+pub fn Guest.give_order(mut guest: Guest, intent: mystery.Intent) -> table.Order {
+    guest.sequence += 1
+    let order = table.Order { sequence: guest.sequence, intent }
+    guest.pending.push(order)
+    if guest.pending.len() > PENDING_LIMIT { let _ = guest.pending.remove(0) ?? order }
+    guest.before = guest.now
+    guest.now = guest.predict(guest.now, order)
+    order
+}
+
+priv fn Guest.predict(guest: Guest, from: house.Point, order: table.Order) -> house.Point {
+    if guest.sight.phase.allows_walking() { guest.manor.walk(from, order.intent.push) } else { from }
+}
+
+pub fn Guest.hear(mut guest: Guest, move report: table.Report) {
+    let acknowledged = report.acknowledged
+    guest.pending.retain { order => order.sequence > acknowledged }
+    let at = report.sight.at
+    guest.sight = move report.sight
+    for order in guest.pending { at = guest.predict(at, order) }
+    if Spot.of(at).is_far_from(Spot.of(guest.now)) { guest.before = at }
+    guest.now = at
+}
+
+pub fn Guest.eye(guest: Guest, stride_share: f32) -> Spot {
+    Spot.of(guest.before).toward(Spot.of(guest.now), stride_share)
+}
+
+pub fn Guest.glide(mut guest: Guest, seconds: f32) {
+    let share = std.num.min(seconds * GLIDE_PER_SECOND, 1.0)
+    let silhouettes: Vec<Silhouette> = []
+    for person in guest.sight.people {
+        let target = Spot.of(person.at)
+        let spot = previous_spot(guest.silhouettes, person.seat) ?? target
+        let next = if spot.is_far_from(target) { target } else { spot.toward(target, share) }
+        silhouettes.push(Silhouette { seat: person.seat, spot: next, alive: person.alive })
+    }
+    guest.silhouettes = silhouettes
+}
+
+priv fn previous_spot(silhouettes: Vec<Silhouette>, seat: u32) -> Option<Spot> {
+    for silhouette in silhouettes {
+        if silhouette.seat == seat { return .Some(silhouette.spot) }
+    }
+    .None
+}

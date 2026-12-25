@@ -1,0 +1,57 @@
+namespace mystery
+
+pub const NAMES: [str; 8] = [
+    "Lady Rosewood", "Major Moss", "Doctor Slate", "Madame Violet",
+    "Baron Amber", "Miss Teal", "Captain Coral", "Nanny Ivory",
+]
+
+@derive(Copy, Eq, Show, bind.Pack)
+pub enum Role { Guest, Murderer }
+
+@derive(Copy, Eq, Show, bind.Pack)
+pub struct Chore {
+    pub errand: Errand
+    pub steps_done: u32 = 0
+}
+
+pub fn Chore.is_done(chore: Chore) -> bool { chore.steps_done >= chore.errand.step_count() }
+
+pub fn Chore.next_fixture(chore: Chore) -> Option<house.Fixture> {
+    if chore.is_done() { .None } else { .Some(chore.errand.fixture(chore.steps_done)) }
+}
+
+pub fn Chore.next_work(chore: Chore) -> Option<Work> {
+    if chore.is_done() { .None } else { .Some(chore.errand.work(chore.steps_done)) }
+}
+
+pub fn Chore.next_hint(chore: Chore) -> str {
+    chore.errand.hint(std.num.min(chore.steps_done, chore.errand.step_count() - 1))
+}
+
+@derive(Copy, Eq, Show, bind.Pack)
+pub struct Doing {
+    pub chore: u32
+    pub work: Work
+    pub progress: u32 = 0
+    pub puzzle: u32
+}
+
+@derive(Copy, Eq, Show, bind.Pack)
+pub enum Ballot { Undecided, Abstained, Accused { seat: u32 } }
+
+@derive(Eq, Show)
+pub struct Person {
+    pub at: house.Point
+    pub role: Role = .Guest
+    pub alive: bool = true
+    pub mourned: bool = false
+    pub chores: Vec<Chore> = []
+    pub doing: Option<Doing> = .None
+    pub ballot: Ballot = .Undecided
+    pub bell_used: bool = false
+    pub strike_ready_at: u32 = 0
+}
+
+pub fn Person.is_living_murderer(person: Person) -> bool { person.alive && person.role == .Murderer }
+
+pub fn Person.is_living_guest(person: Person) -> bool { person.alive && person.role == .Guest }

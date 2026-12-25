@@ -1,0 +1,12 @@
+Package {
+    name: "server"
+    src: "."
+    entry: "server.main"
+    caps: [.Net, .Clock, .Fs, .Stdio, .Env, .Random]
+    deps: [
+        Dep { name: "house", caps: [] },
+        Dep { name: "mystery", caps: [] },
+        Dep { name: "table", caps: [] },
+        Dep { name: "telegraph", caps: [] },
+    ]
+}

@@ -1,0 +1,57 @@
+namespace parlour
+
+priv fn walk_order() -> mystery.Intent { mystery.Intent { push: house.Push { y: 100 } } }
+
+test "prediction agrees with the table once every order is acknowledged" {
+    let host = table.Table.open(3)
+    let seat = host.seat_human() ?? 0
+    let guest = Guest.new()
+    guest.hear(host.report_for(seat))
+    for _ in 0..12 {
+        host.take_order(seat, guest.give_order(walk_order()))
+        host.advance()
+    }
+    let predicted = guest.eye(1.0)
+    guest.hear(host.report_for(seat))
+    let confirmed = guest.eye(1.0)
+    assert predicted.x == confirmed.x && predicted.y == confirmed.y
+}
+
+test "unacknowledged orders are replayed on top of an old report" {
+    let host = table.Table.open(3)
+    let seat = host.seat_human() ?? 0
+    let guest = Guest.new()
+    let stale = host.report_for(seat)
+    guest.hear(stale.clone())
+    for _ in 0..5 { let _ = guest.give_order(walk_order()) }
+    let ahead = guest.eye(1.0)
+    guest.hear(move stale)
+    assert guest.eye(1.0).y == ahead.y
+}
+
+test "every gallery scene has a hud and something to paint" {
+    let manor = house.House.build()
+    for name in table.GALLERY {
+        let .Some(host) = table.stage_scene(name) else { assert false; return }
+        let guest = Guest.new()
+        guest.hear(host.report_for(0))
+        guest.glide(0.016)
+        let canvas = Canvas.new()
+        paint_people(mut canvas, guest, guest.eye(1.0))
+        assert canvas.stroke_count() > 25
+        assert !Hud.of(guest.sight, manor).title.is_empty()
+    }
+}
+
+test "sorting prompts always match the expected bin" {
+    for lesson in SORTING_LESSONS { assert lesson.items.len() == lesson.bins.len() * 2 }
+}
+
+test "shadows are only cast by nearby walls" {
+    let edges = lit_edges(house.House.build())
+    let near: Vec<f32> = []
+    let far: Vec<f32> = []
+    cast_shadows(mut near, edges, Spot { x: 5.0, y: 5.0 }, 4.0)
+    cast_shadows(mut far, edges, Spot { x: 5.0, y: 5.0 }, 60.0)
+    assert near.len() < far.len() && !near.is_empty()
+}

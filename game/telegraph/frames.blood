@@ -1,0 +1,49 @@
+namespace telegraph
+
+const FINAL_BINARY: u8 = 0x82
+const OPCODE_BITS: u8 = 0x0f
+const LENGTH_BITS: u8 = 0x7f
+const MASK_BIT: u8 = 0x80
+const CLOSE: u8 = 8
+const PING: u8 = 9
+const PONG: u8 = 10
+const SHORT_LIMIT: u64 = 126
+const HEADER_LENGTH: u64 = 6
+
+@derive(Eq, Show)
+pub enum Frame {
+    Incomplete
+    Refused
+    Closing
+    Ignored { consumed: u64 }
+    Message { payload: Vec<u8>, consumed: u64 }
+}
+
+pub fn read_frame(bytes: [u8]) -> Frame {
+    if bytes.len() < 2 { return .Incomplete }
+    let length = (bytes[1] & LENGTH_BITS).to_u64()
+    if bytes[1] & MASK_BIT == 0 || length >= SHORT_LIMIT { return .Refused }
+    let consumed = HEADER_LENGTH + length
+    if bytes.len() < consumed { return .Incomplete }
+    if bytes[0] == FINAL_BINARY { return .Message { payload: unmask(bytes[..consumed]), consumed } }
+    match bytes[0] & OPCODE_BITS {
+        CLOSE => .Closing,
+        PING | PONG => .Ignored(consumed),
+        _ => .Refused,
+    }
+}
+
+priv fn unmask(frame: [u8]) -> Vec<u8> {
+    [frame[index] ^ frame[2 + (index - HEADER_LENGTH) % 4] for index in HEADER_LENGTH..frame.len()]
+}
+
+pub fn push_message(mut out: std.bytes.Bytes, payload: [u8]) {
+    out.push_byte(FINAL_BINARY)
+    if payload.len() < SHORT_LIMIT {
+        out.push_byte(payload.len().to_u8())
+    } else {
+        out.push_byte(SHORT_LIMIT.to_u8())
+        out.push_u16_be(payload.len().to_u16())
+    }
+    out.push_bytes(payload)
+}

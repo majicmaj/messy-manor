@@ -1,0 +1,10 @@
+Package {
+    name: "parlour"
+    src: "."
+    caps: []
+    deps: [
+        Dep { name: "house", caps: [] },
+        Dep { name: "mystery", caps: [] },
+        Dep { name: "table", caps: [] },
+    ]
+}

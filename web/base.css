@@ -1,0 +1,137 @@
+:root {
+  --ink: #f4ecdf;
+  --quiet: #b7aaa0;
+  --panel: rgb(24 19 27 / 96%);
+  --line: rgb(244 236 223 / 14%);
+  --gold: #f2c879;
+  --blood: #ff7a86;
+  --space: 8px;
+  --edge: max(20px, env(safe-area-inset-left));
+  --serif: "Iowan Old Style", palatino, georgia, serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #0d0b0f;
+  color: var(--ink);
+  font:
+    15px/1.45 system-ui,
+    sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#house {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+#overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+button,
+input {
+  pointer-events: auto;
+}
+
+h1,
+h2 {
+  font-family: var(--serif);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: 22px;
+}
+
+h2 {
+  font-size: 20px;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+.quiet {
+  color: var(--quiet);
+}
+
+.danger {
+  color: var(--blood);
+}
+
+.hint {
+  font-size: 13px;
+}
+
+button,
+input {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #2a222e;
+  color: inherit;
+  font: inherit;
+  white-space: pre;
+}
+
+input {
+  width: 100%;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+input::placeholder {
+  color: var(--quiet);
+}
+
+button {
+  cursor: pointer;
+}
+
+button:active {
+  transform: translateY(1px);
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+button.primary {
+  border-color: transparent;
+  background: var(--gold);
+  color: #221a10;
+}
+
+button:disabled,
+button.primary:disabled {
+  border-color: var(--line);
+  background: #19141c;
+  color: #857a76;
+  cursor: default;
+}
+
+button.small {
+  min-height: 32px;
+  padding: 0 12px;
+}
