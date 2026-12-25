@@ -27,4 +27,4 @@ for (const name of names) {
   await page.close();
 }
 await browser.close();
-server.close();
+await server.close();

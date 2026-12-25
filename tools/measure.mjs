@@ -77,5 +77,5 @@ await page.waitForTimeout(1000);
 console.log("load milliseconds", await measureLoad(page));
 console.log("client", await measureFrame(page));
 await browser.close();
-server.close();
+await server.close();
 console.log("room", measureRoom());

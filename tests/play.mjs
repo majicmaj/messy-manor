@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { openBrowser, openPage, openServer } from "../tools/stagehand.mjs";
 
 const viewport = { width: 700, height: 500 };
+const PORT = 8092;
+const KEEPSAKE_MILLISECONDS = 2200;
 const MENDING_MILLISECONDS = 1600;
 const SWITCH_COLUMNS = [-88, 0, 88];
 const SWITCH_ROWS = [-46, 58];
@@ -92,13 +94,28 @@ async function playInAnotherTab({ page, context }, link) {
   await other.getByRole("button", { name: "Host a game with friends" }).waitFor();
 }
 
-const server = await openServer(8092);
+async function surviveARestart(browser, server) {
+  const { page } = await openPhone(browser, `${server.address}/STAY`);
+  await page.getByRole("button", { name: "Begin the evening" }).click();
+  await page.locator(".chores li").first().waitFor();
+  const chores = await page.locator(".chores").textContent();
+  await page.waitForTimeout(KEEPSAKE_MILLISECONDS);
+  await server.close();
+  await page.getByText("Reconnecting").waitFor();
+  const reopened = await openServer(PORT, { keepsRooms: true });
+  await page.getByText("Reconnecting").waitFor({ state: "detached" });
+  assert.equal(await page.locator(".chores").textContent(), chores);
+  return reopened;
+}
+
+let server = await openServer(PORT);
 const browser = await openBrowser();
 try {
   const evenings = [playAlone, walkWithFocusedButton, mendTheFuse, playTogether];
   await Promise.all(evenings.map((play) => play(browser, server.address)));
-  console.log("played alone, mended the fuse by hand, and shared a link, dropped out and came back");
+  server = await surviveARestart(browser, server);
+  console.log("played alone, mended the fuse, shared a link, dropped out, came back and survived a restart");
 } finally {
   await browser.close();
-  server.close();
+  await server.close();
 }
