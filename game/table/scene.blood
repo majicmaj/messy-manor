@@ -68,6 +68,11 @@ pub fn Scene.rested(move scene: Scene) -> Scene {
     scene
 }
 
+pub fn Scene.poised(move scene: Scene) -> Scene {
+    for person in mut scene.game.people { person.strike_ready_at = mystery.TICKS_PER_SECOND }
+    scene
+}
+
 pub fn Scene.lights_out(move scene: Scene) -> Scene {
     scene.game.blackout = true
     scene

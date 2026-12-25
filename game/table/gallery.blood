@@ -51,7 +51,7 @@ priv fn compose_intrigue(name: str) -> Option<Scene> {
     let calm = Scene.roaming(SEED).rested().frozen_bots()
     match name {
         "murderer" => .Some(calm.cast_murderer(YOU).stand(YOU, .Dryer).stand_off(1, .Dryer, -1, 0)),
-        "ambush" => .Some(Scene.roaming(SEED).rested().lit().stand(YOU, .Dryer).stand_off(7, .Dryer, -1, 0)),
+        "ambush" => .Some(Scene.roaming(SEED).poised().lit().stand(YOU, .Dryer).stand_off(7, .Dryer, -1, 0)),
         "hiding" => .Some(calm.cast_murderer(YOU).stand(YOU, .LibraryPanel).busy(YOU)),
         "corpse" => .Some(calm.stand_off(YOU, .Sink, 0, 2).stand(3, .Sink).kill(3)),
         "ghost" => .Some(calm.stand(YOU, .Sink).kill(YOU)),
