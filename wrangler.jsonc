@@ -4,7 +4,6 @@
   "main": "dist/host/worker.js",
   "compatibility_date": "2026-12-01",
   "no_bundle": true,
-  "rules": [{ "type": "CompiledWasm", "globs": ["**/*.wasm"] }],
   "workers_dev": false,
   "preview_urls": false,
   "routes": [{ "pattern": "messymanor.hobbyhood.app", "custom_domain": true }],
