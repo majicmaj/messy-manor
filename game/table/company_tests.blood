@@ -1,0 +1,71 @@
+namespace table
+
+priv fn friends_with(bots: u32, friends: u64) -> Table {
+    let table = Table.open(1)
+    table.invite_bots(bots)
+    for guest in 0..friends { let _ = table.seat_guest(guest) }
+    table
+}
+
+priv fn Table.press_begin(mut table: Table) {
+    table.take_order(0, Order { sequence: 1, intent: mystery.Intent { deed: .Begin } })
+    table.advance()
+}
+
+test "friends join the bots instead of replacing them" {
+    let table = Table.open_for_friends(1)
+    for guest in 0u64..5 {
+        assert table.seat_guest(guest) == .Some(guest.to_u32())
+        assert table.count(.Bot) == NIGHT_BOTS
+    }
+    assert table.game.people.len() == 8
+}
+
+test "a bot gives way when the house is full" {
+    let table = friends_with(11, 2)
+    assert table.count(.Present) == 2 && table.count(.Bot) == 10
+    for guest in 2u64..12 { assert table.seat_guest(guest) is .Some(_) }
+    assert table.count(.Bot) == 0
+    assert table.seat_guest(12) is .None
+}
+
+test "friends can play without any bots" {
+    let table = friends_with(0, 5)
+    table.press_begin()
+    assert table.game.phase == .Roaming
+    assert table.count(.Present) == 5 && table.pilots.len() == 5
+}
+
+test "the evening waits until somebody fills every seat" {
+    let table = friends_with(0, 3)
+    table.press_begin()
+    assert table.game.phase == .Lobby && table.count(.Nobody) == 1
+    assert table.report_for(0).sight.people.len() == 2
+    table.invite_bots(1)
+    table.press_begin()
+    assert table.game.phase == .Roaming
+}
+
+test "a friend who leaves the lobby is forgotten and nobody else loses a seat" {
+    let table = friends_with(0, 6)
+    table.release_seat(1)
+    for _ in 1..FORGETFULNESS { table.advance() }
+    assert table.seat_of(1) == .Some(1)
+    table.advance()
+    assert table.pilots.len() == 5 && table.seat_of(1) is .None
+    for guest in [0u64, 2, 3, 4, 5] { assert table.seat_of(guest) is .Some(_) }
+}
+
+test "a friend who arrives late takes over from a bot" {
+    let table = friends_with(3, 2)
+    table.press_begin()
+    assert table.seat_guest(9) is .Some(_)
+    assert table.pilots.len() == 5 && table.count(.Bot) == 2
+}
+
+test "bots can be changed after an evening ends" {
+    let table = friends_with(3, 4)
+    table.game.phase = .Over(.Household)
+    table.invite_bots(1)
+    assert table.game.phase == .Lobby && table.game.people.len() == 5
+}

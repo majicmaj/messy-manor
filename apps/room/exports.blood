@@ -1,11 +1,9 @@
 namespace room
 
-const NO_SEAT: i32 = -1
-
 pub fn root() -> u64 { 0 }
 
 @export("room_open")
-pub fn open_room(seed: u64) -> u64 { std.hot.box_new(table.Table.open(seed)) }
+pub fn open_room(seed: u64) -> u64 { std.hot.box_new(table.Table.open_for_friends(seed)) }
 
 @export("room_resume")
 pub fn resume_room(bytes: [u8]) -> u64 {
@@ -23,36 +21,34 @@ pub fn keep_room(handle: u64, mut out: [u8]) -> u32 {
     std.slice.copy_bytes(mut out, bytes).to_u32()
 }
 
-@export("room_seat_of")
-pub fn seat_of(handle: u64, guest: u64) -> i32 {
+@export("room_expects")
+pub fn expects(handle: u64, guest: u64) -> u32 {
     let host = std.hot.box_take<table.Table>(handle)
-    let seat = host.seat_of(guest)
+    let is_expected = host.seat_of(guest) is .Some(_)
     std.hot.box_put(handle, move host)
-    seat_code(seat)
+    if is_expected { 1 } else { 0 }
 }
 
 @export("room_seat")
-pub fn seat_guest(handle: u64, guest: u64) -> i32 {
+pub fn seat_guest(handle: u64, guest: u64) -> u32 {
     let host = std.hot.box_take<table.Table>(handle)
-    let seat = host.seat_guest(guest)
+    let is_seated = host.seat_guest(guest) is .Some(_)
     std.hot.box_put(handle, move host)
-    seat_code(seat)
+    if is_seated { 1 } else { 0 }
 }
 
-priv fn seat_code(seat: Option<u32>) -> i32 { if seat is .Some(taken) { taken.to_i32() } else { NO_SEAT } }
-
 @export("room_release")
-pub fn release_seat(handle: u64, seat: u32) {
+pub fn release_guest(handle: u64, guest: u64) {
     let host = std.hot.box_take<table.Table>(handle)
-    host.release_seat(seat)
+    if host.seat_of(guest) is .Some(seat) { host.release_seat(seat) }
     std.hot.box_put(handle, move host)
 }
 
 @export("room_order")
-pub fn take_order(handle: u64, seat: u32, bytes: [u8]) {
+pub fn take_order(handle: u64, guest: u64, bytes: [u8]) {
     let order = table.Order.decode(bytes) ?? return
     let host = std.hot.box_take<table.Table>(handle)
-    host.take_order(seat, order)
+    if host.seat_of(guest) is .Some(seat) { host.take_order(seat, order) }
     std.hot.box_put(handle, move host)
 }
 
@@ -66,9 +62,9 @@ pub fn advance(handle: u64) -> u32 {
 }
 
 @export("room_report")
-pub fn report(handle: u64, seat: u32, mut out: [u8]) -> u32 {
+pub fn report(handle: u64, guest: u64, mut out: [u8]) -> u32 {
     let host = std.hot.box_take<table.Table>(handle)
-    let bytes = host.report_for(seat).encode()
+    let bytes: Vec<u8> = if host.seat_of(guest) is .Some(seat) { host.report_for(seat).encode() } else { [] }
     std.hot.box_put(handle, move host)
     std.slice.copy_bytes(mut out, bytes).to_u32()
 }

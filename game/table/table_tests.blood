@@ -56,14 +56,14 @@ test "every chore has a scene that starts it" {
     for name in ["fuse", "flames"] { assert stage_scene(name) is .Some(_) }
 }
 
-test "the host can resize the party but never evict a guest" {
+test "the host can dismiss the bots but never a guest" {
     let table = Table.open(1)
     for guest in 0u64..5 { let _ = table.seat_guest(guest) }
-    table.take_order(0, Order { sequence: 1, intent: mystery.Intent { deed: .Invite(4) } })
+    table.take_order(0, Order { sequence: 1, intent: mystery.Intent { deed: .InviteBots(0) } })
     table.advance()
     assert table.pilots.len() == 5 && table.game.people.len() == 5
     assert table.seat_guest(5) == .Some(5)
     table.game.begin()
-    table.invite(12)
+    table.invite_bots(12)
     assert table.pilots.len() == 6
 }

@@ -26,6 +26,7 @@ test "a ghost may come back but a stranger never gets a dead seat" {
 
 test "a full house gives a stranger the seat left empty the longest" {
     let table = Table.open(1)
+    table.invite_bots(0)
     for guest in 0u64..8 { let _ = table.seat_guest(guest) }
     table.game.begin()
     table.release_seat(5)
@@ -85,5 +86,7 @@ test "guests can tell friends from bots" {
     let _ = table.seat_guest(SECOND)
     table.release_seat(0)
     let report = table.report_for(1)
-    assert report.is_bot(0) && !report.is_bot(1) && report.is_bot(2)
+    assert report.company[0] == .Away
+    assert report.company[1] == .Present
+    assert report.company[2] == .Bot
 }

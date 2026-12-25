@@ -13,7 +13,7 @@ export const Deed = {
   Crawl: 9,
   Abstain: 10,
   Accuse: 11,
-  Invite: 12,
+  InviteBots: 12,
 } as const;
 
 export type DeedCode = (typeof Deed)[keyof typeof Deed];

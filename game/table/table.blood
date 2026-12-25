@@ -3,7 +3,7 @@ namespace table
 pub const QUEUE_LIMIT: u64 = 6
 
 pub struct Pilot {
-    pub guest: Option<u64> = .None
+    pub holder: Holder = .Bot
     pub is_seated: bool = false
     pub silence: u32 = 0
     pub acknowledged: u32 = 0
@@ -15,34 +15,12 @@ pub struct Table {
     pub game: mystery.Match
     pub pilots: Vec<Pilot>
     pub bots_awake: bool
-    priv wanted: Option<u32>
+    priv wanted_bots: Option<u32>
 }
-
-pub fn Table.open(seed: u64) -> Table { Table.around(mystery.Match.gather(seed, mystery.USUAL_PEOPLE), seed) }
 
 pub fn Table.around(move game: mystery.Match, seed: u64) -> Table {
     let pilots = [Pilot { butler: Butler.new(seed + seat) } for seat in 0..game.people.len()]
-    Table { game, pilots, bots_awake: true, wanted: .None }
-}
-
-pub fn Table.invite(mut table: Table, people: u32) {
-    if !(table.game.phase is .Lobby | .Over(_)) { return }
-    let seats = std.num.clamp(std.num.max(people, table.seats_in_use()), house.FEWEST_PEOPLE, house.MOST_PEOPLE)
-    if seats == table.pilots.len() { return }
-    table.game.invite(seats)
-    if table.pilots.len() > seats { table.pilots.truncate(seats.to_u64()) }
-    while table.pilots.len() < seats {
-        let seed = table.game.random.next()
-        table.pilots.push(Pilot { butler: Butler.new(seed) })
-    }
-}
-
-priv fn Table.seats_in_use(table: Table) -> u32 {
-    let last: u32 = 0
-    for seat in 0..table.pilots.len().to_u32() {
-        if table.pilots[seat].is_seated { last = seat + 1 }
-    }
-    last
+    Table { game, pilots, bots_awake: true, wanted_bots: .None }
 }
 
 pub fn Table.take_order(mut table: Table, seat: u32, order: Order) {
@@ -61,8 +39,9 @@ pub fn Table.advance(mut table: Table) {
         }
     }
     table.game.advance()
-    if table.wanted is .Some(people) { table.invite(people) }
-    table.wanted = .None
+    if table.wanted_bots is .Some(bots) { table.invite_bots(bots) }
+    table.wanted_bots = .None
+    table.forget_the_departed()
 }
 
 priv fn Table.follow_human(mut table: Table, seat: u32) {
@@ -76,7 +55,11 @@ priv fn Table.follow_human(mut table: Table, seat: u32) {
 }
 
 priv fn Table.act(mut table: Table, seat: u32, intent: mystery.Intent) {
-    if intent.deed is .Invite(people) { table.wanted = .Some(people) } else { table.game.act(seat, intent) }
+    match intent.deed {
+        .InviteBots(bots) => table.wanted_bots = .Some(bots),
+        .Begin if table.count(.Nobody) > 0 => {},
+        _ => table.game.act(seat, intent),
+    }
 }
 
 priv fn Table.next_order(mut table: Table, seat: u32) -> mystery.Intent {
@@ -92,9 +75,8 @@ priv fn Table.follow_butler(mut table: Table, seat: u32) {
 }
 
 pub fn Table.report_for(table: Table, seat: u32) -> Report {
-    Report {
-        acknowledged: table.pilots[seat].acknowledged,
-        seated: table.seated_mask(),
-        sight: table.game.view_for(seat),
-    }
+    let company = [pilot.company() for pilot in table.pilots]
+    let sight = table.game.view_for(seat)
+    sight.people.retain { person => company[person.seat] != .Nobody }
+    Report { acknowledged: table.pilots[seat].acknowledged, company, sight }
 }

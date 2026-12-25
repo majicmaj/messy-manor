@@ -1,13 +1,15 @@
 export type Screen = "lobby" | "roaming" | "meeting" | "verdict" | "over";
 export type Headline = "" | "bell" | "body" | "nobody" | "guilty" | "innocent" | "household" | "murderers";
 
+export type Company = "bot" | "present" | "away" | "nobody";
+
 export interface HudPerson {
   seat: number;
   dead: boolean;
   voted: boolean;
   votes: number;
   murderer: boolean;
-  bot: boolean;
+  company: Company;
 }
 
 export interface Hud {

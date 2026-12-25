@@ -95,7 +95,8 @@ test "the notebook recalls who was last seen where" {
 test "the house grows with the party" {
     let guest = Guest.new()
     let host = table.Table.open(1)
-    host.invite(12)
+    let _ = host.seat_guest(table.LONE_GUEST)
+    host.invite_bots(11)
     guest.hear(host.report_for(0))
     assert guest.manor.people == 12
 }

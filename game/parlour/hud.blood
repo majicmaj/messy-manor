@@ -1,13 +1,13 @@
 namespace parlour
 
-@derive(Copy, Eq, Show, std.Json)
+@derive(Eq, Show, std.Json)
 pub struct HudPerson {
     pub seat: u32
     pub dead: bool
     pub voted: bool
     pub votes: u32
     pub murderer: bool
-    pub bot: bool
+    pub company: str
 }
 
 @derive(Eq, Show, std.Json)
@@ -93,7 +93,16 @@ priv fn describe_person(guest: Guest, seat: u32) -> HudPerson {
         voted: entry.voted,
         votes: entry.votes,
         murderer: entry.known_murderer,
-        bot: guest.bots.get(seat.to_u64()) ?? true,
+        company: name_company(guest.company.get(seat.to_u64()) ?? .Bot),
+    }
+}
+
+priv fn name_company(company: table.Company) -> str {
+    match company {
+        .Bot => "bot",
+        .Present => "present",
+        .Away => "away",
+        .Nobody => "nobody",
     }
 }
 

@@ -10,6 +10,8 @@ const EVENING_TICKS = 9000;
 const idle = { pushX: 0, pushY: 0, deed: Deed.Idle, choice: 0 };
 const scenes = [
   "lobby",
+  "friends",
+  "short-handed",
   "roaming",
   "SortingTable",
   "fire",

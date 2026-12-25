@@ -18,7 +18,7 @@ interface Seated {
 }
 
 export class Room extends DurableObject {
-  private readonly seated = new Map<number, Seated>();
+  private readonly seated = new Map<bigint, Seated>();
   private readonly metronome = new Metronome(() => this.guard(() => this.advance()));
   private table: RoomTable | null = null;
   private ticks = 0;
@@ -58,33 +58,32 @@ export class Room extends DurableObject {
   }
 
   private welcome(guest: bigint, socket: WebSocket): void {
-    const seat = this.openTable().seat(guest);
-    if (seat === null) {
+    if (!this.openTable().seat(guest)) {
       closeLine(socket, Farewell.HouseFull);
       return;
     }
     const place = { socket, heardAt: Date.now() };
-    const previous = this.seated.get(seat);
+    const previous = this.seated.get(guest);
     if (previous) closeLine(previous.socket, Farewell.SeatedElsewhere);
-    this.seated.set(seat, place);
-    socket.addEventListener("message", ({ data }) => this.guard(() => this.hear(seat, place, data)));
-    socket.addEventListener("close", () => this.guard(() => this.depart(seat, place)));
-    socket.addEventListener("error", () => this.guard(() => this.depart(seat, place)));
-    speak(socket, this.openTable().reportFor(seat));
+    this.seated.set(guest, place);
+    socket.addEventListener("message", ({ data }) => this.guard(() => this.hear(guest, place, data)));
+    socket.addEventListener("close", () => this.guard(() => this.depart(guest, place)));
+    socket.addEventListener("error", () => this.guard(() => this.depart(guest, place)));
+    speak(socket, this.openTable().reportFor(guest));
     this.keep();
     this.metronome.start();
   }
 
-  private hear(seat: number, place: Seated, message: unknown): void {
-    if (this.seated.get(seat) !== place || !(message instanceof ArrayBuffer)) return;
+  private hear(guest: bigint, place: Seated, message: unknown): void {
+    if (this.seated.get(guest) !== place || !(message instanceof ArrayBuffer)) return;
     place.heardAt = Date.now();
-    this.openTable().takeOrder(seat, message);
+    this.openTable().takeOrder(guest, message);
   }
 
-  private depart(seat: number, place: Seated): void {
-    if (this.seated.get(seat) !== place) return;
-    this.seated.delete(seat);
-    this.openTable().release(seat);
+  private depart(guest: bigint, place: Seated): void {
+    if (this.seated.get(guest) !== place) return;
+    this.seated.delete(guest);
+    this.openTable().release(guest);
     closeLine(place.socket, NORMAL_CLOSURE);
     if (this.seated.size > 0) return;
     this.metronome.stop();
@@ -94,7 +93,7 @@ export class Room extends DurableObject {
   private advance(): void {
     const table = this.openTable();
     if (table.advance()) {
-      for (const [seat, { socket }] of this.seated) speak(socket, table.reportFor(seat));
+      for (const [guest, { socket }] of this.seated) speak(socket, table.reportFor(guest));
     }
     this.ticks += 1;
     if (this.ticks % TICKS_BETWEEN_KEEPSAKES > 0) return;
@@ -104,10 +103,10 @@ export class Room extends DurableObject {
 
   private dismissQuietGuests(): void {
     const quietSince = Date.now() - QUIET_MILLISECONDS;
-    for (const [seat, place] of this.seated) {
+    for (const [guest, place] of this.seated) {
       if (place.heardAt >= quietSince) continue;
       closeLine(place.socket, Farewell.TooQuiet);
-      this.depart(seat, place);
+      this.depart(guest, place);
     }
   }
 

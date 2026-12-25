@@ -10,7 +10,7 @@ priv struct Picture {
     pub turn: f32 = 0.0
 }
 
-const ICON_PICTURES: [Picture; 11] = [
+const ICON_PICTURES: [Picture; 12] = [
     Picture { look: .Hand, size: 1.0 },
     Picture { look: .Bell, size: 1.15 },
     Picture { look: .Panel, size: 1.4, turn: 0.07 },
@@ -22,6 +22,7 @@ const ICON_PICTURES: [Picture; 11] = [
     Picture { look: .Broom, size: 0.95, turn: 0.4 },
     Picture { look: .Envelope, size: 1.05 },
     Picture { look: .Duck, size: 0.75 },
+    Picture { look: .Robot, size: 1.0 },
 ]
 
 pub fn paint_pictures(mut canvas: easel.Canvas) {

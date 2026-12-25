@@ -3,9 +3,9 @@ namespace table
 const SEED: u64 = 7
 const YOU: u32 = 0
 
-pub const GALLERY: [str; 15] = [
-    "lobby", "roaming", "full-house", "murderer", "hiding", "corpse", "blackout", "fire", "hearth",
-    "meeting", "verdict", "garden", "household-wins", "murderers-win", "ghost",
+pub const GALLERY: [str; 17] = [
+    "lobby", "friends", "short-handed", "roaming", "full-house", "murderer", "hiding", "corpse", "blackout",
+    "fire", "hearth", "meeting", "verdict", "garden", "household-wins", "murderers-win", "ghost",
 ]
 
 pub fn stage_scene(name: str) -> Option<Table> {
@@ -14,15 +14,24 @@ pub fn stage_scene(name: str) -> Option<Table> {
 }
 
 priv fn compose(name: str) -> Option<Scene> {
+    if compose_lobby(name) is .Some(scene) { return .Some(scene) }
     if compose_household(name) is .Some(scene) { return .Some(scene) }
     if compose_intrigue(name) is .Some(scene) { return .Some(scene) }
     compose_chore(name)
 }
 
+priv fn compose_lobby(name: str) -> Option<Scene> {
+    match name {
+        "lobby" => .Some(Scene.lobby(SEED)),
+        "friends" => .Some(Scene.lobby_of(SEED, [.Present, .Present, .Away, .Bot, .Bot, .Bot])),
+        "short-handed" => .Some(Scene.lobby_of(SEED, [.Present, .Present, .Nobody, .Nobody])),
+        _ => .None,
+    }
+}
+
 priv fn compose_household(name: str) -> Option<Scene> {
     let calm = Scene.roaming(SEED).rested().frozen_bots()
     match name {
-        "lobby" => .Some(Scene.lobby(SEED)),
         "roaming" => .Some(Scene.roaming(SEED)),
         "full-house" => .Some(Scene.party(SEED, house.MOST_PEOPLE)),
         "blackout" => .Some(calm.lights_out()),

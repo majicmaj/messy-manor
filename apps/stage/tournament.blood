@@ -37,7 +37,7 @@ pub fn Tally.summarise(tally: Tally) -> str {
 
 priv fn play_evening(seed: u64, people: u32) -> mystery.Match {
     let table = table.Table.open(seed)
-    table.invite(people)
+    table.invite_bots(people)
     table.game.begin()
     while !(table.game.phase is .Over(_)) && table.game.tick < LONGEST_EVENING { table.advance() }
     table.game

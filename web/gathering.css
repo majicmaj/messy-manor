@@ -24,6 +24,17 @@
   opacity: 0.45;
 }
 
+.people .nobody {
+  border-style: dashed;
+  background: none;
+  box-shadow: none;
+}
+
+.people .nobody .picture {
+  opacity: 0.35;
+  filter: brightness(0);
+}
+
 .people .aimed {
   background: var(--blood);
 }
@@ -74,8 +85,21 @@
 
 .party {
   display: grid;
-  grid-template-columns: 54px 54px 1fr;
-  gap: 10px;
+  grid-template-columns: 44px auto 44px 1fr;
+  gap: 8px;
+  align-items: center;
+}
+
+.bots {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  min-width: 74px;
+  font: 800 24px system-ui;
+}
+
+.party .wide {
+  width: auto;
 }
 
 .party .round {
@@ -84,7 +108,7 @@
 }
 
 .party .round:not(.wide) {
-  width: 54px;
+  width: 44px;
 }
 
 .invitation::after {

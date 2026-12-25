@@ -77,14 +77,27 @@ async function playTogether(browser, address) {
   const friend = await openPhone(browser, link);
   await friend.page.locator(".tile.you[aria-label='Guest 2']").waitFor();
   await host.page.locator(".tile:not(.away)[aria-label='Guest 2']").waitFor();
-  await host.page.getByRole("button", { name: "Larger party" }).click();
-  await friend.page.locator(".tile").nth(8).waitFor();
+  await changeTheBots(host.page, friend.page);
   await host.page.getByRole("button", { name: "Begin the evening" }).click();
   await friend.page.locator(".pips").waitFor();
   await dropTheLine(friend);
   await comeBack(friend, address, link);
   await playInAnotherTab(friend, link);
   assert.deepEqual([...host.problems, ...friend.problems], []);
+}
+
+async function changeTheBots(hostPage, friendPage) {
+  assert.equal(await friendPage.locator(".tile.bot").count(), 3);
+  for (let bots = 2; bots >= 0; bots -= 1) {
+    await hostPage.getByRole("button", { name: "Fewer bots" }).click();
+    await friendPage.locator(".bots", { hasText: String(bots) }).waitFor();
+  }
+  assert.equal(await friendPage.locator(".tile.nobody").count(), 2);
+  assert.ok(await friendPage.getByRole("button", { name: "Begin the evening" }).isDisabled());
+  await friendPage.getByRole("button", { name: "More bots" }).click();
+  await hostPage.locator(".tile.bot").first().waitFor();
+  await hostPage.getByRole("button", { name: "More bots" }).click();
+  await friendPage.locator(".tile.bot").nth(1).waitFor();
 }
 
 async function dropTheLine({ page }) {

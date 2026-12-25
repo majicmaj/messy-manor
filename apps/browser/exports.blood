@@ -32,11 +32,11 @@ const PLAIN_DEEDS: [mystery.Deed; 11] = [
     .Idle, .Begin, .Use, .Finish, .Leave, .Strike, .Report, .CutLights, .StartFire, .Crawl, .Abstain,
 ]
 const ACCUSE_CODE: u32 = 11
-const INVITE_CODE: u32 = 12
+const INVITE_BOTS_CODE: u32 = 12
 
 priv fn read_deed(deed: u32, choice: u32) -> mystery.Deed {
     if deed == ACCUSE_CODE { return .Accuse(choice) }
-    if deed == INVITE_CODE { return .Invite(choice) }
+    if deed == INVITE_BOTS_CODE { return .InviteBots(choice) }
     if deed < PLAIN_DEEDS.len() { PLAIN_DEEDS[deed] } else { .Idle }
 }
 

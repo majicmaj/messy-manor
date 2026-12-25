@@ -11,7 +11,7 @@ pub struct Order {
 @derive(Eq, Show, bind.Pack)
 pub struct Report {
     pub acknowledged: u32
-    pub seated: u32
+    pub company: Vec<Company>
     pub sight: mystery.View
 }
 

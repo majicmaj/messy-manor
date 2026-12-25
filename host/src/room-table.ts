@@ -5,12 +5,12 @@ interface RoomExports {
   room_open(seed: bigint): bigint;
   room_resume(bytes: number, length: number): bigint;
   room_keep(handle: bigint, out: number, capacity: number): number;
-  room_seat_of(handle: bigint, guest: bigint): number;
+  room_expects(handle: bigint, guest: bigint): number;
   room_seat(handle: bigint, guest: bigint): number;
-  room_release(handle: bigint, seat: number): void;
-  room_order(handle: bigint, seat: number, bytes: number, length: number): void;
+  room_release(handle: bigint, guest: bigint): void;
+  room_order(handle: bigint, guest: bigint, bytes: number, length: number): void;
   room_advance(handle: bigint): number;
-  room_report(handle: bigint, seat: number, out: number, capacity: number): number;
+  room_report(handle: bigint, guest: bigint, out: number, capacity: number): number;
 }
 
 const BYTE_CAPACITY = 16384;
@@ -37,29 +37,28 @@ export class RoomTable {
   }
 
   holdsSeatFor(guest: bigint): boolean {
-    return this.exports.room_seat_of(this.handle, guest) >= 0;
+    return this.exports.room_expects(this.handle, guest) === 1;
   }
 
-  seat(guest: bigint): number | null {
-    const seat = this.exports.room_seat(this.handle, guest);
-    return seat < 0 ? null : seat;
+  seat(guest: bigint): boolean {
+    return this.exports.room_seat(this.handle, guest) === 1;
   }
 
-  release(seat: number): void {
-    this.exports.room_release(this.handle, seat);
+  release(guest: bigint): void {
+    this.exports.room_release(this.handle, guest);
   }
 
-  takeOrder(seat: number, order: ArrayBuffer): void {
+  takeOrder(guest: bigint, order: ArrayBuffer): void {
     if (order.byteLength > BYTE_CAPACITY) return;
-    this.exports.room_order(this.handle, seat, this.write(new Uint8Array(order)), order.byteLength);
+    this.exports.room_order(this.handle, guest, this.write(new Uint8Array(order)), order.byteLength);
   }
 
   advance(): boolean {
     return this.exports.room_advance(this.handle) === 1;
   }
 
-  reportFor(seat: number): Uint8Array {
-    return this.read(this.exports.room_report(this.handle, seat, this.byteAddress, BYTE_CAPACITY));
+  reportFor(guest: bigint): Uint8Array {
+    return this.read(this.exports.room_report(this.handle, guest, this.byteAddress, BYTE_CAPACITY));
   }
 
   private resume(keepsake: Uint8Array | undefined): bigint {

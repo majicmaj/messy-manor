@@ -54,13 +54,14 @@ async function measureFrame(page) {
 function measureRoom() {
   const compiled = new WebAssembly.Module(readFileSync(join(projectRoot, "dist/host/room.wasm")));
   const room = new RoomTable(compiled, 7n, undefined);
-  const seat = room.seat(1n);
+  const guest = 1n;
+  room.seat(guest);
   let bytes = 0;
   const startedAt = performance.now();
   for (let tick = 0; tick < ROOM_TICKS; tick += 1) {
-    room.takeOrder(seat, tick === 0 ? BEGIN_ORDER.buffer : IDLE_ORDER.buffer);
+    room.takeOrder(guest, tick === 0 ? BEGIN_ORDER.buffer : IDLE_ORDER.buffer);
     room.advance();
-    bytes += room.reportFor(seat).length;
+    bytes += room.reportFor(guest).length;
   }
   const milliseconds = performance.now() - startedAt;
   return {

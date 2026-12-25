@@ -35,7 +35,7 @@ pub enum Deed {
     Crawl
     Accuse { seat: u32 }
     Abstain
-    Invite { people: u32 }
+    InviteBots { bots: u32 }
 }
 
 @derive(Copy, Eq, Show, bind.Pack)
@@ -167,7 +167,7 @@ priv fn Match.act_while_roaming(mut game: Match, seat: u32, deed: Deed) {
         .CutLights => game.cut_lights(seat),
         .StartFire => game.start_fire(seat),
         .Crawl => game.crawl(seat),
-        .Idle | .Begin | .Accuse(_) | .Abstain | .Invite(_) => {},
+        .Idle | .Begin | .Accuse(_) | .Abstain | .InviteBots(_) => {},
     }
 }
 

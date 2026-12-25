@@ -1,0 +1,102 @@
+namespace table
+
+const NIGHT_BOTS: u32 = 3
+const FORGETFULNESS: u32 = 120 * mystery.TICKS_PER_SECOND
+
+@derive(Copy, Eq, Show, bind.Pack)
+pub enum Holder { Bot, Guest { id: u64 }, Nobody }
+
+@derive(Copy, Eq, Show, bind.Pack)
+pub enum Company { Bot, Present, Away, Nobody }
+
+pub fn Pilot.company(pilot: Pilot) -> Company {
+    match pilot.holder {
+        .Bot => .Bot,
+        .Guest(_) => if pilot.is_seated { .Present } else { .Away },
+        .Nobody => .Nobody,
+    }
+}
+
+pub fn Table.open(seed: u64) -> Table {
+    let table = Table.around(mystery.Match.gather(seed, mystery.USUAL_PEOPLE), seed)
+    table.pilots[0].holder = .Nobody
+    table
+}
+
+pub fn Table.open_for_friends(seed: u64) -> Table {
+    let table = Table.open(seed)
+    table.invite_bots(NIGHT_BOTS)
+    table
+}
+
+pub fn Table.count(table: Table, company: Company) -> u32 {
+    let total: u32 = 0
+    for pilot in table.pilots {
+        if pilot.company() == company { total += 1 }
+    }
+    total
+}
+
+pub fn Table.is_between_games(table: Table) -> bool { table.game.phase is .Lobby | .Over(_) }
+
+pub fn Table.invite_bots(mut table: Table, bots: u32) {
+    if !table.is_between_games() { return }
+    let guests = table.count(.Present) + table.count(.Away)
+    let wanted = std.num.min(bots, house.MOST_PEOPLE - guests)
+    for _ in wanted..table.count(.Bot) { table.dismiss_bot() }
+    for _ in table.count(.Bot)..wanted { table.hire_bot() }
+    table.settle()
+}
+
+priv fn Table.dismiss_bot(mut table: Table) {
+    let last = table.last_held_by(.Bot) ?? return
+    table.pilots[last].holder = .Nobody
+}
+
+priv fn Table.hire_bot(mut table: Table) {
+    for pilot in mut table.pilots {
+        if pilot.holder == .Nobody {
+            pilot.holder = .Bot
+            return
+        }
+    }
+    table.add_seat()
+}
+
+pub fn Table.add_seat(mut table: Table) {
+    let seed = table.game.random.next()
+    table.pilots.push(Pilot { butler: Butler.new(seed) })
+}
+
+priv fn Table.last_held_by(table: Table, holder: Holder) -> Option<u64> {
+    let last: Option<u64> = .None
+    for seat in 0..table.pilots.len() {
+        if table.pilots[seat].holder == holder { last = .Some(seat) }
+    }
+    last
+}
+
+pub fn Table.settle(mut table: Table) {
+    while table.pilots.len() > house.FEWEST_PEOPLE {
+        let empty = table.last_held_by(.Nobody) ?? break
+        let _ = table.pilots.swap_remove(empty) ?? break
+    }
+    let people = table.pilots.len().to_u32()
+    let is_unchanged = table.game.phase == .Lobby && table.game.people.len() == people
+    if !is_unchanged { table.game.invite(people) }
+}
+
+priv fn Pilot.is_long_gone(pilot: Pilot) -> bool { pilot.company() == .Away && pilot.silence >= FORGETFULNESS }
+
+pub fn Table.forget_the_departed(mut table: Table) {
+    if !table.is_between_games() { return }
+    let is_lobby = table.game.phase == .Lobby
+    let has_forgotten = false
+    for pilot in mut table.pilots {
+        if pilot.is_long_gone() {
+            pilot.holder = if is_lobby { .Nobody } else { .Bot }
+            has_forgotten = true
+        }
+    }
+    if is_lobby && has_forgotten { table.settle() }
+}

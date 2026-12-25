@@ -8,7 +8,7 @@ pub enum Look {
     Pot, Block, Chest, Fork, Knife, Spoon, Tray, Dish, Switch,
     Flame, Hob, Drape, Bell, Basin, Fuses, Shelf, Coop, Tub, Table,
     Panel, Bed, Sofa, Tree, Flower, Window, Sconce, Clock, Piano, Candles, Barrel, Chair,
-    Bookcase, Spectre, Hand, Bulb, Door, Broom, Envelope, Badge, Splat,
+    Bookcase, Spectre, Hand, Bulb, Door, Broom, Envelope, Robot, Badge, Splat,
     Visitor, Fallen, SunHat, PeakedCap, Bowler, Turban, TopHat, Bow,
     CaptainCap, Bonnet, ClericHat, Boater, Topee, Tiara,
 }

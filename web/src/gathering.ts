@@ -3,11 +3,9 @@ import type { Headline, Hud, HudPerson, Screen } from "./hud-model.ts";
 import { leaveButton, type Perform } from "./hud-sections.ts";
 import { invitation } from "./inviting.ts";
 import { Deed } from "./manor.ts";
+import { partyRow } from "./party-row.ts";
 import { Picture, picture, pictureButton } from "./pictures.ts";
 import type { Party } from "./visiting.ts";
-
-const FEWEST_PEOPLE = 4;
-const MOST_PEOPLE = 12;
 
 const words: Record<Headline, string> = {
   "": "Messy Manor",
@@ -67,15 +65,21 @@ function peopleGrid(gathering: Gathering, tools: GatheringTools): Child {
 
 function personTile(person: HudPerson, gathering: Gathering, { perform, aim }: GatheringTools): HTMLButtonElement {
   const { seat, dead } = person;
+  const isBot = isBotIn(gathering.screen, person);
   const isAimedAt = gathering.aimedAt === seat;
   const tile = pictureButton(picture(seat, dead ? "dead" : ""), {
-    name: `Guest ${seat + 1}`,
+    name: `${isBot ? "Bot" : "Guest"} ${seat + 1}`,
     className: tileClass(person, gathering, isAimedAt),
     isEnabled: gathering.can_vote && !dead && seat !== gathering.seat,
     press: () => (isAimedAt ? perform(Deed.Accuse, seat) : aim(seat)),
   });
   tile.append(...tileMarks(person, isAimedAt));
+  if (isBot) tile.append(picture(Picture.Robot, "mark"));
   return tile;
+}
+
+function isBotIn(screen: Screen, { company }: HudPerson): boolean {
+  return screen === "lobby" && company === "bot";
 }
 
 function tileMarks({ murderer, voted, votes }: HudPerson, isAimedAt: boolean): Node[] {
@@ -87,8 +91,7 @@ function tileMarks({ murderer, voted, votes }: HudPerson, isAimedAt: boolean): N
 }
 
 function tileClass(person: HudPerson, { screen, seat }: Gathering, isAimedAt: boolean): string {
-  const isAway = screen === "lobby" && person.bot;
-  const states = [person.seat === seat && "you", isAway && "away", isAimedAt && "aimed"];
+  const states = [person.seat === seat && "you", screen === "lobby" && person.company, isAimedAt && "aimed"];
   return ["tile", ...states.filter(Boolean)].join(" ");
 }
 
@@ -98,20 +101,5 @@ function gatheringFooter({ screen, can_vote, people }: Gathering, { perform }: G
     return [element("div", "progress clock"), pictureButton("Skip", skip)];
   }
   if (screen === "verdict") return [];
-  const resize = (sign: string, name: string, size: number): Child =>
-    pictureButton(sign, {
-      name,
-      isEnabled: size >= FEWEST_PEOPLE && size <= MOST_PEOPLE,
-      press: () => perform(Deed.Invite, size),
-    });
-  const begin = { name: "Begin the evening", className: "primary wide", press: () => perform(Deed.Begin) };
-  return [
-    element(
-      "div",
-      "party",
-      resize("−", "Smaller party", people.length - 1),
-      resize("+", "Larger party", people.length + 1),
-      pictureButton("Play", begin),
-    ),
-  ];
+  return [partyRow(people, perform)];
 }
