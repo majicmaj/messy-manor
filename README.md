@@ -130,7 +130,7 @@ Packages under `game` hold no capabilities, so they cannot reach the network, fi
 - **What each chore looks like in the house:** `game/parlour/furniture.blood`, arranged from the same art as the mini-games
 - **Plants, beds, trees and other ornaments:** `game/parlour/ornaments.blood`
 - **Colours and type in the interface:** the variables at the top of `web/base.css`
-- **Walls, windows and name plaques:** `game/parlour/masonry.blood`
+- **Walls and windows:** `game/parlour/masonry.blood`
 - **People and what is drawn when:** `game/parlour/cast.blood`, `painter.blood` and `backdrop.blood`
 
 ## Limits
