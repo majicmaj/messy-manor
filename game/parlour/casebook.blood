@@ -1,0 +1,30 @@
+namespace parlour
+
+const FRESHEST_SIZE: f32 = 0.85
+const STALEST_SIZE: f32 = 0.45
+const STALE_AFTER: u32 = 60 * mystery.TICKS_PER_SECOND
+
+pub fn paint_casebook(mut canvas: easel.Canvas, guest: Guest, camera: Camera) {
+    let .Meeting { alarm, ends_at, .. } = guest.sight.phase else { return }
+    let frame = frame_casebook(guest.manor, camera)
+    canvas.frame(frame.corner, frame.scale)
+    paint_plan(mut canvas, guest.manor, false)
+    canvas.frame(easel.Spot { x: 0.0, y: 0.0 }, 1.0)
+    if alarm is .Body { room, .. } { mark_the_scene(mut canvas, guest.manor, frame, room) }
+    let began_at = ends_at - mystery.MEETING_LENGTH
+    for seat in 0..guest.sight.roster.len().to_u32() {
+        if seat == guest.sight.seat { continue }
+        let .Some(sighted) = guest.notebook.recall(seat) else { continue }
+        let age = std.num.min(began_at.saturating_sub(sighted.tick), STALE_AFTER).to_f32() / STALE_AFTER.to_f32()
+        let size = FRESHEST_SIZE + (STALEST_SIZE - FRESHEST_SIZE) * age
+        paint_portrait(mut canvas, seat, frame.place(spot_of(sighted.at)), size)
+    }
+}
+
+priv fn mark_the_scene(mut canvas: easel.Canvas, manor: house.House, frame: MapFrame, room: house.Room) {
+    for area in manor.areas {
+        if area.room != room { continue }
+        pastimes.paint_ornament(mut canvas, .Splat, frame.place(patch_of(area).center), 0.9, 0.0, 0)
+        return
+    }
+}

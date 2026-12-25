@@ -1,4 +1,5 @@
 const GUEST_ENTRY = "manor-guest";
+const NAME_ENTRY = "manor-name";
 const ROOM_ENTRY = "manor-room";
 const ROOM_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ";
 const ROOM_LENGTH = 4;
@@ -9,6 +10,14 @@ export function guestKey(): string {
   const [fresh = 1n] = crypto.getRandomValues(new BigUint64Array(1));
   localStorage.setItem(GUEST_ENTRY, String(fresh));
   return String(fresh);
+}
+
+export function guestName(): string {
+  return localStorage.getItem(NAME_ENTRY) ?? "";
+}
+
+export function rememberName(name: string): void {
+  localStorage.setItem(NAME_ENTRY, name.trim());
 }
 
 export function inventRoomCode(): string {

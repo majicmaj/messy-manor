@@ -1,41 +1,34 @@
 export type Screen = "lobby" | "roaming" | "meeting" | "verdict" | "over";
-
-export interface HudChore {
-  hint: string;
-  room: string;
-  steps_done: number;
-  step_count: number;
-}
+export type Headline = "" | "bell" | "body" | "nobody" | "guilty" | "innocent" | "household" | "murderers";
 
 export interface HudPerson {
   seat: number;
-  name: string;
-  color: number;
   dead: boolean;
   voted: boolean;
   votes: number;
   murderer: boolean;
-  seen: string;
   bot: boolean;
 }
 
 export interface Hud {
   screen: Screen;
-  title: string;
-  subtitle: string;
-  alert: string;
+  headline: Headline;
+  news: number[];
+  peril: "" | "dark" | "fire";
+  peril_seconds: number;
   seat: number;
   murderer: boolean;
   alive: boolean;
   tidiness: number;
   hiding: boolean;
-  chores: HudChore[];
-  use_label: string;
+  chores_done: number;
+  chores_total: number;
+  opportunity: "" | "work" | "bell" | "panel";
   can_report: boolean;
   can_strike: boolean;
   strike_seconds: number;
   can_sabotage: boolean;
   can_vote: boolean;
-  seconds_left: number;
+  time_left: number;
   people: HudPerson[];
 }

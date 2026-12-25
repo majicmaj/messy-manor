@@ -1,0 +1,42 @@
+namespace parlour
+
+const PICTURES_ACROSS: u32 = 8
+const PICTURE_SIZE: f32 = 2.0
+
+@derive(Copy)
+priv struct Picture {
+    pub look: pastimes.Look
+    pub size: f32
+    pub turn: f32 = 0.0
+}
+
+const ICON_PICTURES: [Picture; 11] = [
+    Picture { look: .Hand, size: 1.0 },
+    Picture { look: .Bell, size: 1.15 },
+    Picture { look: .Panel, size: 1.4, turn: 0.07 },
+    Picture { look: .Splat, size: 0.8 },
+    Picture { look: .Knife, size: 0.9, turn: 0.6 },
+    Picture { look: .Flame, size: 0.75 },
+    Picture { look: .Bulb, size: 1.05 },
+    Picture { look: .Door, size: 1.05 },
+    Picture { look: .Broom, size: 0.95, turn: 0.4 },
+    Picture { look: .Envelope, size: 1.05 },
+    Picture { look: .Duck, size: 0.75 },
+]
+
+pub fn paint_pictures(mut canvas: easel.Canvas) {
+    let portraits = PEOPLE_COLORS.len().to_u32()
+    for seat in 0..portraits { paint_portrait(mut canvas, seat, picture_spot(seat).moved(0.0, 0.2), 1.02) }
+    for index in 0..ICON_PICTURES.len().to_u32() {
+        let picture = ICON_PICTURES[index]
+        let at = picture_spot(portraits + index)
+        pastimes.paint_ornament(mut canvas, picture.look, at, picture.size, picture.turn, 0)
+        if picture.look == .Splat { pastimes.paint_ornament(mut canvas, .Badge, at, 1.3, 0.0, 0) }
+    }
+}
+
+priv fn picture_spot(index: u32) -> easel.Spot {
+    let column = (index % PICTURES_ACROSS).to_f32()
+    let row = (index / PICTURES_ACROSS).to_f32()
+    easel.Spot { x: (column + 0.5) * PICTURE_SIZE, y: (row + 0.5) * PICTURE_SIZE }
+}

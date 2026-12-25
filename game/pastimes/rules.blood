@@ -22,6 +22,7 @@ pub struct Grip {
 pub fn Board.touch(mut board: Board, touch: Touch) {
     let grip = Grip { from: board.hand, was_down: board.is_down }
     board.is_down = touch.is_down
+    if touch.is_down { board.idle = 0 }
     board.tool_target = touch.at
     if !(board.rule is .Steer(_)) { board.hand = touch.at }
     if !grip.was_down && touch.is_down { board.held = board.item_under(touch.at) }
@@ -43,6 +44,7 @@ priv fn Board.respond(mut board: Board, grip: Grip) {
 }
 
 pub fn Board.tick(mut board: Board) {
+    board.idle += 1
     match board.rule {
         .Tap(regrows) => board.drift(regrows),
         .Pour => board.pour(),

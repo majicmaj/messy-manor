@@ -2,7 +2,6 @@ namespace parlour
 
 const PERSON_SIZE: f32 = 1.12
 const STRIDE: f32 = 5.0
-const NAME_HEIGHT: f32 = 0.42
 
 const HATS: [pastimes.Look; 12] = [
     .SunHat, .PeakedCap, .Bowler, .Turban, .TopHat, .Bow,
@@ -29,8 +28,13 @@ pub fn paint_person(mut canvas: easel.Canvas, silhouette: Silhouette, presence: 
     pastimes.paint_item(mut canvas, pastimes.Item { look: HATS[silhouette.seat], ..figure }, presence)
 }
 
-pub fn paint_name(mut canvas: easel.Canvas, silhouette: Silhouette, is_accomplice: bool) {
-    let color = if is_accomplice { ACCOMPLICE_COLOR } else { PAPER_COLOR }
-    let paint = easel.Paint.hex(color)
-    canvas.caption(silhouette.spot.moved(0.0, 0.78), NAME_HEIGHT, paint, person_label(silhouette.seat))
+pub fn paint_portrait(mut canvas: easel.Canvas, seat: u32, center: easel.Spot, size: f32) {
+    let tint = PEOPLE_COLORS[seat]
+    let figure = pastimes.Item { look: .Visitor, tint, at: center, start: center, home: center, size }
+    pastimes.paint_item(mut canvas, figure, 1.0)
+    pastimes.paint_item(mut canvas, pastimes.Item { look: HATS[seat], ..figure }, 1.0)
+}
+
+pub fn paint_accomplice_mark(mut canvas: easel.Canvas, silhouette: Silhouette) {
+    pastimes.paint_ornament(mut canvas, .Knife, silhouette.spot.moved(0.62, -0.5), 0.6, 0.5, 0)
 }

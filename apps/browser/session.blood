@@ -84,8 +84,9 @@ pub fn Session.paint(mut session: Session, seconds: f32, camera: parlour.Camera)
 }
 
 priv fn Session.paint_overlay(mut session: Session, camera: parlour.Camera) {
+    parlour.paint_casebook(mut session.overlay, session.guest, camera)
     if session.guest.sight.phase != .Roaming { return }
-    parlour.paint_emergencies(mut session.overlay, session.guest, camera)
+    parlour.paint_pointers(mut session.overlay, session.guest, camera)
     if session.tabletop is .Some(tabletop) { tabletop.paint(mut session.overlay, camera) }
     parlour.paint_map(mut session.overlay, session.guest, camera, session.touching.is_map_open)
 }

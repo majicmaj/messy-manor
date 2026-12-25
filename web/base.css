@@ -68,23 +68,6 @@ h1.danger {
   color: white;
 }
 
-ul {
-  padding: 0;
-  list-style: none;
-}
-
-.quiet {
-  color: var(--quiet);
-}
-
-span.danger {
-  color: var(--blood);
-}
-
-.hint {
-  font-size: 13px;
-}
-
 button,
 input {
   min-height: 46px;
@@ -139,21 +122,4 @@ button:disabled {
   background: #6a5a94;
   color: #2a1c4c;
   cursor: default;
-}
-
-button.plain {
-  justify-self: start;
-  min-height: 32px;
-  padding: 0;
-  border: 0;
-  background: none;
-  box-shadow: none;
-  color: var(--quiet);
-  font-size: 15px;
-}
-
-button.small {
-  min-height: 34px;
-  padding: 0 10px;
-  font-size: 15px;
 }

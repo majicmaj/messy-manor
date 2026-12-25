@@ -24,18 +24,17 @@ function explainFarewell(overlay: HTMLElement, farewell: number): void {
   overlay.replaceChildren();
   if (farewell === Farewell.HouseFull) {
     forgetRoom();
-    showNotice(overlay, "The house is full", "Every seat in this room is taken.", "Back to the gate", "/");
+    showNotice(overlay, "House full", "Back", "/");
     return;
   }
-  const detail = "This evening moved to another tab or window.";
-  showNotice(overlay, "You are playing elsewhere", detail, "Play here instead", location.href);
+  showNotice(overlay, "Open elsewhere", "Play here", location.href);
 }
 
 export function enterRoom(room: string, manor: Manor, overlay: HTMLElement, banner: Section): Promise<RoomLine> {
   history.replaceState(null, "", `/${room}`);
   manor.visit();
   const sayConnecting = (isConnecting: boolean): void =>
-    banner.show(isConnecting, () => (isConnecting ? [element("span", "", "Reconnecting…")] : []));
+    banner.show(isConnecting, () => (isConnecting ? [element("i", "spinner")] : []));
   return new Promise((resolve) => {
     const line = new RoomLine(room, {
       arrive: () => {

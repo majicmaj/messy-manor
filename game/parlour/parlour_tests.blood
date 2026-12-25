@@ -38,7 +38,7 @@ test "every gallery scene has a hud and something to paint" {
         let canvas = easel.Canvas.new()
         paint_people(mut canvas, guest, guest.eye(1.0))
         assert canvas.stroke_count() > 25
-        assert !Hud.of(guest).title.is_empty()
+        assert (Hud.of(guest).headline == "") == (guest.sight.phase is .Lobby | .Roaming)
     }
 }
 
@@ -56,6 +56,18 @@ test "the map marks chores but never people" {
     assert crowded.floats == deserted.floats && crowded.stroke_count() > 30
 }
 
+test "pictures fill their sheet and nothing in the house carries a word" {
+    let sheet = easel.Canvas.new()
+    paint_pictures(mut sheet)
+    assert sheet.stroke_count() > 100
+    let backdrop = paint_backdrop(house.House.build(8))
+    for canvas in [sheet, backdrop.floors, backdrop.walls] {
+        for index in 0..canvas.stroke_count().to_u64() {
+            assert canvas.floats[index * easel.FLOATS_PER_STROKE + 9] < 0.0
+        }
+    }
+}
+
 test "the closed map stays in the corner and the open one in the middle" {
     let camera = Camera.over(easel.Spot { x: 10.0, y: 10.0 }, 1.6)
     let manor = house.House.build(8)
@@ -71,9 +83,13 @@ test "the notebook recalls who was last seen where" {
     host.game.tick += 5 * mystery.TICKS_PER_SECOND
     host.game.call_meeting(0, .Bell)
     guest.hear(host.report_for(0))
-    let people = Hud.of(guest).people
-    assert people[4].seen == "Kitchen, 5s before"
-    assert people[1].seen == "Not seen by you"
+    assert guest.notebook.recall(1) is .None
+    let .Some(sighted) = guest.notebook.recall(4) else { assert false; return }
+    assert guest.manor.room_at(sighted.at) == .Kitchen
+    let casebook = easel.Canvas.new()
+    let camera = Camera.over(guest.eye(1.0), 1.6)
+    paint_casebook(mut casebook, guest, camera)
+    assert casebook.stroke_count() > 30
 }
 
 test "the house grows with the party" {

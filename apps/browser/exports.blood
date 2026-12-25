@@ -111,6 +111,13 @@ pub fn backdrop(handle: u64, mut header: [f32], mut floats: [f32]) -> u32 {
     total.to_u32()
 }
 
+@export("manor_pictures")
+pub fn pictures(mut floats: [f32]) -> u32 {
+    let canvas = easel.Canvas.new()
+    parlour.paint_pictures(mut canvas)
+    copy_floats(mut floats, 0, canvas.floats).to_u32()
+}
+
 @export("manor_hud")
 pub fn hud(handle: u64, mut out: [u8]) -> u32 {
     let session = std.hot.box_take<Session>(handle)

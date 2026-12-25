@@ -6,7 +6,7 @@ import { gzipSync } from "node:zlib";
 import { projectRoot, run } from "./toolchain.mjs";
 
 const DOWNLOAD_BUDGET_BYTES = 100 * 1024;
-const styleSheets = ["base.css", "panels.css"];
+const styleSheets = ["base.css", "panels.css", "status.css", "gathering.css", "motion.css"];
 const outputFolder = join(projectRoot, "dist");
 const siteFolder = join(outputFolder, "site");
 const hostFolder = join(outputFolder, "host");

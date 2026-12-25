@@ -13,7 +13,6 @@ pub const GOAL_COLOR: u32 = 0xffde2e
 pub const DANGER_COLOR: u32 = 0xff5a24
 pub const PAPER_COLOR: u32 = 0xfff4dc
 pub const INK_COLOR: u32 = 0x0f0817
-pub const ACCOMPLICE_COLOR: u32 = 0xff5a6e
 
 pub const WOODS_COLOR: u32 = 0x17595a
 pub const HEDGE_COLOR: u32 = 0x1f8a45

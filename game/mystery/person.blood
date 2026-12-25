@@ -21,10 +21,6 @@ pub fn Chore.next_fixture(chore: Chore) -> Option<house.Fixture> {
     if chore.is_done() { .None } else { .Some(chore.errand.fixture(chore.steps_done)) }
 }
 
-pub fn Chore.next_hint(chore: Chore) -> str {
-    chore.errand.hint(std.num.min(chore.steps_done, chore.errand.step_count() - 1))
-}
-
 @derive(Copy, Eq, Show, bind.Pack)
 pub enum Task { Chore { index: u32 }, Fuse, Blaze { fixture: house.Fixture } }
 

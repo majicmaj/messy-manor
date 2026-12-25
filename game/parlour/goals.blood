@@ -17,12 +17,27 @@ priv fn is_emergency(sight: mystery.View, fixture: house.Fixture) -> bool {
     false
 }
 
-pub fn paint_emergencies(mut canvas: easel.Canvas, guest: Guest, camera: Camera) {
-    if guest.sight.phase != .Roaming { return }
+pub fn paint_pointers(mut canvas: easel.Canvas, guest: Guest, camera: Camera) {
     for fixture in guest.manor.fixtures {
-        let target = spot_of(fixture.at)
-        if is_emergency(guest.sight, fixture.fixture) && !camera.contains(target) {
-            canvas.disc(camera.clamp(target), 0.4, easel.Paint.hex(DANGER_COLOR))
+        if is_emergency(guest.sight, fixture.fixture) {
+            let look: pastimes.Look = if fixture.fixture == .FuseBox { .Bulb } else { .Flame }
+            paint_pointer(mut canvas, camera, spot_of(fixture.at), look)
         }
     }
+    if nearest_goal(guest, camera.center) is .Some(goal) { paint_pointer(mut canvas, camera, goal, .Badge) }
+}
+
+priv fn nearest_goal(guest: Guest, eye: easel.Spot) -> Option<easel.Spot> {
+    let nearest: Option<easel.Spot> = .None
+    for fixture in guest.manor.fixtures {
+        if marker_color(guest.sight, fixture.fixture) != .Some(GOAL_COLOR) { continue }
+        let goal = spot_of(fixture.at)
+        if (nearest ?? goal).distance(eye) >= goal.distance(eye) { nearest = .Some(goal) }
+    }
+    nearest
+}
+
+priv fn paint_pointer(mut canvas: easel.Canvas, camera: Camera, target: easel.Spot, look: pastimes.Look) {
+    if camera.contains(target) { return }
+    pastimes.paint_ornament(mut canvas, look, camera.clamp(target), 1.0, 0.0, 0)
 }

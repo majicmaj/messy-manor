@@ -7,6 +7,9 @@ import { linkProgram, locateUniforms, requireContext, type Uniforms } from "./we
 
 const SHARPEST_PIXEL_RATIO = 2;
 const EVERYWHERE = 1e6;
+const PICTURE_PIXELS = 160;
+const PICTURES_ACROSS = 8;
+const PICTURES_DOWN = 3;
 
 export class Renderer {
   private readonly canvas: HTMLCanvasElement;
@@ -33,7 +36,6 @@ export class Renderer {
     this.fetchBackdrop = fetchBackdrop;
     this.gl.enable(this.gl.BLEND);
     this.gl.blendFunc(this.gl.ONE, this.gl.ONE_MINUS_SRC_ALPHA);
-    this.gl.clearColor(0.06, 0.16, 0.17, 1);
   }
 
   get aspect(): number {
@@ -48,16 +50,30 @@ export class Renderer {
     this.fitCanvas();
     const { gl, backdrop } = this;
     const strokeFloats = (frame.worldStrokes + frame.overlayStrokes) * FLOATS_PER_STROKE;
+    gl.clearColor(0.06, 0.16, 0.17, 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
     this.frameLayer.upload(frame.floats.subarray(0, strokeFloats), gl.DYNAMIC_DRAW);
-    this.useStrokes(frame);
+    this.useStrokes(frame.eyeX, frame.eyeY, frame.halfHeight);
     this.backdropLayer.draw(0, backdrop.floorStrokes);
     this.shadowLayer.draw(frame, frame.floats.subarray(strokeFloats), this.aspect);
-    this.useStrokes(frame);
+    this.useStrokes(frame.eyeX, frame.eyeY, frame.halfHeight);
     gl.uniform1f(this.uniforms.lampReach, frame.sightReach);
     this.backdropLayer.draw(backdrop.floorStrokes, backdrop.wallStrokes);
     gl.uniform1f(this.uniforms.lampReach, EVERYWHERE);
     this.frameLayer.draw(0, frame.worldStrokes + frame.overlayStrokes);
+  }
+
+  drawPictures(floats: Float32Array): string {
+    const { gl, canvas } = this;
+    canvas.width = PICTURE_PIXELS * PICTURES_ACROSS;
+    canvas.height = PICTURE_PIXELS * PICTURES_DOWN;
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    this.frameLayer.upload(floats, gl.DYNAMIC_DRAW);
+    this.useStrokes(PICTURES_ACROSS, PICTURES_DOWN, PICTURES_DOWN, PICTURES_ACROSS / PICTURES_DOWN);
+    this.frameLayer.draw(0, floats.length / FLOATS_PER_STROKE);
+    return canvas.toDataURL();
   }
 
   private moveHouse(houseSize: number): void {
@@ -66,11 +82,11 @@ export class Renderer {
     this.backdropLayer.upload(this.backdrop.floats, this.gl.STATIC_DRAW);
   }
 
-  private useStrokes(frame: Frame): void {
+  private useStrokes(eyeX: number, eyeY: number, halfHeight: number, aspect = this.aspect): void {
     const { gl, uniforms, atlasGrid } = this;
     gl.useProgram(this.strokeProgram);
-    gl.uniform2f(uniforms.eye, frame.eyeX, frame.eyeY);
-    gl.uniform2f(uniforms.halfView, frame.halfHeight * this.aspect, frame.halfHeight);
+    gl.uniform2f(uniforms.eye, eyeX, eyeY);
+    gl.uniform2f(uniforms.halfView, halfHeight * aspect, halfHeight);
     gl.uniform2f(uniforms.atlasGrid, atlasGrid.columns, atlasGrid.rows);
     gl.uniform1f(uniforms.lampReach, EVERYWHERE);
   }

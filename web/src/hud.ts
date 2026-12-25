@@ -1,40 +1,74 @@
 import { Section } from "./dom.ts";
-import type { Party } from "./visiting.ts";
+import { buildGathering } from "./gathering.ts";
 import type { Hud } from "./hud-model.ts";
-import { buildActions, buildGathering, buildNotes, type Perform } from "./hud-sections.ts";
+import { buildActions, buildSplash, buildStatus, type Perform } from "./hud-sections.ts";
+import { buildParade, deservesParade } from "./parade.ts";
+import type { Party } from "./visiting.ts";
 
 export class HudView {
-  private readonly notes: Section;
+  private readonly splash: Section;
+  private readonly parade: Section;
+  private readonly status: Section;
   private readonly actions: Section;
   private readonly gathering: Section;
   private readonly party: Party | null;
   private readonly perform: Perform;
+  private aimedAt: number | null = null;
 
   constructor(root: HTMLElement, party: Party | null, perform: Perform) {
     this.party = party;
     this.perform = perform;
-    this.notes = new Section(root, "notes");
+    this.splash = new Section(root, "splash");
+    this.parade = new Section(root, "parade");
+    this.status = new Section(root, "status");
     this.actions = new Section(root, "actions");
     this.gathering = new Section(root, "gathering card");
   }
 
   show(hud: Hud): void {
-    const { screen, title, subtitle, seat, murderer, alive, alert, chores, people, can_vote } = hud;
-    const { use_label, can_report, can_strike, can_sabotage, hiding } = hud;
-    const { party, perform } = this;
+    if (!hud.can_vote) this.aimedAt = null;
+    this.status.setVariable("--share", `${hud.tidiness}%`);
+    this.status.setVariable("--seconds", hud.peril_seconds > 0 ? `"${hud.peril_seconds}"` : '""');
+    this.actions.setVariable("--strike-wait", hud.strike_seconds > 0 ? `"${hud.strike_seconds}"` : '""');
+    this.gathering.setVariable("--share", `${hud.time_left}%`);
+    this.introduce(hud);
+    this.showRoaming(hud);
+    this.showGathering(hud);
+  }
+
+  private introduce({ screen, seat, murderer, alive }: Hud): void {
+    if (screen === "roaming") {
+      this.splash.show({ seat, murderer, alive }, buildSplash);
+      this.parade.show(deservesParade(), buildParade);
+    }
+    if (screen === "lobby" || screen === "over") {
+      this.splash.show(null, buildSplash);
+      this.parade.show(false, buildParade);
+    }
+  }
+
+  private showRoaming(hud: Hud): void {
+    const { screen, chores_done, chores_total, peril, murderer, alive, opportunity } = hud;
+    const { can_report, can_strike, can_sabotage, hiding } = hud;
     const isRoaming = screen === "roaming";
-    this.notes.setVariable("--progress", `${hud.tidiness}%`);
-    this.actions.setVariable("--strike-wait", hud.strike_seconds > 0 ? `"${hud.strike_seconds}"` : '"Q"');
-    this.gathering.setVariable("--countdown", `"${hud.seconds_left} seconds"`);
-    this.notes.show(isRoaming ? { title, subtitle, chores, murderer, alert } : null, (content) =>
-      buildNotes(content, party),
+    this.status.show(isRoaming ? { chores_done, chores_total, peril } : null, (content) =>
+      buildStatus(content, this.party),
     );
-    this.actions.show(
-      isRoaming ? { murderer, alive, use_label, can_report, can_strike, can_sabotage, hiding } : null,
-      (content) => buildActions(content, perform),
-    );
-    this.gathering.show(isRoaming ? null : { screen, title, subtitle, seat, people, can_vote }, (content) =>
-      buildGathering(content, perform, party),
+    const abilities = { murderer, alive, opportunity, can_report, can_strike, can_sabotage, hiding };
+    this.actions.show(isRoaming ? abilities : null, (content) => buildActions(content, this.perform));
+  }
+
+  private showGathering(hud: Hud): void {
+    const { screen, headline, news, seat, people, can_vote } = hud;
+    const { aimedAt, party, perform } = this;
+    const aim = (target: number): void => {
+      this.aimedAt = target;
+      this.showGathering(hud);
+    };
+    this.gathering.mark(screen);
+    this.gathering.show(
+      screen === "roaming" ? null : { screen, headline, news, seat, people, can_vote, aimedAt },
+      (content) => buildGathering(content, { party, perform, aim }),
     );
   }
 }

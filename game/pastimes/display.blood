@@ -89,6 +89,7 @@ pub fn paint_item(mut canvas: easel.Canvas, item: Item, alpha: f32) {
     paint_shapes(mut canvas, item, SHAPES, alpha)
     paint_shapes(mut canvas, item, FITTINGS, alpha)
     paint_shapes(mut canvas, item, COSTUMES, alpha)
+    paint_shapes(mut canvas, item, ICONS, alpha)
 }
 
 priv fn paint_shapes(mut canvas: easel.Canvas, item: Item, shapes: [Shape], alpha: f32) {

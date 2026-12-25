@@ -148,6 +148,10 @@ export class Manor {
     return { floorStrokes, wallStrokes, floats: this.floats(length) };
   }
 
+  pictures(): Float32Array {
+    return this.floats(this.exports.manor_pictures(this.floatAddress, FLOAT_CAPACITY));
+  }
+
   freshHud(): Hud | null {
     const length = this.exports.manor_hud(this.handle, this.byteAddress, BYTE_CAPACITY);
     return length === 0 ? null : (this.json(length) as Hud);

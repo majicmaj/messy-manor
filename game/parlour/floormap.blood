@@ -1,8 +1,7 @@
 namespace parlour
 
 const MAP_MARGIN: f32 = 0.05
-const CHORE_LIST_WIDTH: f32 = 6.6
-const LABEL_HEIGHT: f32 = 1.6
+const LABEL_HEIGHT: f32 = 1.7
 
 @derive(Copy)
 pub struct MapFrame {
@@ -15,19 +14,34 @@ pub struct MapFrame {
 pub fn frame_map(manor: house.House, camera: Camera, is_open: bool) -> MapFrame {
     let columns = manor.columns.to_f32()
     let rows = manor.rows.to_f32()
-    let is_wide = camera.half_width > camera.half_height
-    let list_width: f32 = if is_wide { CHORE_LIST_WIDTH } else { 0.8 }
-    let beside_list = camera.half_width * 2.0 - list_width
-    let widest = if is_open { beside_list } else { camera.half_width * 0.62 }
+    let widest = camera.half_width * if is_open { 1.85 } else { 0.62 }
     let tallest = camera.half_height * if is_open { 1.5 } else { 0.42 }
     let scale = std.f32.min(widest / columns, tallest / rows)
     let width = columns * scale
     let height = rows * scale
     let margin = camera.half_height * MAP_MARGIN
-    let centered = std.f32.max(-width / 2.0, list_width - camera.half_width)
-    let beside = if is_open { centered } else { camera.half_width - margin - width }
+    let beside = if is_open { -width / 2.0 } else { camera.half_width - margin - width }
     let above = if is_open { -height / 2.0 } else { margin - camera.half_height }
     MapFrame { corner: camera.center.moved(beside, above), width, height, scale }
+}
+
+pub fn frame_casebook(manor: house.House, camera: Camera) -> MapFrame {
+    let columns = manor.columns.to_f32()
+    let rows = manor.rows.to_f32()
+    let is_wide = camera.half_width > camera.half_height
+    let widest = camera.half_width * if is_wide { 0.88 } else { 1.8 }
+    let tallest = camera.half_height * if is_wide { 1.6 } else { 0.72 }
+    let scale = std.f32.min(widest / columns, tallest / rows)
+    let width = columns * scale
+    let height = rows * scale
+    let beside = if is_wide { -camera.half_width / 2.0 } else { 0.0 }
+    let above = if is_wide { 0.0 } else { -camera.half_height * 0.57 }
+    let corner = camera.center.moved(beside - width / 2.0, above - height / 2.0)
+    MapFrame { corner, width, height, scale }
+}
+
+pub fn MapFrame.place(frame: MapFrame, spot: easel.Spot) -> easel.Spot {
+    frame.corner.moved(spot.x * frame.scale, spot.y * frame.scale)
 }
 
 pub fn MapFrame.contains(frame: MapFrame, spot: easel.Spot) -> bool {
@@ -39,9 +53,7 @@ pub fn MapFrame.contains(frame: MapFrame, spot: easel.Spot) -> bool {
 pub fn paint_map(mut canvas: easel.Canvas, guest: Guest, camera: Camera, is_open: bool) {
     let frame = frame_map(guest.manor, camera, is_open)
     canvas.frame(frame.corner, frame.scale)
-    let whole = house.Area { room: .Outside, column: 0, row: 0, width: guest.manor.columns, height: guest.manor.rows }
-    patch_of(whole).inset(-0.6).paint(mut canvas, INK_COLOR, easel.PLAIN)
-    for area in guest.manor.areas { paint_room(mut canvas, area, is_open) }
+    paint_plan(mut canvas, guest.manor, is_open)
     let mark: f32 = if is_open { 1.1 } else { 2.0 }
     for fixture in guest.manor.fixtures {
         if marker_color(guest.sight, fixture.fixture) is .Some(color) {
@@ -54,9 +66,15 @@ pub fn paint_map(mut canvas: easel.Canvas, guest: Guest, camera: Camera, is_open
     canvas.frame(easel.Spot { x: 0.0, y: 0.0 }, 1.0)
 }
 
-priv fn paint_room(mut canvas: easel.Canvas, area: house.Area, is_open: bool) {
+pub fn paint_plan(mut canvas: easel.Canvas, manor: house.House, is_labelled: bool) {
+    let whole = house.Area { room: .Outside, column: 0, row: 0, width: manor.columns, height: manor.rows }
+    patch_of(whole).inset(-0.6).paint(mut canvas, INK_COLOR, easel.PLAIN)
+    for area in manor.areas { paint_room(mut canvas, area, is_labelled) }
+}
+
+priv fn paint_room(mut canvas: easel.Canvas, area: house.Area, is_labelled: bool) {
     patch_of(area).paint(mut canvas, room_paint(area.room).floor, easel.PLAIN)
-    if !is_open || area.room == .Hall { return }
+    if !is_labelled || area.room == .Hall { return }
     let middle = area.column.to_f32() + area.width.to_f32() / 2.0
     let center = easel.Spot { x: middle, y: area.row.to_f32() + area.height.to_f32() / 2.0 }
     canvas.caption(center, LABEL_HEIGHT, easel.Paint.hex(PAPER_COLOR), room_label(area.room))

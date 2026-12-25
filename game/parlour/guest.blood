@@ -69,7 +69,7 @@ pub fn Guest.hear(mut guest: Guest, move report: table.Report) {
     guest.sight = move report.sight
     let people = guest.sight.roster.len().to_u32()
     if people != guest.manor.people { guest.manor = house.House.build(people) }
-    guest.notebook.jot(guest.manor, guest.sight)
+    guest.notebook.jot(guest.sight)
     for order in guest.pending { at = guest.predict(at, order) }
     if spot_of(at).distance(spot_of(guest.now)) > SNAP_DISTANCE { guest.before = at }
     guest.now = at

@@ -10,9 +10,11 @@ const SWITCH_ROWS = [-46, 58];
 
 async function playAlone(browser, address) {
   const { page, problems } = await openPage(browser, address, viewport);
-  await page.getByRole("button", { name: "Play with bots" }).click();
+  await page.getByLabel("Name").fill("mAjD");
+  await page.getByRole("button", { name: "Solo" }).click();
   await page.getByRole("button", { name: "Begin the evening" }).click();
-  await page.locator(".chores li").first().waitFor();
+  await page.locator(".pips").waitFor();
+  await page.locator(".duck").first().waitFor();
   assert.deepEqual(problems, []);
   await page.close();
 }
@@ -29,7 +31,7 @@ async function walkWithFocusedButton(browser, address) {
 
 async function mendTheFuse(browser, address) {
   const { page, problems } = await openPage(browser, `${address}/?scene=fuse`, viewport);
-  const alert = page.getByText("The lights are out.", { exact: false });
+  const alert = page.locator(".peril");
   await alert.waitFor();
   await page.waitForTimeout(MENDING_MILLISECONDS);
   for (const across of SWITCH_COLUMNS) {
@@ -50,7 +52,7 @@ async function arriveDuringADeploy(browser, address) {
   );
   await page.goto(address);
   await page.waitForEvent("load");
-  await page.getByRole("button", { name: "Play with bots" }).click();
+  await page.getByRole("button", { name: "Solo" }).click();
   await page.getByRole("button", { name: "Begin the evening" }).waitFor();
   assert.equal(visits, 2);
   await context.close();
@@ -62,9 +64,9 @@ async function openPhone(browser, address) {
 }
 
 async function shareTheLink(page) {
-  await page.getByRole("button", { name: "Host a game with friends" }).click();
+  await page.getByRole("button", { name: "Host" }).click();
   await page.getByRole("button", { name: "Copy link" }).click();
-  await page.getByRole("button", { name: "Copied" }).waitFor();
+  await page.locator("[data-outcome=sent]").waitFor();
   return page.evaluate(() => navigator.clipboard.readText());
 }
 
@@ -73,12 +75,12 @@ async function playTogether(browser, address) {
   const link = await shareTheLink(host.page);
   assert.match(link, /\/[A-Z]{4}$/);
   const friend = await openPhone(browser, link);
-  await friend.page.getByText("Major Moss (you)").waitFor();
-  await host.page.locator(".people li", { hasText: "Major Moss" }).getByText("here").waitFor();
+  await friend.page.locator(".tile.you[aria-label='Guest 2']").waitFor();
+  await host.page.locator(".tile:not(.away)[aria-label='Guest 2']").waitFor();
   await host.page.getByRole("button", { name: "Larger party" }).click();
-  await friend.page.getByText("9 people").waitFor();
+  await friend.page.locator(".tile").nth(8).waitFor();
   await host.page.getByRole("button", { name: "Begin the evening" }).click();
-  await friend.page.locator(".chores li").first().waitFor();
+  await friend.page.locator(".pips").waitFor();
   await dropTheLine(friend);
   await comeBack(friend, address, link);
   await playInAnotherTab(friend, link);
@@ -87,16 +89,16 @@ async function playTogether(browser, address) {
 
 async function dropTheLine({ page }) {
   await page.evaluate(() => window.roomSockets.forEach((socket) => socket.close()));
-  await page.getByText("Reconnecting").waitFor();
-  await page.getByText("Reconnecting").waitFor({ state: "detached" });
+  await page.locator(".spinner").waitFor();
+  await page.locator(".spinner").waitFor({ state: "detached" });
 }
 
 async function comeBack({ page }, address, link) {
-  const chores = await page.locator(".chores").textContent();
+  const chores = await page.locator(".pips").innerHTML();
   for (const doorway of [address, link]) {
     await page.goto(doorway);
-    await page.locator(".chores li").first().waitFor();
-    assert.equal(await page.locator(".chores").textContent(), chores);
+    await page.locator(".pips").waitFor();
+    assert.equal(await page.locator(".pips").innerHTML(), chores);
     assert.equal(page.url(), link);
   }
 }
@@ -104,23 +106,23 @@ async function comeBack({ page }, address, link) {
 async function playInAnotherTab({ page, context }, link) {
   const other = await context.newPage();
   await other.goto(link);
-  await other.locator(".chores li").first().waitFor();
-  await page.getByText("You are playing elsewhere").waitFor();
+  await other.locator(".pips").waitFor();
+  await page.getByText("Open elsewhere").waitFor();
   await other.getByRole("button", { name: "Leave the manor" }).click();
-  await other.getByRole("button", { name: "Host a game with friends" }).waitFor();
+  await other.getByRole("button", { name: "Host" }).waitFor();
 }
 
 async function surviveARestart(browser, server) {
   const { page } = await openPhone(browser, `${server.address}/STAY`);
   await page.getByRole("button", { name: "Begin the evening" }).click();
-  await page.locator(".chores li").first().waitFor();
-  const chores = await page.locator(".chores").textContent();
+  await page.locator(".pips").waitFor();
+  const chores = await page.locator(".pips").innerHTML();
   await page.waitForTimeout(KEEPSAKE_MILLISECONDS);
   await server.close();
-  await page.getByText("Reconnecting").waitFor();
+  await page.locator(".spinner").waitFor();
   const reopened = await openServer(PORT, { keepsRooms: true });
-  await page.getByText("Reconnecting").waitFor({ state: "detached" });
-  assert.equal(await page.locator(".chores").textContent(), chores);
+  await page.locator(".spinner").waitFor({ state: "detached" });
+  assert.equal(await page.locator(".pips").innerHTML(), chores);
   return reopened;
 }
 

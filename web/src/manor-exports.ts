@@ -29,6 +29,7 @@ export interface ManorExports {
     floatCapacity: number,
   ): number;
   manor_backdrop(handle: bigint, header: number, headerCapacity: number, floats: number, floatCapacity: number): number;
+  manor_pictures(floats: number, floatCapacity: number): number;
   manor_hud(handle: bigint, out: number, capacity: number): number;
   manor_labels(out: number, capacity: number): number;
 }

@@ -1,0 +1,154 @@
+.banner {
+  position: absolute;
+  top: var(--edge);
+  left: 50%;
+  z-index: 1;
+}
+
+.spinner {
+  display: block;
+  width: 40px;
+  height: 40px;
+  border: 7px dotted var(--gold);
+  border-radius: 50%;
+  animation: spin 1.5s linear infinite;
+}
+
+.status {
+  position: absolute;
+  top: var(--edge);
+  left: var(--edge);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+  max-width: 60vw;
+}
+
+.leave {
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+}
+
+.leave .picture {
+  width: 32px;
+  height: 32px;
+}
+
+.gathering .leave {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+}
+
+.tidiness {
+  display: grid;
+  grid-template-columns: auto min(32vw, 170px);
+  gap: 5px 4px;
+  align-items: center;
+}
+
+.tidiness .picture {
+  grid-row: span 2;
+}
+
+.progress {
+  height: 16px;
+  overflow: hidden;
+  border: var(--outline);
+  border-radius: 8px;
+  background: #3a2a6c;
+}
+
+.progress::after {
+  display: block;
+  width: var(--share, 0%);
+  height: 100%;
+  background: var(--gold);
+  content: "";
+  transition: width 1s linear;
+}
+
+.pips,
+.votes {
+  display: flex;
+  gap: 4px;
+}
+
+.pips i,
+.votes i {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: #3a2a6c;
+}
+
+.pips .done {
+  background: #5cc83c;
+}
+
+.peril {
+  display: flex;
+  align-items: center;
+  padding: 0 8px 0 4px;
+  border: var(--outline);
+  border-radius: 10px;
+  background: var(--blood);
+  animation: throb 0.6s ease-in-out infinite alternate;
+}
+
+.peril::after {
+  color: white;
+  font: var(--shout);
+  content: var(--seconds);
+}
+
+.actions {
+  position: absolute;
+  right: var(--edge);
+  bottom: var(--edge);
+  display: flex;
+  flex-wrap: wrap-reverse;
+  flex-direction: row-reverse;
+  gap: 10px;
+  max-width: 210px;
+}
+
+.actions button {
+  width: 62px;
+  height: 62px;
+}
+
+.actions button:disabled:not(.strike) {
+  visibility: hidden;
+}
+
+.strike:disabled .picture {
+  opacity: 0.35;
+}
+
+.strike::before {
+  position: absolute;
+  z-index: 1;
+  color: white;
+  font-size: 26px;
+  -webkit-text-stroke: 5px var(--ink);
+  paint-order: stroke fill;
+  content: var(--strike-wait);
+}
+
+@media (hover: hover) {
+  .actions button::after {
+    position: absolute;
+    right: -7px;
+    bottom: -7px;
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: var(--ink);
+    color: white;
+    font-size: 13px;
+    content: attr(data-key);
+  }
+}

@@ -7,8 +7,8 @@ pub enum Look {
     Match, Photo, Bottle, Duck, Weed, Fish, Tank, Arrow, Linen,
     Pot, Block, Chest, Fork, Knife, Spoon, Tray, Dish, Switch,
     Flame, Hob, Drape, Bell, Basin, Fuses, Shelf, Coop, Tub, Table,
-    Panel, Bed, Sofa, Tree, Flower, Window, Sconce, Clock, Plaque, Piano, Candles, Barrel, Chair,
-    Bookcase, Spectre, Badge, Splat,
+    Panel, Bed, Sofa, Tree, Flower, Window, Sconce, Clock, Piano, Candles, Barrel, Chair,
+    Bookcase, Spectre, Hand, Bulb, Door, Broom, Envelope, Badge, Splat,
     Visitor, Fallen, SunHat, PeakedCap, Bowler, Turban, TopHat, Bow,
     CaptainCap, Bonnet, ClericHat, Boater, Topee, Tiara,
 }

@@ -1,0 +1,103 @@
+.splash {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  transform: translate(-50%, -50%);
+  animation: vanish 3.6s ease-in forwards;
+}
+
+.splash h1 {
+  justify-self: center;
+  font-size: 40px;
+  transform: rotate(-4deg);
+}
+
+.lesson .picture {
+  animation: drag 1.2s ease-in-out infinite alternate;
+}
+
+.parade {
+  position: absolute;
+  bottom: 22%;
+  left: 0;
+}
+
+.duck {
+  position: absolute;
+  animation: march 9s linear calc(var(--place) * 0.6s) both;
+}
+
+.duck .picture {
+  width: 58px;
+  height: 58px;
+  animation: waddle 0.28s ease-in-out infinite alternate;
+}
+
+.duck:first-child .picture {
+  width: 92px;
+  height: 92px;
+  margin-top: -32px;
+}
+
+@keyframes march {
+  from {
+    transform: translateX(-110px);
+  }
+
+  to {
+    visibility: hidden;
+    transform: translateX(105vw);
+  }
+}
+
+@keyframes waddle {
+  from {
+    transform: rotate(-11deg);
+  }
+
+  to {
+    transform: translateY(-7px) rotate(11deg);
+  }
+}
+
+@keyframes vanish {
+  0% {
+    opacity: 0;
+    scale: 1.5;
+  }
+
+  8%,
+  85% {
+    opacity: 1;
+    scale: 1;
+  }
+
+  100% {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+
+@keyframes drag {
+  from {
+    transform: translateX(-34px);
+  }
+
+  to {
+    transform: translateX(34px);
+  }
+}
+
+@keyframes throb {
+  to {
+    transform: scale(1.1);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}

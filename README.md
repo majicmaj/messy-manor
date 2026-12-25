@@ -123,6 +123,8 @@ Packages under `game` hold no capabilities, so they cannot reach the network, fi
 - **Furniture:** `game/house/fixtures.blood`
 - **Chores:** a row in `STEPS` in `game/mystery/errands.blood`, plus a row in `game/pastimes/plans.blood`
 - **The comic style itself:** `web/src/stroke-shaders.ts`. It draws the ink outlines, shading, wood, marble, carpet and wallpaper on the GPU, so new art is only a few numbers and nothing is downloaded as a picture
+- **Icons and portraits in the interface:** `game/parlour/pictures.blood`, drawn once at the start from the same art
+- **The hand that shows how a mini-game works:** `game/pastimes/coaching.blood`
 - **Mini-game art:** `game/pastimes/shapes.blood`, a table of rounded shapes for each object. `fittings.blood` holds the furniture and `costumes.blood` the people and their hats
 - **Floors, rugs and colours in the house:** `game/parlour/theme.blood`, with one row for each room
 - **What each chore looks like in the house:** `game/parlour/furniture.blood`, arranged from the same art as the mini-games

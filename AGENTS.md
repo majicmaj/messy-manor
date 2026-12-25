@@ -1,6 +1,7 @@
 # Working on Messy Manor
 
 - Run `pnpm check` before you finish. Run `pnpm check rules` while you work on Blood code.
+- Say it with a picture. Room names on the open map are the only words drawn in the house. The page uses one word at most.
 - Write no comments. Rename or split until the code explains itself.
 - Never raise a limit in `tools/quality/limits.mjs` to make a change pass.
 - Put rules in `game`. Keep `web` to input, WebGL and DOM.

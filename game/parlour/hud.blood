@@ -1,124 +1,108 @@
 namespace parlour
 
-@derive(Eq, Show, std.Json)
-pub struct HudChore {
-    pub hint: str
-    pub room: str
-    pub steps_done: u32
-    pub step_count: u32
-}
-
-@derive(Eq, Show, std.Json)
+@derive(Copy, Eq, Show, std.Json)
 pub struct HudPerson {
     pub seat: u32
-    pub name: str
-    pub color: u32
     pub dead: bool
     pub voted: bool
     pub votes: u32
     pub murderer: bool
-    pub seen: str
     pub bot: bool
 }
 
 @derive(Eq, Show, std.Json)
 pub struct Hud {
     pub screen: str
-    pub title: str
-    pub subtitle: str
-    pub alert: str
+    pub headline: str
+    pub news: Vec<u32>
+    pub peril: str
+    pub peril_seconds: u32
     pub seat: u32
     pub murderer: bool
     pub alive: bool
     pub tidiness: u32
     pub hiding: bool
-    pub chores: Vec<HudChore>
-    pub use_label: str
+    pub chores_done: u32
+    pub chores_total: u32
+    pub opportunity: str
     pub can_report: bool
     pub can_strike: bool
     pub strike_seconds: u32
     pub can_sabotage: bool
     pub can_vote: bool
-    pub seconds_left: u32
+    pub time_left: u32
     pub people: Vec<HudPerson>
 }
 
 pub fn Hud.of(guest: Guest) -> Hud {
     let sight = guest.sight
-    let manor = guest.manor
-    let (title, subtitle) = announce(sight)
     Hud {
         screen: screen_name(sight.phase),
-        title,
-        subtitle,
-        alert: raise_alert(sight),
+        headline: headline(sight),
+        news: people_in_the_news(sight),
+        peril: name_peril(sight),
+        peril_seconds: peril_seconds(sight),
         seat: sight.seat,
         murderer: sight.role == .Murderer,
         alive: sight.alive,
         tidiness: sight.tidiness,
         hiding: sight.hiding,
-        chores: [describe_chore(chore, manor) for chore in sight.chores],
-        use_label: use_label(sight),
+        chores_done: count_finished(sight.chores),
+        chores_total: sight.chores.len().to_u32(),
+        opportunity: name_opportunity(sight),
         can_report: sight.reportable is .Some(_),
         can_strike: sight.strike_target is .Some(_),
         strike_seconds: seconds_in(sight.strike_rest),
         can_sabotage: sight.can_sabotage,
         can_vote: sight.phase is .Meeting { .. } && sight.alive && !sight.roster[sight.seat].voted,
-        seconds_left: seconds_left(sight),
+        time_left: time_left(sight),
         people: [describe_person(guest, seat) for seat in 0..sight.roster.len().to_u32()],
     }
 }
 
 pub fn seconds_in(ticks: u32) -> u32 { (ticks + mystery.TICKS_PER_SECOND - 1) / mystery.TICKS_PER_SECOND }
 
-priv fn seconds_left(sight: mystery.View) -> u32 {
+priv fn time_left(sight: mystery.View) -> u32 {
     match sight.phase {
-        .Meeting { ends_at, .. } => seconds_in(ends_at.saturating_sub(sight.tick)),
-        .Verdict { ends_at, .. } => seconds_in(ends_at.saturating_sub(sight.tick)),
-        .Lobby | .Roaming | .Over(_) => 0,
+        .Meeting { ends_at, .. } => {
+            let seconds = seconds_in(ends_at.saturating_sub(sight.tick))
+            seconds * 100 / seconds_in(mystery.MEETING_LENGTH)
+        },
+        .Lobby | .Roaming | .Verdict { .. } | .Over(_) => 0,
     }
 }
 
-priv fn describe_chore(chore: mystery.Chore, manor: house.House) -> HudChore {
-    let fixture = chore.next_fixture()
-    HudChore {
-        hint: chore.next_hint(),
-        room: if fixture is .Some(place) { manor.spot_of(place).room.label() } else { "" },
-        steps_done: chore.steps_done,
-        step_count: chore.errand.step_count(),
+priv fn peril_seconds(sight: mystery.View) -> u32 {
+    if sight.blazes.is_empty() { return 0 }
+    seconds_in(sight.fire_ends_at.saturating_sub(sight.tick))
+}
+
+priv fn count_finished(chores: Vec<mystery.Chore>) -> u32 {
+    let finished: u32 = 0
+    for chore in chores {
+        if chore.next_fixture() is .None { finished += 1 }
     }
+    finished
 }
 
 priv fn describe_person(guest: Guest, seat: u32) -> HudPerson {
     let entry = guest.sight.roster[seat]
     HudPerson {
         seat,
-        name: mystery.NAMES[seat].clone(),
-        color: PEOPLE_COLORS[seat],
         dead: entry.known_dead,
         voted: entry.voted,
         votes: entry.votes,
         murderer: entry.known_murderer,
-        seen: guest.notebook.recall(guest.sight, seat),
         bot: guest.bots.get(seat.to_u64()) ?? true,
     }
 }
 
-priv fn use_label(sight: mystery.View) -> str {
+priv fn name_opportunity(sight: mystery.View) -> str {
     if sight.doing is .Some(_) { return "" }
     match sight.opportunity {
         .Nothing => "",
-        .Work(task) => task_name(sight, task),
-        .RingBell => "Ring the bell",
-        .HideBehind(_) => "Slip behind the panel",
-        .ClimbOut => "Climb out",
-    }
-}
-
-priv fn task_name(sight: mystery.View, task: mystery.Task) -> str {
-    match task {
-        .Chore(index) => sight.chores[index].next_hint(),
-        .Fuse => "Mend the fuse",
-        .Blaze(_) => "Fight the fire",
+        .Work(_) => "work",
+        .RingBell => "bell",
+        .HideBehind(_) | .ClimbOut => "panel",
     }
 }

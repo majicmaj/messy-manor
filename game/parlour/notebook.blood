@@ -2,7 +2,7 @@ namespace parlour
 
 @derive(Copy, Eq, Show)
 pub struct Sighted {
-    pub room: house.Room
+    pub at: house.Point
     pub tick: u32
 }
 
@@ -10,24 +10,17 @@ pub struct Notebook { priv pages: Vec<Option<Sighted>> }
 
 pub fn Notebook.blank() -> Notebook { Notebook { pages: [] } }
 
-pub fn Notebook.jot(mut notebook: Notebook, manor: house.House, sight: mystery.View) {
+pub fn Notebook.jot(mut notebook: Notebook, sight: mystery.View) {
     if sight.phase is .Lobby | .Over(_) { notebook.pages.clear() }
     if sight.phase != .Roaming { return }
     while notebook.pages.len() < sight.roster.len() { notebook.pages.push(.None) }
     for person in sight.people {
         if person.alive {
-            notebook.pages[person.seat] = .Some(Sighted { room: manor.room_at(person.at), tick: sight.tick })
+            notebook.pages[person.seat] = .Some(Sighted { at: person.at, tick: sight.tick })
         }
     }
 }
 
-pub fn Notebook.recall(notebook: Notebook, sight: mystery.View, seat: u32) -> str {
-    let .Meeting { ends_at, .. } = sight.phase else { return "" }
-    if seat == sight.seat { return "" }
-    let page = notebook.pages.get_cloned(seat.to_u64()) ?? Option<Sighted>.None
-    let .Some(sighted) = page else { return "Not seen by you" }
-    let began_at = ends_at - mystery.MEETING_LENGTH
-    let seconds = began_at.saturating_sub(sighted.tick) / mystery.TICKS_PER_SECOND
-    if seconds == 0 { return "${sighted.room.label()}, just now" }
-    "${sighted.room.label()}, ${seconds}s before"
+pub fn Notebook.recall(notebook: Notebook, seat: u32) -> Option<Sighted> {
+    notebook.pages.get_cloned(seat.to_u64()) ?? Option<Sighted>.None
 }

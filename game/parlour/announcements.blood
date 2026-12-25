@@ -10,53 +10,30 @@ pub fn screen_name(phase: mystery.Phase) -> str {
     }
 }
 
-pub fn announce(sight: mystery.View) -> (str, str) {
+pub fn headline(sight: mystery.View) -> str {
     match sight.phase {
-        .Lobby => ("Messy Manor", "One filthy house, and somebody is not here to clean."),
-        .Roaming => announce_role(sight),
-        .Meeting { caller, alarm, .. } => announce_meeting(caller, alarm),
-        .Verdict { banished, .. } => announce_verdict(sight, banished),
-        .Over(winner) => announce_winner(winner),
+        .Lobby | .Roaming => "",
+        .Meeting { alarm, .. } => if alarm == .Bell { "bell" } else { "body" },
+        .Verdict { banished, .. } => name_verdict(sight, banished),
+        .Over(winner) => if winner == .Household { "household" } else { "murderers" },
     }
 }
 
-priv fn announce_role(sight: mystery.View) -> (str, str) {
-    if !sight.alive { return ("You are a ghost", "Drift through the walls. The chores, regrettably, remain.") }
-    match sight.role {
-        .Guest => ("You are a guest", "Tidy the manor. Trust nobody."),
-        .Murderer => ("You are the murderer", "Look busy. Strike when nobody is watching."),
+priv fn name_verdict(sight: mystery.View, banished: Option<u32>) -> str {
+    let .Some(seat) = banished else { return "nobody" }
+    if sight.roster[seat].known_murderer { "guilty" } else { "innocent" }
+}
+
+pub fn people_in_the_news(sight: mystery.View) -> Vec<u32> {
+    match sight.phase {
+        .Meeting { caller, alarm, .. } => if alarm is .Body { victim, .. } { [caller, victim] } else { [caller] },
+        .Verdict { banished, .. } => if banished is .Some(seat) { [seat] } else { [] },
+        .Lobby | .Roaming | .Over(_) => [],
     }
 }
 
-pub fn raise_alert(sight: mystery.View) -> str {
+pub fn name_peril(sight: mystery.View) -> str {
     if sight.phase != .Roaming { return "" }
-    if sight.blackout { return "The lights are out. Mend the fuse box in the Cellar." }
-    if sight.blazes.is_empty() { return "" }
-    let seconds = seconds_in(sight.fire_ends_at.saturating_sub(sight.tick))
-    if sight.blazes.len() > 1 { return "The fire has spread! The manor falls in $seconds." }
-    let place = if sight.blazes[0] == .Stove { "Kitchen" } else { "Foyer" }
-    "Fire in the $place! It gets worse in $seconds."
-}
-
-priv fn announce_meeting(caller: u32, alarm: mystery.Alarm) -> (str, str) {
-    let name = mystery.NAMES[caller]
-    match alarm {
-        .Bell => ("Everyone to the foyer", "$name rang the bell."),
-        .Body { victim, room } => {
-            ("A body!", "$name found ${mystery.NAMES[victim]} dead in the ${room.label()}.")
-        },
-    }
-}
-
-priv fn announce_verdict(sight: mystery.View, banished: Option<u32>) -> (str, str) {
-    let .Some(seat) = banished else { return ("Nobody was banished", "The household could not agree.") }
-    let title = "${mystery.NAMES[seat]} was banished"
-    if sight.roster[seat].known_murderer { (title, "They were the murderer.") } else { (title, "They were innocent.") }
-}
-
-priv fn announce_winner(winner: mystery.Winner) -> (str, str) {
-    match winner {
-        .Household => ("The household prevails", "Justice, and a spotless parlour."),
-        .Murderers => ("The murderer prevails", "And the washing-up is still not done."),
-    }
+    if !sight.blazes.is_empty() { return "fire" }
+    if sight.blackout { "dark" } else { "" }
 }

@@ -6,34 +6,34 @@ pub enum Errand {
     Ducks, Mirror, Fish, Folding, Plants, Toys, Table, Armour, Trunks,
 }
 
+@derive(Copy)
 pub struct Step {
     pub errand: Errand
     pub fixture: house.Fixture
     pub seconds: u32
-    pub hint: str
 }
 
 pub const STEPS: [Step; 20] = [
-    Step { errand: .Washing, fixture: .SortingTable, seconds: 7, hint: "Sort the colours" },
-    Step { errand: .Washing, fixture: .Dryer, seconds: 6, hint: "Load the dryer" },
-    Step { errand: .Dishes, fixture: .Sink, seconds: 6, hint: "Wash the dishes" },
-    Step { errand: .Eggs, fixture: .HenHouse, seconds: 7, hint: "Put all the eggs in one basket" },
-    Step { errand: .Lawn, fixture: .Lawn, seconds: 8, hint: "Mow the lawn" },
-    Step { errand: .Books, fixture: .Bookshelf, seconds: 7, hint: "Shelve the books by height" },
-    Step { errand: .Hearth, fixture: .LogPile, seconds: 5, hint: "Fetch firewood" },
-    Step { errand: .Hearth, fixture: .Fireplace, seconds: 5, hint: "Light the fire" },
-    Step { errand: .Photos, fixture: .Photos, seconds: 5, hint: "Straighten the photos" },
-    Step { errand: .Wine, fixture: .WineRack, seconds: 5, hint: "Dust the wine bottles" },
-    Step { errand: .Ducks, fixture: .Bathtub, seconds: 7, hint: "Get the ducks in a row" },
-    Step { errand: .Mirror, fixture: .Mirror, seconds: 5, hint: "Polish the mirror" },
-    Step { errand: .Fish, fixture: .FishTank, seconds: 6, hint: "Clean the fish tank" },
-    Step { errand: .Folding, fixture: .Wardrobe, seconds: 5, hint: "Fold the laundry" },
-    Step { errand: .Plants, fixture: .Plants, seconds: 6, hint: "Water the plants" },
-    Step { errand: .Toys, fixture: .ToyBox, seconds: 6, hint: "Tidy up the toys" },
-    Step { errand: .Table, fixture: .CutleryDrawer, seconds: 7, hint: "Sort the cutlery" },
-    Step { errand: .Table, fixture: .DiningTable, seconds: 6, hint: "Set the table" },
-    Step { errand: .Armour, fixture: .Armour, seconds: 5, hint: "Polish the armour" },
-    Step { errand: .Trunks, fixture: .Trunk, seconds: 6, hint: "Pack away the heirlooms" },
+    Step { errand: .Washing, fixture: .SortingTable, seconds: 7 },
+    Step { errand: .Washing, fixture: .Dryer, seconds: 6 },
+    Step { errand: .Dishes, fixture: .Sink, seconds: 6 },
+    Step { errand: .Eggs, fixture: .HenHouse, seconds: 7 },
+    Step { errand: .Lawn, fixture: .Lawn, seconds: 8 },
+    Step { errand: .Books, fixture: .Bookshelf, seconds: 7 },
+    Step { errand: .Hearth, fixture: .LogPile, seconds: 5 },
+    Step { errand: .Hearth, fixture: .Fireplace, seconds: 5 },
+    Step { errand: .Photos, fixture: .Photos, seconds: 5 },
+    Step { errand: .Wine, fixture: .WineRack, seconds: 5 },
+    Step { errand: .Ducks, fixture: .Bathtub, seconds: 7 },
+    Step { errand: .Mirror, fixture: .Mirror, seconds: 5 },
+    Step { errand: .Fish, fixture: .FishTank, seconds: 6 },
+    Step { errand: .Folding, fixture: .Wardrobe, seconds: 5 },
+    Step { errand: .Plants, fixture: .Plants, seconds: 6 },
+    Step { errand: .Toys, fixture: .ToyBox, seconds: 6 },
+    Step { errand: .Table, fixture: .CutleryDrawer, seconds: 7 },
+    Step { errand: .Table, fixture: .DiningTable, seconds: 6 },
+    Step { errand: .Armour, fixture: .Armour, seconds: 5 },
+    Step { errand: .Trunks, fixture: .Trunk, seconds: 6 },
 ]
 
 pub fn errands_in(manor: house.House) -> Vec<Errand> {
@@ -70,5 +70,3 @@ priv fn Errand.step_index(errand: Errand, step: u32) -> u32 {
 pub fn Errand.fixture(errand: Errand, step: u32) -> house.Fixture { STEPS[errand.step_index(step)].fixture }
 
 pub fn Errand.seconds(errand: Errand, step: u32) -> u32 { STEPS[errand.step_index(step)].seconds }
-
-pub fn Errand.hint(errand: Errand, step: u32) -> str { STEPS[errand.step_index(step)].hint.clone() }

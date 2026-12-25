@@ -1,0 +1,20 @@
+namespace pastimes
+
+pub const ICONS: [Shape; 16] = [
+    Shape { look: .Hand, x: -0.14, y: -0.12, width: 0.26, height: 0.84, round: 0.13, color: 0xffffff },
+    Shape { look: .Hand, x: 0.36, y: 0.2, width: 0.24, height: 0.5, round: 0.12, color: 0xffffff },
+    Shape { look: .Hand, x: 0.08, y: 0.34, width: 0.7, height: 0.6, round: 0.22, color: 0xffffff },
+    Shape { look: .Hand, x: 0.08, y: 0.7, width: 0.62, height: 0.24, round: 0.06, color: 0x35b4ff },
+    Shape { look: .Bulb, x: 0.0, y: -0.18, width: 1.0, height: 1.0, round: 0.5, color: 0xffde2e },
+    Shape { look: .Bulb, x: 0.0, y: 0.42, width: 0.46, height: 0.44, round: 0.08, color: 0x8c9cc0 },
+    Shape { look: .Bulb, x: 0.0, y: -0.02, width: 0.12, height: 0.5, round: 0.05, color: 0xff7a24 },
+    Shape { look: .Door, x: 0.0, y: 0.0, width: 1.0, height: 1.4, round: 0.1, color: 0x8a3f1c },
+    Shape { look: .Door, x: 0.0, y: 0.03, width: 0.72, height: 1.12, round: 0.05, color: 0xb56c30 },
+    Shape { look: .Door, x: 0.22, y: 0.1, width: 0.16, height: 0.16, round: 0.08, color: 0xffde2e },
+    Shape { look: .Broom, x: 0.0, y: -0.4, width: 0.16, height: 1.1, round: 0.06, color: 0xb56c30 },
+    Shape { look: .Broom, x: 0.0, y: 0.18, width: 0.5, height: 0.2, round: 0.05, color: 0xe0263c },
+    Shape { look: .Broom, x: 0.0, y: 0.5, width: 0.84, height: 0.56, round: 0.1, color: 0xffde2e },
+    Shape { look: .Envelope, x: 0.0, y: 0.0, width: 1.4, height: 0.96, round: 0.08, color: 0xfff4dc },
+    Shape { look: .Envelope, x: 0.0, y: -0.22, width: 1.1, height: 0.4, round: 0.18, color: 0xffe2a8 },
+    Shape { look: .Envelope, x: 0.0, y: 0.02, width: 0.4, height: 0.4, round: 0.2, color: 0xe0263c },
+]

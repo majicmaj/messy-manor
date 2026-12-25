@@ -19,15 +19,13 @@ export function button(label: string, className: string, isEnabled: boolean, pre
   return node;
 }
 
-export function cssColor(code: number): string {
-  return `#${code.toString(16).padStart(6, "0")}`;
-}
-
 export class Section {
   private readonly root: HTMLElement;
+  private readonly className: string;
   private shownKey = "";
 
   constructor(parent: HTMLElement, className: string) {
+    this.className = className;
     this.root = element("section", className);
     this.root.hidden = true;
     parent.append(this.root);
@@ -39,6 +37,10 @@ export class Section {
     this.shownKey = key;
     this.root.replaceChildren(...build(content).filter((child) => child !== null));
     this.root.hidden = this.root.childElementCount === 0;
+  }
+
+  mark(state: string): void {
+    this.root.className = `${this.className} ${state}`;
   }
 
   setVariable(name: `--${string}`, value: string): void {

@@ -1,37 +1,10 @@
 namespace parlour
 
-pub fn all_labels() -> Vec<str> {
-    let labels = [name.clone() for name in mystery.NAMES]
-    for sign in house.ROOM_SIGNS { labels.push(sign.label.clone()) }
-    for sign in house.FIXTURE_SIGNS { labels.push(sign.label.clone()) }
-    for step in mystery.STEPS { labels.push(step.hint.clone()) }
-    labels.push("Flip every switch")
-    labels.push("Beat out the flames")
-    labels
-}
-
-pub fn person_label(seat: u32) -> u64 { seat.to_u64() }
+pub fn all_labels() -> Vec<str> { [sign.label.clone() for sign in house.ROOM_SIGNS] }
 
 pub fn room_label(room: house.Room) -> u64 {
     for index in 0..house.ROOM_SIGNS.len() {
-        if house.ROOM_SIGNS[index].room == room { return mystery.NAMES.len() + index }
+        if house.ROOM_SIGNS[index].room == room { return index }
     }
-    mystery.NAMES.len()
-}
-
-pub fn fixture_label(fixture: house.Fixture) -> u64 {
-    let first = mystery.NAMES.len() + house.ROOM_SIGNS.len()
-    for index in 0..house.FIXTURE_SIGNS.len() {
-        if house.FIXTURE_SIGNS[index].fixture == fixture { return first + index }
-    }
-    first
-}
-
-pub fn task_label(fixture: house.Fixture) -> u64 {
-    let first = mystery.NAMES.len() + house.ROOM_SIGNS.len() + house.FIXTURE_SIGNS.len()
-    for index in 0..mystery.STEPS.len() {
-        if mystery.STEPS[index].fixture == fixture { return first + index }
-    }
-    let repairs = first + mystery.STEPS.len()
-    if fixture == .FuseBox { repairs } else { repairs + 1 }
+    0
 }

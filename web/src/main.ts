@@ -35,12 +35,13 @@ async function openManor(overlay: HTMLElement): Promise<void> {
   const controls = new Controls(canvas, manor);
   const hud = new HudView(overlay, room ? partyFor(room) : null, (deed, choice) => controls.perform(deed, choice));
   const renderer = new Renderer(canvas, manor.labels(), () => manor.backdrop());
+  document.documentElement.style.setProperty("--pictures", `url(${renderer.drawPictures(manor.pictures())})`);
   canvas.addEventListener("webglcontextlost", () => location.reload());
   playEvening({ manor, renderer, controls, hud, line });
 }
 
 const overlay = requireElement("overlay", HTMLDivElement);
 openManor(overlay).catch((problem: unknown) => {
-  const detail = problem instanceof Error ? problem.message : String(problem);
-  showNotice(overlay, "The manor is closed", detail, "Back to the gate", "/");
+  console.error(problem);
+  showNotice(overlay, "Manor closed", "Retry", "/");
 });
