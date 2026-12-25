@@ -67,7 +67,7 @@ priv fn Butler.urgent_deed(mut butler: Butler, sight: mystery.View) -> Option<my
     .Some(.Report)
 }
 
-priv fn nearest_to_body(sight: mystery.View) -> Option<u32> {
+pub fn nearest_to_body(sight: mystery.View) -> Option<u32> {
     if sight.bodies.is_empty() { return .None }
     let body = sight.bodies[0].at
     let nearest: Option<u32> = .None

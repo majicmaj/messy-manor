@@ -3,6 +3,7 @@ namespace table
 const LIGHTING_WHIM: u64 = 8
 const DARKENING_WHIM: u64 = 70
 const SLAMMING_WHIM: u64 = 20
+const HAUNTING_WHIM: u64 = 4
 
 pub fn Butler.tinker(mut butler: Butler, sight: mystery.View) -> Option<mystery.Deed> {
     match sight.opportunity {
@@ -14,7 +15,7 @@ pub fn Butler.tinker(mut butler: Butler, sight: mystery.View) -> Option<mystery.
 
 priv fn Butler.mind_the_lamp(mut butler: Butler, sight: mystery.View, lamp: u32) -> Option<mystery.Deed> {
     let is_dark = sight.dark_lamps & (1u32 << lamp) != 0
-    let is_up_to_no_good = sight.role == .Murderer && sight.people.is_empty()
+    let is_up_to_no_good = sight.role == .Murderer && (!sight.alive || sight.people.is_empty())
     if is_dark == is_up_to_no_good { return .None }
     let odds = if is_dark { LIGHTING_WHIM } else { DARKENING_WHIM }
     if butler.has_whim(odds) { .Some(.ToggleLamp(lamp)) } else { .None }
@@ -22,7 +23,9 @@ priv fn Butler.mind_the_lamp(mut butler: Butler, sight: mystery.View, lamp: u32)
 
 priv fn Butler.mind_the_door(mut butler: Butler, sight: mystery.View, door: u32) -> Option<mystery.Deed> {
     let is_open = sight.closed_doors & (1u32 << door) == 0
-    if is_open && is_fleeing(sight) && butler.has_whim(SLAMMING_WHIM) { .Some(.ToggleDoor(door)) } else { .None }
+    let has_reason = if sight.alive { is_fleeing(sight) } else { nearest_to_body(sight) is .Some(_) }
+    let odds = if sight.alive { SLAMMING_WHIM } else { HAUNTING_WHIM }
+    if is_open && has_reason && butler.has_whim(odds) { .Some(.ToggleDoor(door)) } else { .None }
 }
 
 pub fn Butler.stride_on(butler: Butler, manor: house.House, sight: mystery.View) -> mystery.Intent {

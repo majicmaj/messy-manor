@@ -5,7 +5,7 @@ const VOLUNTEERS: u32 = 3
 const PANIC: u32 = 20 * mystery.TICKS_PER_SECOND
 
 pub fn Butler.emergency(butler: Butler, sight: mystery.View) -> Option<house.Fixture> {
-    if !sight.alive || sight.role == .Murderer { return .None }
+    if sight.role == .Murderer { return .None }
     let is_volunteer = sight.seat % VOLUNTEERS == butler.shift % VOLUNTEERS
     if sight.blackout && is_volunteer { return .Some(.FuseBox) }
     if sight.blazes.is_empty() { return .None }

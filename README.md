@@ -62,22 +62,22 @@ On Linux, install Clang 19 or later with lld, then set `BLOOD_CC` and `BLOOD_WAS
 - **Loose panels** form one loop through the house. A murderer behind a panel is hidden but cannot strike.
 - **Murderous bots** work through a chore list of their own and spend as long on each chore as a guest would. Their chores never fill the bar.
 - **Meetings** show where and when you last saw each person. Only your own sightings appear.
-- **Ghosts** see everything and drift through walls. They still finish their chores.
+- **Ghosts** see everything and drift through walls. They finish their chores, mend the fuse and beat out fires. They can also work doors and lamps, even from inside a wall, to get in the way of a murderer, but must rest 6 seconds after each. They cannot ring the bell.
 - **The lawn** runs along the back of the house, with doors from the bottom row of rooms. It is open, so people can see you from afar.
 - **The house grows with the party,** from 6 rooms to 14, so everyone has about the same space. Each size always gets the same plan.
 
 ## Commands
 
-| Command                       | Purpose                                                                     |
-| ----------------------------- | --------------------------------------------------------------------------- |
-| `pnpm dev`                    | Build and serve the game. `PORT` changes the port.                          |
-| `pnpm ship`                   | Check the current commit and put it live                                    |
-| `pnpm check`                  | Run every check. Add `style`, `rules`, `balance` or `play` to run one part. |
-| `pnpm format`                 | Format TypeScript, CSS and Markdown                                         |
-| `pnpm stage SCENE [TICKS]`    | Draw a scene as text in the terminal                                        |
-| `pnpm stage tournament 500 8` | Play 500 evenings with 8 bots and print the balance                         |
-| `pnpm shoot desktop roaming`  | Save a screenshot of a scene to `build/shots`                               |
-| `pnpm measure`                | Measure load time, frame cost and room cost                                 |
+| Command                           | Purpose                                                                     |
+| --------------------------------- | --------------------------------------------------------------------------- |
+| `pnpm dev`                        | Build and serve the game. `PORT` changes the port.                          |
+| `pnpm ship`                       | Check the current commit and put it live                                    |
+| `pnpm check`                      | Run every check. Add `style`, `rules`, `balance` or `play` to run one part. |
+| `pnpm format`                     | Format TypeScript, CSS and Markdown                                         |
+| `pnpm run stage SCENE [TICKS]`    | Draw a scene as text in the terminal                                        |
+| `pnpm run stage tournament 500 8` | Play 500 evenings with 8 bots and print the balance                         |
+| `pnpm shoot desktop roaming`      | Save a screenshot of a scene to `build/shots`                               |
+| `pnpm measure`                    | Measure load time, frame cost and room cost                                 |
 
 ## Going live
 

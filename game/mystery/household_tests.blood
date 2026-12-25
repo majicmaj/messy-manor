@@ -20,16 +20,39 @@ test "a door shuts at once but creaks open slowly" {
     assert !game.house.is_door_closed(0) && game.openings.is_empty()
 }
 
-test "a door never shuts on somebody or for a ghost" {
+test "a door never shuts on somebody" {
     let (game, guest) = at_a_door()
     game.people[murderer_of(game)].at = game.house.doors[0].center()
     game.act(guest, Intent { deed: .ToggleDoor(0) })
     assert !game.house.is_door_closed(0)
-    game.gather_in_foyer()
-    game.people[guest].at = game.house.doors[0].center().moved(0, -house.TILE * 3 / 2)
-    game.people[guest].alive = false
-    game.act(guest, Intent { deed: .ToggleDoor(0) })
-    assert !game.house.is_door_closed(0)
+}
+
+test "a ghost shuts a door in the murderer's face, then has to rest" {
+    let (game, ghost) = at_a_door()
+    game.people[ghost].alive = false
+    assert game.opportunity(ghost) == .SwingDoor(0)
+    game.act(ghost, Intent { deed: .Use })
+    assert game.house.is_door_closed(0) && game.opportunity(ghost) == .Nothing
+    game.act(ghost, Intent { deed: .ToggleDoor(0) })
+    assert game.openings.is_empty()
+    for _ in 0..HAUNT_REST { game.advance() }
+    assert game.opportunity(ghost) == .SwingDoor(0)
+}
+
+test "a ghost works a lamp and mends the fuse but never rings the bell" {
+    let game = started(2)
+    let ghost = guest_of(game)
+    game.people[ghost].alive = false
+    game.people[ghost].chores.clear()
+    game.people[ghost].at = game.house.lamps[0].at
+    game.act(ghost, Intent { deed: .ToggleLamp(0) })
+    assert !game.house.is_dim(game.house.lamps[0].at, game.dark_lamps)
+    game.blackout = true
+    game.people[ghost].at = game.house.spot_of(.FuseBox).at
+    assert game.opportunity(ghost) == .Work(.Fuse)
+    game.tick += BELL_REST
+    game.people[ghost].at = game.house.spot_of(.Bell).at
+    assert game.opportunity(ghost) != .RingBell
 }
 
 test "nobody can strike through a closed door" {

@@ -3,9 +3,10 @@ namespace table
 const SEED: u64 = 7
 const YOU: u32 = 0
 
-pub const GALLERY: [str; 19] = [
+pub const GALLERY: [str; 20] = [
     "lobby", "friends", "short-handed", "roaming", "full-house", "murderer", "hiding", "corpse", "blackout",
     "fire", "hearth", "shut-in", "dusk", "meeting", "verdict", "garden", "household-wins", "murderers-win", "ghost",
+    "haunting",
 ]
 
 pub fn stage_scene(name: str) -> Option<Table> {
@@ -52,6 +53,7 @@ priv fn compose_intrigue(name: str) -> Option<Scene> {
         "hiding" => .Some(calm.cast_murderer(YOU).stand(YOU, .LibraryPanel).busy(YOU)),
         "corpse" => .Some(calm.stand_off(YOU, .Sink, 0, 2).stand(3, .Sink).kill(3)),
         "ghost" => .Some(calm.stand(YOU, .Sink).kill(YOU)),
+        "haunting" => .Some(calm.stand_off(YOU, .Bell, 0, -3).lit().shut_doors().kill(YOU)),
         "meeting" => .Some(calm.kill(3).meeting(2, .Body { victim: 3, room: .Kitchen }).accuse(1, 5)),
         "verdict" => .Some(calm.meeting(2, .Bell).accuse(1, 7).accuse(2, 7).accuse(4, 7).verdict()),
         "murderers-win" => .Some(calm.over(.Murderers)),

@@ -43,6 +43,7 @@ pub const DIM_SIGHT: i32 = 1250
 pub const DOOR_REACH: i32 = 640
 pub const LAMP_REACH: i32 = 480
 pub const DOOR_CREAK: u32 = TICKS_PER_SECOND
+pub const HAUNT_REST: u32 = 6 * TICKS_PER_SECOND
 
 pub const QUICKEST_CHORE: u32 = 45
 pub const REPAIR_SECONDS: u32 = 4

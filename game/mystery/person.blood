@@ -46,6 +46,7 @@ pub struct Person {
     pub ballot: Ballot = .Undecided
     pub bell_used: bool = false
     pub strike_ready_at: u32 = 0
+    pub haunt_ready_at: u32 = 0
 }
 
 pub fn Person.is_living_murderer(person: Person) -> bool { person.alive && person.role == .Murderer }

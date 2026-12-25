@@ -15,12 +15,20 @@ pub fn Match.close_up_the_house(mut game: Match) {
     }
 }
 
+priv fn Match.has_free_hands(game: Match, person: Person) -> bool {
+    if person.alive { person.hiding is .None } else { game.tick >= person.haunt_ready_at }
+}
+
+priv fn Match.tire(mut game: Match, seat: u32) {
+    if !game.people[seat].alive { game.people[seat].haunt_ready_at = game.tick + HAUNT_REST }
+}
+
 pub fn Match.can_reach_door(game: Match, person: Person, door: u32) -> bool {
-    if door >= game.house.doors.len() || !person.alive || person.hiding is .Some(_) { return false }
+    if door >= game.house.doors.len() || !game.has_free_hands(person) { return false }
     let doorway = game.house.doors[door]
     let is_near = person.at.is_within(doorway.center(), DOOR_REACH)
-    let doorstep = doorway.doorstep_toward(person.at)
-    is_near && game.house.has_clear_sight(person.at, doorstep) && game.is_doorway_clear(doorway)
+    let is_unblocked = !person.alive || game.house.has_clear_sight(person.at, doorway.doorstep_toward(person.at))
+    is_near && is_unblocked && game.is_doorway_clear(doorway)
 }
 
 pub fn Match.is_opening(game: Match, door: u32) -> bool {
@@ -39,6 +47,7 @@ priv fn Match.is_doorway_clear(game: Match, doorway: house.Area) -> bool {
 
 pub fn Match.toggle_door(mut game: Match, seat: u32, door: u32) {
     if !game.can_reach_door(game.people[seat], door) || game.is_opening(door) { return }
+    game.tire(seat)
     if game.house.is_door_closed(door) {
         game.openings.push(Opening { door, ready_at: game.tick + DOOR_CREAK })
     } else {
@@ -55,11 +64,13 @@ pub fn Match.advance_doors(mut game: Match) {
 }
 
 pub fn Match.can_toggle_lamp(game: Match, person: Person, lamp: u32) -> bool {
-    if lamp >= game.house.lamps.len() || !person.alive || person.hiding is .Some(_) { return false }
+    if lamp >= game.house.lamps.len() || !game.has_free_hands(person) { return false }
     let spot = game.house.lamps[lamp]
     person.at.is_within(spot.at, LAMP_REACH) && game.house.room_at(person.at) == spot.room
 }
 
 pub fn Match.toggle_lamp(mut game: Match, seat: u32, lamp: u32) {
-    if game.can_toggle_lamp(game.people[seat], lamp) { game.dark_lamps ^= 1u32 << lamp }
+    if !game.can_toggle_lamp(game.people[seat], lamp) { return }
+    game.tire(seat)
+    game.dark_lamps ^= 1u32 << lamp
 }
