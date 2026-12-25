@@ -21,6 +21,24 @@ pub fn House.wall_runs(house: House) -> Vec<Area> {
     runs
 }
 
+pub fn House.wall_faces(house: House) -> Vec<Area> {
+    let faces: Vec<Area> = []
+    for row in 0..house.rows {
+        let start: u32 = 0
+        for column in 0..=house.columns {
+            let room = house.room_faced_by(start, row)
+            if column < house.columns && house.room_faced_by(column, row) == room { continue }
+            if room != .Outside { faces.push(Area { room, column: start, row, width: column - start, height: 1 }) }
+            start = column
+        }
+    }
+    faces
+}
+
+priv fn House.room_faced_by(house: House, column: u32, row: u32) -> Room {
+    if house.is_wall(column, row) { house.room_at_tile(column, row + 1) } else { .Outside }
+}
+
 pub fn House.wall_edges(house: House) -> Vec<WallEdge> {
     let edges: Vec<WallEdge> = []
     for row in 1..house.rows {

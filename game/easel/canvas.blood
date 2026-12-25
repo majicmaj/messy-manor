@@ -1,8 +1,7 @@
 namespace easel
 
-pub const FLOATS_PER_STROKE: u64 = 11
+pub const FLOATS_PER_STROKE: u64 = 12
 pub const LABEL_ASPECT: f32 = 8.0
-pub const PLAIN: f32 = -1.0
 
 @derive(Copy)
 pub struct Stroke {
@@ -13,6 +12,7 @@ pub struct Stroke {
     pub roundness: f32 = 0.0
     pub label: f32 = PLAIN
     pub turn: f32 = 0.0
+    pub ink: f32 = 0.0
 }
 
 pub struct Canvas {
@@ -38,11 +38,11 @@ pub fn Canvas.stroke_count(canvas: Canvas) -> u32 { (canvas.floats.len() / FLOAT
 pub fn Canvas.stroke(mut canvas: Canvas, stroke: Stroke) {
     let paint = stroke.paint
     let scale = canvas.scale
-    let floats: [f32; 11] = [
+    let floats: [f32; 12] = [
         canvas.origin.x + stroke.center.x * scale, canvas.origin.y + stroke.center.y * scale,
         stroke.width * scale, stroke.height * scale,
         paint.red, paint.green, paint.blue, paint.alpha,
-        stroke.roundness * scale, stroke.label, stroke.turn,
+        stroke.roundness * scale, stroke.label, stroke.turn, stroke.ink * scale,
     ]
     for float in floats { canvas.floats.push(float) }
 }

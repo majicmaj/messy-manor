@@ -1,56 +1,53 @@
 namespace parlour
 
 pub const PEOPLE_COLORS: [u32; 12] = [
-    0xe0637a, 0x7f9a4d, 0x7d8ca3, 0x9a6bd1, 0xe2a63d, 0x3fb0a6,
-    0xf0835a, 0xe8dfc8, 0x6b2f5b, 0x6fb7e0, 0xa8582f, 0xd9a3e0,
+    0xff4f7b, 0x3cb043, 0x6a80b0, 0x9440ff, 0xffb01f, 0x00b8a6,
+    0xff6a24, 0xfff0cc, 0x9c1f6e, 0x35b4ff, 0xb5561c, 0xe6a0ff,
 ]
 
-pub const WALL_COLOR: u32 = 0x120f14
-pub const PANEL_COLOR: u32 = 0x221b26
-pub const LINE_COLOR: u32 = 0x4a3f4e
-pub const GOAL_COLOR: u32 = 0xf2c879
-pub const DANGER_COLOR: u32 = 0xff7a56
-pub const BODY_COLOR: u32 = 0xa3263a
-pub const INK_COLOR: u32 = 0xf4ecdf
-pub const ACCOMPLICE_COLOR: u32 = 0xff7a86
-pub const EYE_COLOR: u32 = 0x1a151c
+pub const WALL_COLOR: u32 = 0x7a3c1e
+pub const STONE_COLOR: u32 = 0xd8c79c
+pub const PANEL_COLOR: u32 = 0x4a2f9c
+pub const LINE_COLOR: u32 = 0x24154a
+pub const GOAL_COLOR: u32 = 0xffde2e
+pub const DANGER_COLOR: u32 = 0xff5a24
+pub const PAPER_COLOR: u32 = 0xfff4dc
+pub const INK_COLOR: u32 = 0x0f0817
+pub const ACCOMPLICE_COLOR: u32 = 0xff5a6e
 
-pub const HEDGE_COLOR: u32 = 0x1f3a22
-pub const LEAF_COLOR: u32 = 0x2f5a30
-
-@derive(Copy, Eq)
-pub enum Finish { Boards, Tiles, Carpet, Grass }
+pub const WOODS_COLOR: u32 = 0x17595a
+pub const HEDGE_COLOR: u32 = 0x1f8a45
 
 @derive(Copy)
-pub struct FloorPaint {
+pub struct RoomPaint {
     pub room: house.Room
-    pub finish: Finish
-    pub color: u32
-    pub detail: u32
+    pub floor: u32
+    pub pattern: f32
+    pub wall: u32
     pub rug: Option<u32> = .None
 }
 
-pub const FLOOR_PAINTS: [FloorPaint; 15] = [
-    FloorPaint { room: .Hall, finish: .Boards, color: 0x4a3a33, detail: 0x3b2d28, rug: .Some(0x7a3440) },
-    FloorPaint { room: .Foyer, finish: .Tiles, color: 0x6a5a56, detail: 0x625350, rug: .Some(0x8a3442) },
-    FloorPaint { room: .Kitchen, finish: .Tiles, color: 0x7a7058, detail: 0x70664f },
-    FloorPaint { room: .Laundry, finish: .Tiles, color: 0x56627a, detail: 0x505c73 },
-    FloorPaint { room: .Cellar, finish: .Tiles, color: 0x43454e, detail: 0x393b43 },
-    FloorPaint { room: .Library, finish: .Boards, color: 0x634a35, detail: 0x4d3827, rug: .Some(0x3d6349) },
-    FloorPaint { room: .Garden, finish: .Grass, color: 0x47703f, detail: 0x51804a },
-    FloorPaint { room: .Bathroom, finish: .Tiles, color: 0x648a8c, detail: 0x5d8183 },
-    FloorPaint { room: .DrawingRoom, finish: .Carpet, color: 0x5f4a70, detail: 0x7a628c, rug: .Some(0x82698f) },
-    FloorPaint { room: .Bedroom, finish: .Carpet, color: 0x6b4f68, detail: 0x84657f },
-    FloorPaint { room: .Conservatory, finish: .Tiles, color: 0x5a7560, detail: 0x546e5a },
-    FloorPaint { room: .Nursery, finish: .Carpet, color: 0x4c6880, detail: 0x65839b, rug: .Some(0xc9a24d) },
-    FloorPaint { room: .DiningRoom, finish: .Boards, color: 0x684438, detail: 0x51332a, rug: .Some(0x7a3240) },
-    FloorPaint { room: .Gallery, finish: .Boards, color: 0x6a6052, detail: 0x554c40, rug: .Some(0x4f5f7f) },
-    FloorPaint { room: .Attic, finish: .Boards, color: 0x5a4733, detail: 0x463626 },
+pub const ROOM_PAINTS: [RoomPaint; 15] = [
+    RoomPaint { room: .Hall, floor: 0xa8683a, pattern: easel.PLANKS, wall: 0xb02a3c, rug: .Some(0xc4203a) },
+    RoomPaint { room: .Foyer, floor: 0xcdbb94, pattern: easel.CHECKS, wall: 0x2a8a6a, rug: .Some(0xc4203a) },
+    RoomPaint { room: .Kitchen, floor: 0xe0b04a, pattern: easel.CHECKS, wall: 0x3a9ad0 },
+    RoomPaint { room: .Laundry, floor: 0x5c9ae0, pattern: easel.CHECKS, wall: 0xf0a030 },
+    RoomPaint { room: .Cellar, floor: 0x7a74b0, pattern: easel.FLAGSTONES, wall: 0x4a4484 },
+    RoomPaint { room: .Library, floor: 0xb5622c, pattern: easel.PLANKS, wall: 0x1f7a50, rug: .Some(0x1f8a5a) },
+    RoomPaint { room: .Garden, floor: 0x58b83c, pattern: easel.TURF, wall: STONE_COLOR },
+    RoomPaint { room: .Bathroom, floor: 0x4cc0c0, pattern: easel.CHECKS, wall: 0xf07a94 },
+    RoomPaint { room: .DrawingRoom, floor: 0x7d3cc0, pattern: easel.WEAVE, wall: 0xe0982a, rug: .Some(0xd83a74) },
+    RoomPaint { room: .Bedroom, floor: 0xd04a84, pattern: easel.WEAVE, wall: 0x6a48c0 },
+    RoomPaint { room: .Conservatory, floor: 0x6cc890, pattern: easel.DIAMONDS, wall: 0xf0d050 },
+    RoomPaint { room: .Nursery, floor: 0x4a9cf0, pattern: easel.WEAVE, wall: 0xf08a3c, rug: .Some(0xf5b82a) },
+    RoomPaint { room: .DiningRoom, floor: 0xc8b8a0, pattern: easel.DIAMONDS, wall: 0xa82440, rug: .Some(0xb81c3c) },
+    RoomPaint { room: .Gallery, floor: 0xd08a3c, pattern: easel.PLANKS, wall: 0x2c5cc0, rug: .Some(0x2c62d0) },
+    RoomPaint { room: .Attic, floor: 0x9a6a3c, pattern: easel.PLANKS, wall: 0x6a5a9c },
 ]
 
-pub fn floor_paint(room: house.Room) -> FloorPaint {
-    for paint in FLOOR_PAINTS {
+pub fn room_paint(room: house.Room) -> RoomPaint {
+    for paint in ROOM_PAINTS {
         if paint.room == room { return paint }
     }
-    FLOOR_PAINTS[0]
+    ROOM_PAINTS[0]
 }

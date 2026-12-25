@@ -2,9 +2,10 @@
   display: grid;
   gap: calc(var(--space) * 2);
   padding: calc(var(--space) * 3);
-  border: 1px solid var(--line);
+  border: 4px solid var(--ink);
   border-radius: 14px;
-  background: var(--panel);
+  background: radial-gradient(#5a3cb4 28%, transparent 30%) 0 0 / 12px 12px var(--panel);
+  box-shadow: 6px 6px 0 var(--ink);
 }
 
 .menu,
@@ -36,9 +37,10 @@
   left: 50%;
   z-index: 1;
   padding: var(--space) calc(var(--space) * 2);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--panel);
+  border: var(--outline);
+  background: var(--gold);
+  box-shadow: var(--drop);
+  color: var(--ink);
   transform: translateX(-50%);
 }
 
@@ -49,7 +51,13 @@
   display: grid;
   gap: var(--space);
   width: min(320px, calc(100% - 40px));
-  text-shadow: 0 1px 3px rgb(0 0 0 / 80%);
+  -webkit-text-stroke: 4px var(--ink);
+  paint-order: stroke fill;
+}
+
+.notes h1,
+.notes button {
+  -webkit-text-stroke: 0;
 }
 
 .chores {
@@ -78,10 +86,11 @@
 }
 
 .progress {
-  height: 4px;
+  height: 14px;
   overflow: hidden;
-  border-radius: 2px;
-  background: var(--line);
+  border: var(--outline);
+  border-radius: 7px;
+  background: #3a2a6c;
 }
 
 .progress::after {
@@ -114,7 +123,7 @@
 
 .people li {
   display: grid;
-  grid-template-columns: 14px 1fr auto auto;
+  grid-template-columns: 20px 1fr auto auto;
   gap: 12px;
   align-items: center;
   min-height: 40px;
@@ -141,8 +150,9 @@
 }
 
 .swatch {
-  width: 14px;
-  height: 14px;
+  width: 20px;
+  height: 20px;
+  border: var(--outline);
   border-radius: 50%;
 }
 

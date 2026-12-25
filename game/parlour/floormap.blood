@@ -40,23 +40,24 @@ pub fn paint_map(mut canvas: easel.Canvas, guest: Guest, camera: Camera, is_open
     let frame = frame_map(guest.manor, camera, is_open)
     canvas.frame(frame.corner, frame.scale)
     let whole = house.Area { room: .Outside, column: 0, row: 0, width: guest.manor.columns, height: guest.manor.rows }
-    paint_area(mut canvas, whole, WALL_COLOR)
+    patch_of(whole).inset(-0.6).paint(mut canvas, INK_COLOR, easel.PLAIN)
     for area in guest.manor.areas { paint_room(mut canvas, area, is_open) }
     let mark: f32 = if is_open { 1.1 } else { 2.0 }
     for fixture in guest.manor.fixtures {
         if marker_color(guest.sight, fixture.fixture) is .Some(color) {
+            canvas.disc(spot_of(fixture.at), mark * 1.5, easel.Paint.hex(INK_COLOR))
             canvas.disc(spot_of(fixture.at), mark, easel.Paint.hex(color))
         }
     }
-    canvas.disc(camera.center, mark * 1.5, easel.Paint.hex(INK_COLOR))
+    canvas.disc(camera.center, mark * 1.7, easel.Paint.hex(PAPER_COLOR))
     canvas.disc(camera.center, mark * 1.1, easel.Paint.hex(PEOPLE_COLORS[guest.sight.seat]))
     canvas.frame(easel.Spot { x: 0.0, y: 0.0 }, 1.0)
 }
 
 priv fn paint_room(mut canvas: easel.Canvas, area: house.Area, is_open: bool) {
-    paint_area(mut canvas, area, floor_paint(area.room).color)
+    patch_of(area).paint(mut canvas, room_paint(area.room).floor, easel.PLAIN)
     if !is_open || area.room == .Hall { return }
     let middle = area.column.to_f32() + area.width.to_f32() / 2.0
     let center = easel.Spot { x: middle, y: area.row.to_f32() + area.height.to_f32() / 2.0 }
-    canvas.caption(center, LABEL_HEIGHT, easel.Paint.hex(INK_COLOR).faded(0.8), room_label(area.room))
+    canvas.caption(center, LABEL_HEIGHT, easel.Paint.hex(PAPER_COLOR), room_label(area.room))
 }

@@ -2,8 +2,8 @@ namespace pastimes
 
 const BINS: u32 = 3
 const CUTLERY: [Look; 3] = [.Fork, .Knife, .Spoon]
-const TINTS: [u32; 3] = [0xf2ede2, 0xd4574f, 0x3f4a63]
-const TOY_TINTS: [u32; 4] = [0xe2a63d, 0x3fb0a6, 0xe0637a, 0x7f9a4d]
+const TINTS: [u32; 3] = [0xfff4dc, 0xf5402f, 0x3f4a63]
+const TOY_TINTS: [u32; 4] = [0xffb01f, 0x00b8a6, 0xff4f7b, 0x4cb83c]
 const CHEST_SPOT: easel.Spot = easel.Spot { x: 0.0, y: 3.0 }
 const LINING: u32 = 0x4a3626
 const DECOYS: u32 = 2

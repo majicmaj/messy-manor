@@ -43,7 +43,7 @@ export interface Backdrop {
 }
 
 const HEADER_CAPACITY = 8;
-const FLOAT_CAPACITY = 16384;
+const FLOAT_CAPACITY = 65536;
 const BYTE_CAPACITY = 16384;
 const ALIGNMENT = 16;
 const FLOAT_BYTES = 4;

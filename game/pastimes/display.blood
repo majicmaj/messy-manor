@@ -1,6 +1,9 @@
 namespace pastimes
 
 const FAINT: f32 = 0.35
+const BOLD_INK: f32 = 0.085
+const FINE_INK: f32 = 0.03
+const INK_COLOR: u32 = 0x0f0817
 
 pub fn paint_board(mut canvas: easel.Canvas, board: Board) {
     for item in board.scenery { paint_item(mut canvas, item, 1.0) }
@@ -35,7 +38,7 @@ priv fn paint_tappable(mut canvas: easel.Canvas, item: Item, regrows: bool) {
     if item.look == .Switch {
         paint_item(mut canvas, item, 1.0)
         let lift: f32 = if item.done { -0.5 } else { 0.5 }
-        let color: u32 = if item.done { 0x94c65f } else { 0xa3263a }
+        let color: u32 = if item.done { 0x96e84c } else { 0xe0263c }
         let center = item.at.moved(0.0, lift)
         canvas.stroke(easel.Stroke { center, width: 1.0, height: 1.1, paint: easel.Paint.hex(color), roundness: 0.15 })
         return
@@ -46,9 +49,9 @@ priv fn paint_tappable(mut canvas: easel.Canvas, item: Item, regrows: bool) {
 
 priv fn paint_gauge(mut canvas: easel.Canvas, item: Item) {
     let foot = item.at.moved(1.25, 2.1)
-    paint_level(mut canvas, foot, 3.0, easel.Paint.hex(0x2a222e))
-    paint_level(mut canvas, foot.moved(0.0, -2.04), 0.96, easel.Paint.hex(0x94c65f).faded(FAINT))
-    paint_level(mut canvas, foot, item.amount * 3.0, easel.Paint.hex(if item.done { 0x94c65f } else { 0x6fb7e0 }))
+    paint_level(mut canvas, foot, 3.0, easel.Paint.hex(0x2c2048))
+    paint_level(mut canvas, foot.moved(0.0, -2.04), 0.96, easel.Paint.hex(0x96e84c).faded(FAINT))
+    paint_level(mut canvas, foot, item.amount * 3.0, easel.Paint.hex(if item.done { 0x96e84c } else { 0x35b4ff }))
 }
 
 priv fn paint_level(mut canvas: easel.Canvas, foot: easel.Spot, height: f32, paint: easel.Paint) {
@@ -83,17 +86,36 @@ pub fn paint_ornament(
 }
 
 pub fn paint_item(mut canvas: easel.Canvas, item: Item, alpha: f32) {
-    for shape in SHAPES {
+    paint_shapes(mut canvas, item, SHAPES, alpha)
+    paint_shapes(mut canvas, item, FITTINGS, alpha)
+    paint_shapes(mut canvas, item, COSTUMES, alpha)
+}
+
+priv fn paint_shapes(mut canvas: easel.Canvas, item: Item, shapes: [Shape], alpha: f32) {
+    let is_solid = alpha == 1.0
+    if is_solid { ink_silhouette(mut canvas, item, shapes) }
+    for shape in shapes {
         if shape.look != item.look { continue }
-        let offset = easel.Spot { x: shape.x * item.size, y: shape.y * item.size }.turned(item.turn)
-        let paint = easel.Paint.hex(if shape.color == TINT { item.tint } else { shape.color }).faded(alpha)
-        canvas.stroke(easel.Stroke {
-            center: item.at.moved(offset.x, offset.y),
-            width: shape.width * item.size,
-            height: shape.height * item.size,
-            paint,
-            roundness: shape.round * item.size,
-            turn: item.turn,
-        })
+        let paint = easel.Paint.hex(if shape.color == TINT { item.tint } else { shape.color })
+        canvas.stroke(item.trace(shape, paint.faded(alpha), if is_solid { FINE_INK } else { BOLD_INK }))
+    }
+}
+
+priv fn ink_silhouette(mut canvas: easel.Canvas, item: Item, shapes: [Shape]) {
+    for shape in shapes {
+        if shape.look == item.look { canvas.stroke(item.trace(shape, easel.Paint.hex(INK_COLOR), BOLD_INK)) }
+    }
+}
+
+priv fn Item.trace(item: Item, shape: Shape, paint: easel.Paint, ink: f32) -> easel.Stroke {
+    let offset = easel.Spot { x: shape.x * item.size, y: shape.y * item.size }.turned(item.turn)
+    easel.Stroke {
+        center: item.at.moved(offset.x, offset.y),
+        width: shape.width * item.size,
+        height: shape.height * item.size,
+        paint,
+        roundness: shape.round * item.size,
+        turn: item.turn,
+        ink,
     }
 }

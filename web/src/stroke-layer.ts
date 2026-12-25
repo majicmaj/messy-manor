@@ -1,4 +1,4 @@
-export const FLOATS_PER_STROKE = 11;
+export const FLOATS_PER_STROKE = 12;
 
 const FLOAT_BYTES = 4;
 const STROKE_BYTES = FLOATS_PER_STROKE * FLOAT_BYTES;
@@ -7,7 +7,7 @@ const INSTANCE_FIELDS = [
   { location: 1, size: 2, offset: 0 },
   { location: 2, size: 2, offset: 2 },
   { location: 3, size: 4, offset: 4 },
-  { location: 4, size: 3, offset: 8 },
+  { location: 4, size: 4, offset: 8 },
 ];
 
 export class StrokeLayer {

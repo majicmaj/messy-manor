@@ -1,0 +1,36 @@
+namespace parlour
+
+const PERSON_SIZE: f32 = 1.12
+const STRIDE: f32 = 5.0
+const NAME_HEIGHT: f32 = 0.42
+
+const HATS: [pastimes.Look; 12] = [
+    .SunHat, .PeakedCap, .Bowler, .Turban, .TopHat, .Bow,
+    .CaptainCap, .Bonnet, .ClericHat, .Boater, .Topee, .Tiara,
+]
+
+pub fn paint_body(mut canvas: easel.Canvas, body: mystery.Body) {
+    let center = spot_of(body.at)
+    pastimes.paint_ornament(mut canvas, .Splat, center.moved(0.0, 0.2), 1.0, 0.0, 0)
+    pastimes.paint_ornament(mut canvas, .Fallen, center, PERSON_SIZE, 0.0, PEOPLE_COLORS[body.seat])
+}
+
+pub fn paint_person(mut canvas: easel.Canvas, silhouette: Silhouette, presence: f32) {
+    let spot = silhouette.spot.moved(0.0, -0.18)
+    let lean = std.f32.sin((spot.x + spot.y) * STRIDE) * 0.09
+    let shade = easel.Paint.hex(INK_COLOR).faded(presence * 0.4)
+    let center = silhouette.spot.moved(0.0, 0.42)
+    canvas.stroke(easel.Stroke { center, width: 1.1, height: 0.4, paint: shade, roundness: 0.2 })
+    let figure = pastimes.Item {
+        look: if silhouette.alive { .Visitor } else { .Spectre }, tint: PEOPLE_COLORS[silhouette.seat],
+        at: spot, start: spot, home: spot, size: PERSON_SIZE, turn: lean,
+    }
+    pastimes.paint_item(mut canvas, figure, presence)
+    pastimes.paint_item(mut canvas, pastimes.Item { look: HATS[silhouette.seat], ..figure }, presence)
+}
+
+pub fn paint_name(mut canvas: easel.Canvas, silhouette: Silhouette, is_accomplice: bool) {
+    let color = if is_accomplice { ACCOMPLICE_COLOR } else { PAPER_COLOR }
+    let paint = easel.Paint.hex(color)
+    canvas.caption(silhouette.spot.moved(0.0, 0.78), NAME_HEIGHT, paint, person_label(silhouette.seat))
+}

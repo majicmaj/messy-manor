@@ -36,20 +36,27 @@ pub fn is_inside_tabletop(point: easel.Spot) -> bool {
 pub fn Tabletop.paint(tabletop: Tabletop, mut canvas: easel.Canvas, camera: Camera) {
     canvas.frame(camera.center, tabletop_scale(camera))
     let center = easel.Spot { x: 0.0, y: 0.0 }
-    paint_panel(mut canvas, 0.08, LINE_COLOR)
-    paint_panel(mut canvas, 0.0, PANEL_COLOR)
+    paint_panel(mut canvas)
     pastimes.paint_board(mut canvas, tabletop.board)
-    let ink = easel.Paint.hex(INK_COLOR)
+    let ink = easel.Paint.hex(PAPER_COLOR)
     canvas.caption(easel.Spot { x: 0.0, y: TITLE_LINE }, 0.85, ink, task_label(tabletop.fixture))
     paint_progress(mut canvas, tabletop.board.progress())
     canvas.frame(center, 1.0)
 }
 
-priv fn paint_panel(mut canvas: easel.Canvas, border: f32, color: u32) {
-    let center = easel.Spot { x: 0.0, y: 0.0 }
-    let width = PANEL_WIDTH + border
-    let height = PANEL_HEIGHT + border
-    canvas.stroke(easel.Stroke { center, width, height, paint: easel.Paint.hex(color), roundness: 0.5 })
+priv fn paint_panel(mut canvas: easel.Canvas) {
+    let sheet = easel.Stroke {
+        center: easel.Spot { x: 0.0, y: 0.0 },
+        width: PANEL_WIDTH - 0.3,
+        height: PANEL_HEIGHT - 0.3,
+        paint: easel.Paint.hex(PAPER_COLOR),
+        ink: 0.14,
+        roundness: 0.3,
+    }
+    canvas.stroke(sheet)
+    let paint = easel.Paint.hex(PANEL_COLOR)
+    let width = sheet.width - 0.5
+    canvas.stroke(easel.Stroke { width, height: sheet.height - 0.5, paint, ink: 0.06, label: easel.DOTS, ..sheet })
 }
 
 priv fn paint_progress(mut canvas: easel.Canvas, progress: f32) {
@@ -60,5 +67,5 @@ priv fn paint_progress(mut canvas: easel.Canvas, progress: f32) {
 priv fn paint_bar(mut canvas: easel.Canvas, share: f32, color: u32) {
     let width = 9.6 * share
     let center = easel.Spot { x: width / 2.0 - 4.8, y: PROGRESS_LINE }
-    canvas.stroke(easel.Stroke { center, width, height: 0.16, paint: easel.Paint.hex(color), roundness: 0.08 })
+    canvas.stroke(easel.Stroke { center, width, height: 0.3, paint: easel.Paint.hex(color), roundness: 0.1, ink: 0.06 })
 }

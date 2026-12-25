@@ -13,7 +13,7 @@ const hostFolder = join(outputFolder, "host");
 const bundling = { bundle: true, minify: true, format: "esm", write: false };
 
 function buildModule(entry, path) {
-  run("blood", "build", entry, "--target", "wasm32-unknown-unknown", "--emit", "cdylib", "-o", path);
+  run("blood", "build", entry, "--target", "wasm32-unknown-unknown", "--emit", "cdylib", "--opt", "s", "-o", path);
   return readFileSync(path);
 }
 

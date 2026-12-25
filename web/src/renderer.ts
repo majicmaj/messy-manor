@@ -1,17 +1,18 @@
 import { uploadAtlas, type AtlasGrid } from "./atlas.ts";
 import type { Backdrop, Frame } from "./manor.ts";
-import { strokeFragmentSource, strokeVertexSource } from "./shaders.ts";
+import { strokeFragmentSource, strokeVertexSource } from "./stroke-shaders.ts";
 import { ShadowLayer } from "./shadow-layer.ts";
 import { FLOATS_PER_STROKE, StrokeLayer } from "./stroke-layer.ts";
 import { linkProgram, locateUniforms, requireContext, type Uniforms } from "./webgl.ts";
 
 const SHARPEST_PIXEL_RATIO = 2;
+const EVERYWHERE = 1e6;
 
 export class Renderer {
   private readonly canvas: HTMLCanvasElement;
   private readonly gl: WebGL2RenderingContext;
   private readonly strokeProgram: WebGLProgram;
-  private readonly uniforms: Uniforms<"eye" | "halfView" | "atlasGrid">;
+  private readonly uniforms: Uniforms<"eye" | "halfView" | "atlasGrid" | "lampReach">;
   private readonly atlasGrid: AtlasGrid;
   private readonly backdropLayer: StrokeLayer;
   private readonly frameLayer: StrokeLayer;
@@ -24,7 +25,7 @@ export class Renderer {
     this.canvas = canvas;
     this.gl = requireContext(canvas);
     this.strokeProgram = linkProgram(this.gl, strokeVertexSource, strokeFragmentSource);
-    this.uniforms = locateUniforms(this.gl, this.strokeProgram, ["eye", "halfView", "atlasGrid"]);
+    this.uniforms = locateUniforms(this.gl, this.strokeProgram, ["eye", "halfView", "atlasGrid", "lampReach"]);
     this.atlasGrid = uploadAtlas(this.gl, labels);
     this.backdropLayer = new StrokeLayer(this.gl);
     this.frameLayer = new StrokeLayer(this.gl);
@@ -32,7 +33,7 @@ export class Renderer {
     this.fetchBackdrop = fetchBackdrop;
     this.gl.enable(this.gl.BLEND);
     this.gl.blendFunc(this.gl.ONE, this.gl.ONE_MINUS_SRC_ALPHA);
-    this.gl.clearColor(0.05, 0.043, 0.058, 1);
+    this.gl.clearColor(0.06, 0.16, 0.17, 1);
   }
 
   get aspect(): number {
@@ -51,11 +52,12 @@ export class Renderer {
     this.frameLayer.upload(frame.floats.subarray(0, strokeFloats), gl.DYNAMIC_DRAW);
     this.useStrokes(frame);
     this.backdropLayer.draw(0, backdrop.floorStrokes);
-    this.frameLayer.draw(0, frame.worldStrokes);
     this.shadowLayer.draw(frame, frame.floats.subarray(strokeFloats), this.aspect);
     this.useStrokes(frame);
+    gl.uniform1f(this.uniforms.lampReach, frame.sightReach);
     this.backdropLayer.draw(backdrop.floorStrokes, backdrop.wallStrokes);
-    this.frameLayer.draw(frame.worldStrokes, frame.overlayStrokes);
+    gl.uniform1f(this.uniforms.lampReach, EVERYWHERE);
+    this.frameLayer.draw(0, frame.worldStrokes + frame.overlayStrokes);
   }
 
   private moveHouse(houseSize: number): void {
@@ -70,6 +72,7 @@ export class Renderer {
     gl.uniform2f(uniforms.eye, frame.eyeX, frame.eyeY);
     gl.uniform2f(uniforms.halfView, frame.halfHeight * this.aspect, frame.halfHeight);
     gl.uniform2f(uniforms.atlasGrid, atlasGrid.columns, atlasGrid.rows);
+    gl.uniform1f(uniforms.lampReach, EVERYWHERE);
   }
 
   private fitCanvas(): void {

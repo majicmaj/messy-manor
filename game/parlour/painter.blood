@@ -1,34 +1,50 @@
 namespace parlour
 
-const HALO_SIZE: f32 = 2.6
-const PERSON_SIZE: f32 = 0.78
-const NAME_HEIGHT: f32 = 0.38
+const HALO_SIZE: f32 = 3.0
+const BADGE_RISE: f32 = 1.25
 const FIXTURE_NAME_REACH: f32 = 3.0
 
 pub fn paint_people(mut canvas: easel.Canvas, guest: Guest, eye: easel.Spot) {
     paint_fixtures(mut canvas, guest.manor, guest.sight, eye)
     paint_fires(mut canvas, guest.manor, guest.sight)
     for body in guest.sight.bodies { paint_body(mut canvas, body) }
-    for silhouette in guest.silhouettes {
-        paint_person(mut canvas, silhouette, 1.0)
-        paint_name(mut canvas, silhouette, guest.sight.roster[silhouette.seat].known_murderer)
+    let yourself = Silhouette { seat: guest.sight.seat, spot: eye, alive: guest.sight.alive }
+    let everyone: Vec<Silhouette> = [yourself]
+    for person in guest.silhouettes { step_into_line(mut everyone, person) }
+    for person in everyone {
+        paint_person(mut canvas, person, if person.seat == yourself.seat { presence_of(guest.sight) } else { 1.0 })
     }
-    let presence: f32 = if guest.sight.hiding { 0.45 } else { 1.0 }
-    paint_person(mut canvas, Silhouette { seat: guest.sight.seat, spot: eye, alive: guest.sight.alive }, presence)
+    for person in guest.silhouettes {
+        paint_name(mut canvas, person, guest.sight.roster[person.seat].known_murderer)
+    }
 }
+
+priv fn step_into_line(mut line: Vec<Silhouette>, person: Silhouette) {
+    line.push(person)
+    let place = line.len() - 1
+    while place > 0 && line[place - 1].spot.y > person.spot.y {
+        line[place] = line[place - 1]
+        place -= 1
+    }
+    line[place] = person
+}
+
+priv fn presence_of(sight: mystery.View) -> f32 { if sight.hiding { 0.45 } else { 1.0 } }
 
 priv fn paint_fixtures(mut canvas: easel.Canvas, manor: house.House, sight: mystery.View, eye: easel.Spot) {
     for fixture in manor.fixtures {
         let center = spot_of(fixture.at)
         let marker = marker_color(sight, fixture.fixture)
-        let paint = easel.Paint.hex(marker ?? INK_COLOR)
+        let paint = easel.Paint.hex(marker ?? PAPER_COLOR)
         if marker is .Some(_) {
-            canvas.disc(center, HALO_SIZE, paint.faded(0.22))
-            canvas.disc(center, HALO_SIZE * 0.8, paint.faded(0.3))
+            canvas.disc(center, HALO_SIZE, paint.faded(0.35))
+            canvas.disc(center, HALO_SIZE * 0.78, paint.faded(0.5))
             paint_fixture(mut canvas, fixture)
+            let bounce = std.f32.sin(sight.tick.to_f32() * 0.2) * 0.08
+            pastimes.paint_ornament(mut canvas, .Badge, center.moved(0.0, bounce - BADGE_RISE), 1.0, 0.0, 0)
         }
         if marker is .Some(_) || center.distance(eye) < FIXTURE_NAME_REACH {
-            canvas.caption(center.moved(0.0, 1.05), NAME_HEIGHT, paint, fixture_label(fixture.fixture))
+            canvas.caption(center.moved(0.0, 1.1), NAME_HEIGHT, paint, fixture_label(fixture.fixture))
         }
     }
 }
@@ -44,29 +60,4 @@ priv fn paint_fire(mut canvas: easel.Canvas, at: easel.Spot, size: f32) {
     canvas.disc(at, size * 4.0, easel.Paint.hex(GOAL_COLOR).faded(0.14))
     canvas.disc(at, size * 2.4, easel.Paint.hex(DANGER_COLOR).faded(0.2))
     pastimes.paint_item(mut canvas, pastimes.Item { look: .Flame, at, start: at, home: at, size }, 1.0)
-}
-
-priv fn paint_body(mut canvas: easel.Canvas, body: mystery.Body) {
-    let center = spot_of(body.at)
-    canvas.disc(center, 1.3, easel.Paint.hex(BODY_COLOR).faded(0.55))
-    let paint = easel.Paint.hex(PEOPLE_COLORS[body.seat])
-    canvas.stroke(easel.Stroke { center, width: 0.95, height: 0.42, paint, roundness: 0.2, turn: 0.4 })
-}
-
-priv fn Silhouette.opacity(silhouette: Silhouette) -> f32 { if silhouette.alive { 1.0 } else { 0.4 } }
-
-priv fn paint_person(mut canvas: easel.Canvas, silhouette: Silhouette, presence: f32) {
-    let alpha = silhouette.opacity() * presence
-    let spot = silhouette.spot
-    let ink = easel.Paint.hex(EYE_COLOR)
-    canvas.disc(spot.moved(0.0, 0.08), PERSON_SIZE + 0.08, ink.faded(alpha * 0.5))
-    canvas.disc(spot, PERSON_SIZE, easel.Paint.hex(PEOPLE_COLORS[silhouette.seat]).faded(alpha))
-    canvas.disc(spot.moved(-0.13, -0.06), 0.12, ink.faded(alpha))
-    canvas.disc(spot.moved(0.13, -0.06), 0.12, ink.faded(alpha))
-}
-
-priv fn paint_name(mut canvas: easel.Canvas, silhouette: Silhouette, is_accomplice: bool) {
-    let color = if is_accomplice { ACCOMPLICE_COLOR } else { INK_COLOR }
-    let paint = easel.Paint.hex(color).faded(silhouette.opacity())
-    canvas.caption(silhouette.spot.moved(0.0, -0.68), NAME_HEIGHT, paint, person_label(silhouette.seat))
 }

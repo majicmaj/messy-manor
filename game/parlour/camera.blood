@@ -2,7 +2,7 @@ namespace parlour
 
 const GOAL_MARGIN: f32 = 0.7
 const VIEW_HALF_HEIGHT: f32 = 7.5
-const NARROWEST_ASPECT: f32 = 0.6
+const NARROWEST_ASPECT: f32 = 0.66
 
 @derive(Copy)
 pub struct Camera {

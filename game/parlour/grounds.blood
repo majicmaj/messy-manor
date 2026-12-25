@@ -1,0 +1,32 @@
+namespace parlour
+
+const WOODS_DEPTH: f32 = 14.0
+const TREE_GAP: f32 = 1.7
+
+pub fn paint_woods(mut canvas: easel.Canvas, manor: house.House) {
+    let whole = house.Area { room: .Outside, column: 0, row: 0, width: manor.columns, height: manor.rows }
+    patch_of(whole).inset(-WOODS_DEPTH).paint(mut canvas, WOODS_COLOR, easel.TURF)
+}
+
+pub fn plant_hedge(mut canvas: easel.Canvas, manor: house.House) {
+    let bottom = manor.rows.to_f32()
+    let right = manor.columns.to_f32()
+    for index in 0..(right / TREE_GAP).to_u32() + 1 {
+        plant_tree(mut canvas, easel.Spot { x: index.to_f32() * TREE_GAP, y: bottom + 0.1 }, index)
+    }
+    for index in 0..((bottom + WOODS_DEPTH) / TREE_GAP).to_u32() {
+        let height = bottom - index.to_f32() * TREE_GAP
+        let is_beside_lawn = height > bottom - house.LAWN_HEIGHT.to_f32()
+        let distance: f32 = if is_beside_lawn { 0.3 } else { 1.7 }
+        plant_tree(mut canvas, easel.Spot { x: -distance, y: height }, index)
+        plant_tree(mut canvas, easel.Spot { x: right + distance, y: height }, index + 1)
+    }
+    for index in 0..(right / TREE_GAP).to_u32() + 1 {
+        plant_tree(mut canvas, easel.Spot { x: index.to_f32() * TREE_GAP, y: -1.5 }, index)
+    }
+}
+
+priv fn plant_tree(mut canvas: easel.Canvas, at: easel.Spot, index: u32) {
+    let sway = (index % 3).to_f32() * 0.22
+    pastimes.paint_ornament(mut canvas, .Tree, at.moved(0.0, sway), 0.95 + sway, 0.0, 0)
+}

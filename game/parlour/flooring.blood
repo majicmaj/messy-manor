@@ -1,85 +1,40 @@
 namespace parlour
 
-const SEAM: f32 = 0.05
 const RUG_TRIM: f32 = 0.3
-const CARPET_TRIM: f32 = 0.12
-const BOARD_LENGTH: u32 = 5
-const MOWN_STRIPE: u32 = 4
+const RUG_INK: f32 = 0.07
+const WALL_SHADE: f32 = 0.24
 
 @derive(Copy)
-priv struct Patch {
+pub struct Patch {
     pub center: easel.Spot
     pub width: f32
     pub height: f32
 }
 
-priv fn patch_of(area: house.Area) -> Patch {
+pub fn patch_of(area: house.Area) -> Patch {
     let width = area.width.to_f32()
     let height = area.height.to_f32()
     let center = easel.Spot { x: area.column.to_f32() + width / 2.0, y: area.row.to_f32() + height / 2.0 }
     Patch { center, width, height }
 }
 
-priv fn Patch.inset(patch: Patch, trim: f32) -> Patch {
+pub fn Patch.inset(patch: Patch, trim: f32) -> Patch {
     Patch { center: patch.center, width: patch.width - trim * 2.0, height: patch.height - trim * 2.0 }
 }
 
-priv fn Patch.paint(patch: Patch, mut canvas: easel.Canvas, paint: easel.Paint, roundness: f32) {
-    canvas.stroke(easel.Stroke { center: patch.center, width: patch.width, height: patch.height, paint, roundness })
+pub fn Patch.paint(patch: Patch, mut canvas: easel.Canvas, color: u32, label: f32) {
+    let paint = easel.Paint.hex(color)
+    canvas.stroke(easel.Stroke { center: patch.center, width: patch.width, height: patch.height, paint, label })
 }
 
 pub fn paint_floor(mut canvas: easel.Canvas, area: house.Area) {
-    let style = floor_paint(area.room)
+    let style = room_paint(area.room)
     let patch = patch_of(area)
-    let detail = easel.Paint.hex(style.detail)
-    patch.paint(mut canvas, easel.Paint.hex(style.color), 0.0)
-    match style.finish {
-        .Boards => lay_boards(mut canvas, area, detail),
-        .Tiles => lay_tiles(mut canvas, area, detail),
-        .Carpet => {
-            patch.inset(CARPET_TRIM).paint(mut canvas, detail, 0.0)
-            patch.inset(CARPET_TRIM * 2.0).paint(mut canvas, easel.Paint.hex(style.color), 0.0)
-        },
-        .Grass => mow_stripes(mut canvas, area, detail),
-    }
+    patch.paint(mut canvas, style.floor, style.pattern)
     if style.rug is .Some(color) { lay_rug(mut canvas, area, color) }
-}
-
-priv fn lay_boards(mut canvas: easel.Canvas, area: house.Area, paint: easel.Paint) {
-    let patch = patch_of(area)
-    for row in 0..area.height {
-        let top = (area.row + row).to_f32()
-        let seam = Patch { center: easel.Spot { x: patch.center.x, y: top }, width: patch.width, height: SEAM }
-        seam.paint(mut canvas, paint, 0.0)
-        let joint = (row * 3) % BOARD_LENGTH + 1
-        while joint < area.width {
-            let center = easel.Spot { x: (area.column + joint).to_f32(), y: top + 0.5 }
-            Patch { center, width: SEAM, height: 1.0 }.paint(mut canvas, paint, 0.0)
-            joint += BOARD_LENGTH
-        }
-    }
-}
-
-priv fn lay_tiles(mut canvas: easel.Canvas, area: house.Area, paint: easel.Paint) {
-    for row in area.row..area.row + area.height {
-        for column in area.column..area.column + area.width {
-            if (row + column) % 2 == 0 { continue }
-            let center = easel.Spot { x: column.to_f32() + 0.5, y: row.to_f32() + 0.5 }
-            Patch { center, width: 1.0, height: 1.0 }.paint(mut canvas, paint, 0.0)
-        }
-    }
-}
-
-priv fn mow_stripes(mut canvas: easel.Canvas, area: house.Area, paint: easel.Paint) {
-    let column: u32 = 0
-    while column + 1 < area.width {
-        let left = area.column + column
-        patch_of(house.Area { column: left, width: 2, ..area }).paint(mut canvas, paint, 0.0)
-        let depth = (column * 7) % (area.height - 1)
-        let tuft = easel.Spot { x: left.to_f32() + 0.6, y: (area.row + depth).to_f32() + 0.6 }
-        pastimes.paint_ornament(mut canvas, .Grass, tuft, 0.4, 0.0, 0)
-        column += MOWN_STRIPE
-    }
+    let center = patch.center.moved(0.0, (WALL_SHADE - patch.height) / 2.0)
+    let paint = easel.Paint.hex(INK_COLOR).faded(0.35)
+    if area.height > 1 { canvas.stroke(easel.Stroke { center, width: patch.width, height: WALL_SHADE, paint }) }
 }
 
 priv fn lay_rug(mut canvas: easel.Canvas, area: house.Area, color: u32) {
@@ -87,10 +42,10 @@ priv fn lay_rug(mut canvas: easel.Canvas, area: house.Area, color: u32) {
     let is_runner = area.room == .Hall
     if is_runner && (area.width < 4 || area.height < 2) { return }
     let rug = if is_runner { patch.inset(RUG_TRIM) } else {
-        Patch { center: patch.center, width: patch.width * 0.6, height: patch.height * 0.55 }
+        Patch { center: patch.center, width: patch.width * 0.62, height: patch.height * 0.58 }
     }
-    let trim = easel.Paint.hex(GOAL_COLOR).faded(0.45)
-    rug.paint(mut canvas, easel.Paint.hex(color), 0.15)
-    rug.inset(0.14).paint(mut canvas, trim, 0.1)
-    rug.inset(0.2).paint(mut canvas, easel.Paint.hex(color), 0.08)
+    let gold = easel.Paint.hex(GOAL_COLOR)
+    let Patch { center, width, height } = rug
+    canvas.stroke(easel.Stroke { center, width, height, paint: gold, ink: RUG_INK, roundness: 0.1 })
+    rug.inset(0.12).paint(mut canvas, color, easel.WEAVE)
 }

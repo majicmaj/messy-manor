@@ -1,0 +1,93 @@
+namespace parlour
+
+const FACE_HEIGHT: f32 = 0.78
+const EDGE_WIDTH: f32 = 0.13
+const PLAQUE_HEIGHT: f32 = 0.56
+const PLAQUE_CLEARANCE: f32 = 2.2
+const FITTING_GAP: f32 = 1.7
+const FITTINGS_PER_ROUND: u32 = 3
+const MOONLIGHT: u32 = 0x4a6cff
+const LAMPLIGHT: u32 = 0xffc02e
+
+pub fn paint_walls(mut canvas: easel.Canvas, manor: house.House) {
+    let hedge_row = manor.rows - house.LAWN_HEIGHT - 1
+    for run in manor.wall_runs() {
+        patch_of(run).paint(mut canvas, if run.row < hedge_row { WALL_COLOR } else { HEDGE_COLOR }, easel.PLAIN)
+    }
+    paint_stonework(mut canvas, manor)
+    let faces = manor.wall_faces()
+    for face in faces { paint_face(mut canvas, face) }
+    for edge in manor.wall_edges() { paint_edge(mut canvas, spot_of(edge.start), spot_of(edge.end)) }
+    for face in faces {
+        let is_named = face.room != .Hall && face == widest_face(faces, face.room)
+        hang_fittings(mut canvas, face, is_named)
+        if is_named { hang_plaque(mut canvas, face) }
+    }
+}
+
+priv fn paint_stonework(mut canvas: easel.Canvas, manor: house.House) {
+    let height = manor.rows - house.LAWN_HEIGHT - 1
+    let side = house.Area { room: .Outside, column: 0, row: 0, width: 1, height }
+    let right = house.Area { column: manor.columns - 1, ..side }
+    for stones in [side, right, house.Area { width: manor.columns, height: 1, ..side }] {
+        patch_of(stones).paint(mut canvas, STONE_COLOR, easel.FLAGSTONES)
+    }
+    let corner = easel.Spot { x: 0.0, y: 0.0 }
+    let far_corner = corner.moved(manor.columns.to_f32(), 0.0)
+    paint_edge(mut canvas, corner, far_corner)
+    paint_edge(mut canvas, corner, corner.moved(0.0, height.to_f32()))
+    paint_edge(mut canvas, far_corner, far_corner.moved(0.0, height.to_f32()))
+}
+
+priv fn face_patch(face: house.Area) -> Patch {
+    let whole = patch_of(face)
+    Patch { center: whole.center.moved(0.0, (1.0 - FACE_HEIGHT) / 2.0), width: whole.width, height: FACE_HEIGHT }
+}
+
+priv fn paint_face(mut canvas: easel.Canvas, face: house.Area) {
+    let is_outdoors = face.room == .Garden
+    let pattern = if is_outdoors { easel.FLAGSTONES } else { easel.WALLPAPER }
+    let patch = face_patch(face)
+    patch.paint(mut canvas, room_paint(face.room).wall, pattern)
+    let top = patch.center.y - FACE_HEIGHT / 2.0
+    let start = easel.Spot { x: patch.center.x - patch.width / 2.0, y: top }
+    paint_edge(mut canvas, start, start.moved(patch.width, 0.0))
+}
+
+priv fn paint_edge(mut canvas: easel.Canvas, start: easel.Spot, end: easel.Spot) {
+    let center = start.toward(end, 0.5)
+    let width = end.x - start.x + EDGE_WIDTH
+    let height = end.y - start.y + EDGE_WIDTH
+    canvas.stroke(easel.Stroke { center, width, height, paint: easel.Paint.hex(INK_COLOR) })
+}
+
+priv fn hang_fittings(mut canvas: easel.Canvas, face: house.Area, is_named: bool) {
+    let count = (face.width.to_f32() / FITTING_GAP).to_u32()
+    let center = face_patch(face).center
+    let light = if face.room == .Garden { LAMPLIGHT } else { MOONLIGHT }
+    for index in 0..count {
+        let across = (index.to_f32() + 0.5) / count.to_f32() - 0.5
+        let offset = across * face.width.to_f32()
+        if is_named && offset.abs() < PLAQUE_CLEARANCE { continue }
+        let at = center.moved(offset, -0.06)
+        match (index + face.column) % FITTINGS_PER_ROUND {
+            0 => pastimes.paint_ornament(mut canvas, .Window, at, 0.8, 0.0, light),
+            1 => pastimes.paint_ornament(mut canvas, .Sconce, at, 0.9, 0.0, light),
+            _ => pastimes.paint_ornament(mut canvas, .Photo, at, 0.2, 0.0, room_paint(face.room).floor),
+        }
+    }
+}
+
+priv fn widest_face(faces: Vec<house.Area>, room: house.Room) -> house.Area {
+    let widest = house.Area { room, column: 0, row: 0, width: 0, height: 1 }
+    for face in faces {
+        if face.room == room && face.width > widest.width { widest = face }
+    }
+    widest
+}
+
+priv fn hang_plaque(mut canvas: easel.Canvas, face: house.Area) {
+    let center = face_patch(face).center
+    pastimes.paint_ornament(mut canvas, .Plaque, center, 1.0, 0.0, 0)
+    canvas.caption(center, PLAQUE_HEIGHT, easel.Paint.hex(PAPER_COLOR), room_label(face.room))
+}
