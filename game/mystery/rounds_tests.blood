@@ -1,0 +1,35 @@
+namespace mystery
+
+test "a carpet is vacuumed on foot and remembers what is clean" {
+    let (game, guest) = at_work(3, .Carpet)
+    let spots = game.house.trail_spots(.Vacuum)
+    game.act(guest, Intent { deed: .Finish })
+    assert game.people[guest].rounds() == .Some(.Vacuum)
+    game.people[guest].at = spots[0]
+    game.act(guest, Intent { push: house.Push { x: 1 } })
+    let left = game.people[guest].chores[0].left
+    game.act(guest, Intent { deed: .Leave })
+    game.people[guest].at = game.house.spot_of(.Vacuum).at
+    game.act(guest, Intent { deed: .Use })
+    assert left & 1 == 0 && game.people[guest].chores[0].left == left
+    for spot in spots {
+        game.people[guest].at = spot
+        game.act(guest, Intent { push: house.Push { x: 1 } })
+    }
+    assert game.people[guest].chores[0].is_done() && game.people[guest].doing is .None
+}
+
+test "a tool stays behind when its room is left" {
+    let (game, guest) = at_work(3, .Lawn)
+    game.people[guest].at = game.house.spot_of(.Sink).at
+    game.act(guest, Intent { push: house.Push { x: 100 } })
+    assert game.people[guest].doing is .None && !game.people[guest].chores[0].is_done()
+}
+
+test "everybody nearby sees who is pushing the mower" {
+    let (game, guest) = at_work(3, .Lawn)
+    let witness = murderer_of(game)
+    game.people[witness].at = game.people[guest].at.moved(300, 0)
+    let seen = [person.tool for person in game.view_for(witness).people if person.seat == guest]
+    assert seen == [Option<house.Fixture>.Some(.Lawn)]
+}

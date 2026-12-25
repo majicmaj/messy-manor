@@ -53,7 +53,7 @@ pub fn Hud.of(guest: Guest) -> Hud {
         killer: sight.slain_by,
         tidiness: sight.tidiness,
         hiding: sight.hiding,
-        busy: sight.doing is .Some(_),
+        busy: sight.is_at_table(),
         chores_done: count_finished(sight.chores),
         chores_total: sight.chores.len().to_u32(),
         steps_done: count_steps(sight.chores),
@@ -123,7 +123,7 @@ priv fn name_company(company: table.Company) -> str {
 }
 
 priv fn name_opportunity(sight: mystery.View) -> str {
-    if sight.doing is .Some(_) { return "" }
+    if sight.is_at_table() { return "" }
     match sight.opportunity {
         .Nothing => "",
         .Work(_) => "work",

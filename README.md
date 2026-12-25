@@ -137,6 +137,7 @@ Packages under `game` hold no capabilities, so they cannot reach the network, fi
 - **Murder, alarm, verdict and ending scenes:** `web/src/drama-scenes.ts`. `web/src/drama.ts` decides when each one plays. The burst and flying hat are in `game/parlour/falls.blood`
 - **Doors, lamps and dark rooms:** `game/parlour/household.blood`. Their rules are in `game/mystery/household.blood`
 - **Floors, rugs and colours in the house:** `game/parlour/theme.blood`, with one row for each room
+- **Chores done on foot:** mowing and vacuuming are rows in `game/house/trails.blood`. Everybody can see who is pushing the mower
 - **What stands behind a mini-game:** `game/pastimes/settings.blood`, one wall and surface for each chore plus a list of props. `props.blood` holds the shapes
 - **What the pictures on the wall show:** `game/pastimes/photos.blood`, a few rows for each pose. The guests in them come from the evening being played
 - **What each chore looks like in the house:** `game/parlour/furniture.blood`, arranged from the same art as the mini-games

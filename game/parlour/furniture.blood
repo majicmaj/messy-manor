@@ -11,7 +11,7 @@ priv struct Piece {
     pub tint: u32 = 0xfff4dc
 }
 
-const PIECES: [Piece; 73] = [
+const PIECES: [Piece; 71] = [
     Piece { fixture: .Bell, look: .Bell, size: 1.0 },
     Piece { fixture: .Photos, look: .Photo, x: -0.62, y: 0.02, size: 0.24, turn: -0.16, tint: 0x6a80b0 },
     Piece { fixture: .Photos, look: .Photo, x: 0.15, y: -0.08, size: 0.24, turn: 0.2, tint: 0xff4f7b },
@@ -43,13 +43,11 @@ const PIECES: [Piece; 73] = [
     Piece { fixture: .Bookshelf, look: .Book, x: 0.46, y: 0.06, size: 0.31, turn: 0.3, tint: 0xa04cff },
     Piece { fixture: .Fireplace, look: .Hearth, size: 0.2 },
     Piece { fixture: .Fireplace, look: .Log, y: 0.25, size: 0.4 },
-    Piece { fixture: .Lawn, look: .Grass, x: -0.8, y: 0.35, size: 0.6 },
-    Piece { fixture: .Lawn, look: .Grass, x: 0.85, y: 0.3, size: 0.6 },
-    Piece { fixture: .Lawn, look: .Grass, x: -1.4, y: -0.4, size: 0.6 },
-    Piece { fixture: .Lawn, look: .Grass, x: 1.4, y: -0.5, size: 0.6 },
-    Piece { fixture: .Lawn, look: .Grass, x: -0.5, y: -0.9, size: 0.6 },
-    Piece { fixture: .Lawn, look: .Grass, x: 0.4, y: -0.7, size: 0.6 },
     Piece { fixture: .Lawn, look: .Mower, size: 0.7 },
+    Piece { fixture: .Vacuum, look: .Vacuum, size: 0.7 },
+    Piece { fixture: .Kettle, look: .Table, size: 0.7 },
+    Piece { fixture: .Kettle, look: .Kettle, x: -0.2, y: -0.3, size: 0.45 },
+    Piece { fixture: .Kettle, look: .TeaBag, x: 0.5, y: -0.1, size: 0.4 },
     Piece { fixture: .HenHouse, look: .Coop, size: 1.0 },
     Piece { fixture: .HenHouse, look: .Egg, x: -0.6, y: 0.72, size: 0.3, turn: 0.3 },
     Piece { fixture: .HenHouse, look: .Egg, x: 0.62, y: 0.74, size: 0.3, turn: -0.2 },

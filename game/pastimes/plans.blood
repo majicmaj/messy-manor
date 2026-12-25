@@ -37,7 +37,7 @@ pub const BOARD_PLANS: [BoardPlan; 23] = [
         holder: .Some(.Plate), tool: .Some(.Sponge),
     },
     BoardPlan { fixture: .HenHouse, rule: .Catch, look: .Egg, count: 6, layout: .Rain, tool: .Some(.Basket) },
-    BoardPlan { fixture: .Lawn, rule: .Steer(14.0), look: .Grass, count: 42, layout: .Grid(7), tool: .Some(.Mower) },
+    BoardPlan { fixture: .Kettle, rule: .Brew, look: .TeaBag, count: 4, layout: .Row },
     BoardPlan {
         fixture: .Bookshelf, rule: .Carry, look: .Book, count: 5, layout: .Row,
         goal: .Ranks, size: 1.35,

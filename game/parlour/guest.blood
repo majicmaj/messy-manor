@@ -13,6 +13,8 @@ pub struct Silhouette {
     pub seat: u32
     pub spot: easel.Spot
     pub alive: bool
+    pub tool: Option<house.Fixture>
+    pub facing: f32
 }
 
 pub struct Guest {
@@ -20,6 +22,8 @@ pub struct Guest {
     pub sight: mystery.View
     pub silhouettes: Vec<Silhouette>
     pub falls: Vec<Fall>
+    pub puffs: Vec<Puff>
+    pub facing: f32
     pub notebook: Notebook
     pub company: Vec<table.Company>
     pub names: Vec<str>
@@ -37,6 +41,8 @@ pub fn Guest.new() -> Guest {
         sight: mystery.Match.gather(0, mystery.USUAL_PEOPLE).view_for(0),
         silhouettes: [],
         falls: [],
+        puffs: [],
+        facing: 1.0,
         notebook: Notebook.blank(),
         company: [],
         names: [],
@@ -74,6 +80,7 @@ pub fn Guest.hear(mut guest: Guest, move report: table.Report) {
     guest.company = report.company.clone()
     guest.names = report.names.clone()
     for fall in fresh_falls(guest.sight, report.sight) { guest.falls.push(fall) }
+    for puff in fresh_puffs(guest.manor, guest.sight, report.sight) { guest.puffs.push(puff) }
     guest.sight = move report.sight
     let people = guest.sight.roster.len().to_u32()
     if people != guest.manor.people { guest.manor = house.House.build(people) }
@@ -94,19 +101,28 @@ pub fn Guest.glide(mut guest: Guest, seconds: f32) {
     let is_first_light = guest.lantern == 0.0
     guest.lantern = if is_first_light { lantern } else { guest.lantern + (lantern - guest.lantern) * share / 2.0 }
     grow_older(mut guest.falls, seconds)
-    let silhouettes: Vec<Silhouette> = []
-    for person in guest.sight.people {
-        let target = spot_of(person.at)
-        let spot = previous_spot(guest.silhouettes, person.seat) ?? target
-        let next = if spot.distance(target) > SNAP_DISTANCE { target } else { spot.toward(target, share) }
-        silhouettes.push(Silhouette { seat: person.seat, spot: next, alive: person.alive })
-    }
-    guest.silhouettes = silhouettes
+    settle_puffs(mut guest.puffs, seconds)
+    guest.facing = facing_after((guest.now.x - guest.before.x).to_f32(), guest.facing)
+    guest.silhouettes = [glide_person(guest.silhouettes, person, share) for person in guest.sight.people]
 }
 
-priv fn previous_spot(silhouettes: Vec<Silhouette>, seat: u32) -> Option<easel.Spot> {
+priv fn glide_person(silhouettes: Vec<Silhouette>, person: mystery.Sighting, share: f32) -> Silhouette {
+    let target = spot_of(person.at)
+    let Silhouette { spot, facing, .. } = previous_silhouette(silhouettes, person.seat) ?? Silhouette {
+        seat: person.seat, spot: target, alive: person.alive, tool: person.tool, facing: 1.0,
+    }
+    let next = if spot.distance(target) > SNAP_DISTANCE { target } else { spot.toward(target, share) }
+    let turned = facing_after(target.x - spot.x, facing)
+    Silhouette { seat: person.seat, spot: next, alive: person.alive, tool: person.tool, facing: turned }
+}
+
+priv fn facing_after(movement: f32, facing: f32) -> f32 {
+    if movement.abs() < 0.02 { facing } else { std.f32.signum(movement) }
+}
+
+priv fn previous_silhouette(silhouettes: Vec<Silhouette>, seat: u32) -> Option<Silhouette> {
     for silhouette in silhouettes {
-        if silhouette.seat == seat { return .Some(silhouette.spot) }
+        if silhouette.seat == seat { return .Some(silhouette) }
     }
     .None
 }

@@ -26,6 +26,13 @@ pub fn Match.opportunity(game: Match, seat: u32) -> Opportunity {
     if person.hiding is .Some(_) { return .ClimbOut }
     if game.repair_beside(person) is .Some(task) { return .Work(task) }
     let nearest = Nearest {}
+    if person.rounds() is .None { game.consider_errands(person, mut nearest) }
+    game.consider_doors(person, mut nearest)
+    game.consider_lamps(person, mut nearest)
+    nearest.opportunity
+}
+
+priv fn Match.consider_errands(game: Match, person: Person, mut nearest: Nearest) {
     for index in 0..person.chores.len() {
         let .Some(fixture) = person.chores[index].next_fixture() else { continue }
         if game.is_beside(person, fixture) {
@@ -33,9 +40,6 @@ pub fn Match.opportunity(game: Match, seat: u32) -> Opportunity {
         }
     }
     if person.alive { game.consider_the_living(person, mut nearest) }
-    game.consider_doors(person, mut nearest)
-    game.consider_lamps(person, mut nearest)
-    nearest.opportunity
 }
 
 priv fn Match.distance_to(game: Match, person: Person, fixture: house.Fixture) -> i32 {
@@ -84,12 +88,13 @@ pub fn Match.is_beside(game: Match, person: Person, fixture: house.Fixture) -> b
 }
 
 pub fn Match.use_nearby(mut game: Match, seat: u32) {
-    if game.people[seat].doing is .Some(_) { return }
+    if game.people[seat].doing is .Some(_) && game.people[seat].rounds() is .None { return }
     match game.opportunity(seat) {
         .Nothing => {},
         .Work(task) => {
             let seed = game.random.next().to_u32()
             game.people[seat].doing = .Some(Doing { task, seed, started_at: game.tick })
+            game.pick_up(seat)
         },
         .RingBell => game.ring_bell(seat),
         .HideBehind(panel) => game.hide(seat, panel),
@@ -101,7 +106,8 @@ pub fn Match.use_nearby(mut game: Match, seat: u32) {
 
 pub fn Match.finish_task(mut game: Match, seat: u32) {
     let .Some(doing) = game.people[seat].doing else { return }
-    if game.tick < doing.started_at + QUICKEST_CHORE { return }
+    let is_early = game.tick < doing.started_at + QUICKEST_CHORE
+    if is_early || game.people[seat].rounds() is .Some(_) { return }
     game.people[seat].doing = .None
     match doing.task {
         .Chore(index) => game.finish_chore(seat, index),
@@ -110,7 +116,7 @@ pub fn Match.finish_task(mut game: Match, seat: u32) {
     }
 }
 
-priv fn Match.finish_chore(mut game: Match, seat: u32, index: u32) {
+pub fn Match.finish_chore(mut game: Match, seat: u32, index: u32) {
     let is_hearth = game.people[seat].chores[index].next_fixture() == .Some(.Fireplace)
     if is_hearth && game.people[seat].role == .Guest { game.hearth_glows_until = game.tick + HEARTH_GLOW }
     game.people[seat].chores[index].steps_done += 1

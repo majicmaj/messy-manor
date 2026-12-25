@@ -20,7 +20,8 @@ pub fn Touching.none() -> Touching {
 }
 
 pub fn Session.set_table(mut session: Session) {
-    let .Some(doing) = session.guest.sight.doing else {
+    let doing = if session.guest.sight.is_at_table() { session.guest.sight.doing } else { Option<mystery.Doing>.None }
+    let .Some(doing) = doing else {
         session.tabletop = .None
         session.touching.is_playing = false
         return

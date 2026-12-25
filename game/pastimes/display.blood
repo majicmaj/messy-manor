@@ -57,7 +57,7 @@ priv fn Board.paint_homes(board: Board, mut canvas: easel.Canvas) {
 priv fn Board.paint_active(board: Board, mut canvas: easel.Canvas, item: Item) {
     match board.rule {
         .Wipe { .. } => if !item.done { paint_item(mut canvas, item, item.amount) },
-        .Steer(_) => paint_turf(mut canvas, item),
+        .Brew => paint_ingredient(mut canvas, item),
         .Tap(regrows) => paint_tappable(mut canvas, item, regrows),
         .Swipe => {},
         .Turn => paint_turnable(mut canvas, item),

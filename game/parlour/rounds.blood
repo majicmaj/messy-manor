@@ -1,0 +1,86 @@
+namespace parlour
+
+const PUFF_SECONDS: f32 = 0.35
+const PUFF_RAYS: u32 = 5
+const SWEPT_COLOR: u32 = 0xd8f088
+
+@derive(Copy)
+pub struct Puff {
+    pub spot: easel.Spot
+    pub age: f32 = 0.0
+}
+
+pub fn fresh_puffs(manor: house.House, before: mystery.View, now: mystery.View) -> Vec<Puff> {
+    let puffs: Vec<Puff> = []
+    let .Some(fixture) = before.rounds() else { return puffs }
+    let spots = manor.trail_spots(fixture)
+    for index in 0..std.num.min(before.chores.len(), now.chores.len()) {
+        let swept = before.chores[index].left & ~now.chores[index].left
+        for spot in 0..spots.len() {
+            if swept & (1u32 << spot.to_u32()) != 0 { puffs.push(Puff { spot: spot_of(spots[spot]) }) }
+        }
+    }
+    puffs
+}
+
+pub fn settle_puffs(mut puffs: Vec<Puff>, seconds: f32) {
+    for puff in mut puffs { puff.age += seconds }
+    if puffs.len() > 0 && puffs[puffs.len() - 1].age > PUFF_SECONDS { puffs.clear() }
+}
+
+pub fn paint_puffs(mut canvas: easel.Canvas, puffs: Vec<Puff>) {
+    for puff in puffs {
+        let share = std.f32.min(puff.age / PUFF_SECONDS, 1.0)
+        for ray in 0..PUFF_RAYS {
+            let offset = easel.Spot { x: 0.2 + share * 0.7, y: 0.0 }.turned(ray.to_f32() * 1.257)
+            let size = 0.3 * (1.0 - share)
+            canvas.disc(puff.spot.moved(offset.x, offset.y), size, easel.Paint.hex(GOAL_COLOR))
+        }
+    }
+}
+
+pub fn paint_trails(mut canvas: easel.Canvas, guest: Guest) {
+    for chore in guest.sight.chores {
+        let fixture = chore.errand.fixture(0)
+        if fixture.has_trail() { paint_trail(mut canvas, guest.manor.trail_spots(fixture), chore) }
+    }
+    for spot in guest.manor.fixtures {
+        if spot.fixture.has_trail() && !is_in_use(guest.sight, spot.fixture) { paint_fixture(mut canvas, spot) }
+    }
+}
+
+priv fn paint_trail(mut canvas: easel.Canvas, spots: Vec<house.Point>, chore: mystery.Chore) {
+    let is_fresh = !chore.is_done() && chore.left == 0
+    let litter = if is_fresh { spots.clone() } else { chore.litter(spots) }
+    paint_swept(mut canvas, [spot for spot in spots if !litter.contains(spot)])
+    let is_lawn = chore.errand == .Lawn
+    let look: pastimes.Look = if is_lawn { .Grass } else { .Dust }
+    let size: f32 = if is_lawn { 0.9 } else { 0.42 }
+    for spot in litter { pastimes.paint_ornament(mut canvas, look, spot_of(spot), size, 0.0, 0) }
+}
+
+priv fn paint_swept(mut canvas: easel.Canvas, spots: Vec<house.Point>) {
+    let paint = easel.Paint.hex(SWEPT_COLOR).faded(0.42)
+    for spot in spots {
+        canvas.stroke(easel.Stroke { center: spot_of(spot), width: 1.3, height: 1.4, paint, roundness: 0.2 })
+    }
+}
+
+priv fn is_in_use(sight: mystery.View, fixture: house.Fixture) -> bool {
+    if sight.rounds() == .Some(fixture) { return true }
+    for person in sight.people {
+        if person.tool == .Some(fixture) { return true }
+    }
+    false
+}
+
+pub fn paint_pushed_tool(mut canvas: easel.Canvas, silhouette: Silhouette) {
+    let .Some(fixture) = silhouette.tool else { return }
+    let side = silhouette.facing
+    let center = silhouette.spot.moved(side * 0.62, 0.12)
+    let paint = easel.Paint.hex(0xb56c30)
+    let turn = side * 0.7
+    canvas.stroke(easel.Stroke { center, width: 0.8, height: 0.14, paint, ink: 0.07, roundness: 0.05, turn })
+    let look: pastimes.Look = if fixture == .Lawn { .Mower } else { .Vacuum }
+    pastimes.paint_ornament(mut canvas, look, silhouette.spot.moved(side * 0.95, 0.42), 0.62, 0.0, 0)
+}

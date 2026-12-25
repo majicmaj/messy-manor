@@ -10,6 +10,7 @@ const PAINTED_REACH: f32 = 18.0
 pub fn paint_household(mut canvas: easel.Canvas, guest: Guest, eye: easel.Spot) {
     if guest.sight.phase != .Roaming { return }
     for lamp in 0..guest.manor.lamps.len().to_u32() { paint_dusk(mut canvas, guest, lamp) }
+    paint_trails(mut canvas, guest)
     canvas.outline = easel.THICK_OUTLINE
     for spot in guest.manor.fixtures {
         if is_always_handy(guest.sight, spot.fixture) { paint_usable(mut canvas, spot) }

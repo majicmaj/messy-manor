@@ -5,7 +5,6 @@ const SPARKLES: u32 = 6
 const POP_SECONDS: f32 = 0.25
 const FOLD_SECONDS: f32 = 0.25
 const CLOTH_COLORS: [u32; 2] = [0xfff4dc, 0xff9ab8]
-const TURF_COLORS: [u32; 2] = [0x6cc84a, 0x58b43c]
 const PETAL_COLORS: [u32; 3] = [0xff70c8, 0xf0243c, 0x40b8ff]
 const CAN_REST: easel.Spot = easel.Spot { x: 0.0, y: 4.5 }
 
@@ -31,6 +30,7 @@ pub fn Board.paint_centerpiece(board: Board, mut canvas: easel.Canvas) {
         .Mirror => paint_dressed(mut canvas, person(board.host, easel.Spot { x: 0.0, y: 1.0 }, 4.6, 0.0), 1.0),
         .Armour => board.paint_lurker(mut canvas),
         .Wardrobe => board.paint_cloth(mut canvas),
+        .Kettle => board.paint_cup(mut canvas),
         _ => {},
     }
 }
@@ -75,16 +75,6 @@ priv fn paint_layer(mut canvas: easel.Canvas, size: easel.Spot, drop: f32) {
             ink: 0.08,
         })
     }
-}
-
-pub fn paint_turf(mut canvas: easel.Canvas, item: Item) {
-    if !item.done {
-        paint_item(mut canvas, item, 1.0)
-        return
-    }
-    let stripe = (item.at.x + 5.0) / 1.2
-    let paint = easel.Paint.hex(TURF_COLORS[stripe.to_u32() % 2])
-    canvas.stroke(easel.Stroke { center: item.at, width: 1.22, height: 1.32, paint })
 }
 
 pub fn paint_growing(mut canvas: easel.Canvas, item: Item) {

@@ -8,7 +8,6 @@ const FILL_PER_SECOND: f32 = 0.6
 const REGROWTH_PER_SECOND: f32 = 0.12
 const STRIKING_LENGTH: f32 = 1.5
 const MATCH_SECONDS: f32 = 7.0
-const MOWER_REACH: f32 = 1.2
 const MATCHBOX: easel.Spot = easel.Spot { x: 0.0, y: 3.6 }
 
 pub fn Board.drift(mut board: Board, regrows: bool) {
@@ -43,17 +42,6 @@ pub fn Board.let_fall(mut board: Board) {
             item.drift.x = std.f32.clamp(item.at.x - basket, -0.8, 0.8)
         }
         if item.at.y > HALF_BOARD { item.at.y = -HALF_BOARD - 3.0 }
-    }
-}
-
-pub fn Board.mow(mut board: Board, pace: f32) {
-    if board.is_down {
-        let distance = board.hand.distance(board.tool_target)
-        let share = std.f32.min(pace * TICK / std.f32.max(distance, 0.01), 1.0)
-        board.hand = board.hand.toward(board.tool_target, share)
-    }
-    for item in mut board.items {
-        if item.at.distance(board.hand) < MOWER_REACH { item.done = true }
     }
 }
 

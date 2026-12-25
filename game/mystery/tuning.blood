@@ -13,12 +13,12 @@ pub struct PartyRules {
 
 pub const PARTY_RULES: [PartyRules; 9] = [
     PartyRules { people: 4, murderers: 1, chores: 4, strike_seconds: 50 },
-    PartyRules { people: 5, murderers: 1, chores: 5, strike_seconds: 34 },
-    PartyRules { people: 6, murderers: 1, chores: 7, strike_seconds: 36 },
+    PartyRules { people: 5, murderers: 1, chores: 5, strike_seconds: 30 },
+    PartyRules { people: 6, murderers: 1, chores: 7, strike_seconds: 31 },
     PartyRules { people: 7, murderers: 1, chores: 7, strike_seconds: 24 },
     PartyRules { people: 8, murderers: 1, chores: 8, strike_seconds: 22 },
-    PartyRules { people: 9, murderers: 1, chores: 8, strike_seconds: 20 },
-    PartyRules { people: 10, murderers: 2, chores: 5, strike_seconds: 30 },
+    PartyRules { people: 9, murderers: 1, chores: 8, strike_seconds: 17 },
+    PartyRules { people: 10, murderers: 2, chores: 5, strike_seconds: 28 },
     PartyRules { people: 11, murderers: 2, chores: 6, strike_seconds: 28 },
     PartyRules { people: 12, murderers: 2, chores: 7, strike_seconds: 26 },
 ]

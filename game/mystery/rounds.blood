@@ -1,0 +1,61 @@
+namespace mystery
+
+const SWEEP_REACH: i32 = 230
+
+pub fn trail_underway(chores: Vec<Chore>, doing: Option<Doing>) -> Option<house.Fixture> {
+    let .Some(job) = doing else { return .None }
+    let .Chore(index) = job.task else { return .None }
+    let .Some(fixture) = chores[index].next_fixture() else { return .None }
+    if fixture.has_trail() { .Some(fixture) } else { .None }
+}
+
+pub fn View.rounds(sight: View) -> Option<house.Fixture> { trail_underway(sight.chores, sight.doing) }
+
+pub fn View.is_at_table(sight: View) -> bool { sight.doing is .Some(_) && sight.rounds() is .None }
+
+pub fn Person.rounds(person: Person) -> Option<house.Fixture> { trail_underway(person.chores, person.doing) }
+
+pub fn Match.pick_up(mut game: Match, seat: u32) {
+    let .Some(fixture) = game.people[seat].rounds() else { return }
+    let .Some(doing) = game.people[seat].doing else { return }
+    let .Chore(index) = doing.task else { return }
+    let spots = game.house.trail_spots(fixture).len().to_u32()
+    if game.people[seat].chores[index].left == 0 { game.people[seat].chores[index].left = (1u32 << spots) - 1 }
+}
+
+pub fn Match.follow_trail(mut game: Match, seat: u32) {
+    let .Some(doing) = game.people[seat].doing else { return }
+    let trail = game.people[seat].rounds()
+    let room = game.house.room_at(game.people[seat].at)
+    let is_inside = trail is .Some(fixture) && room == game.house.spot_of(fixture).room
+    if is_inside && doing.task is .Chore(index) { game.sweep(seat, index) } else { game.people[seat].doing = .None }
+}
+
+priv fn Match.sweep(mut game: Match, seat: u32, index: u32) {
+    let at = game.people[seat].at
+    let chore = game.people[seat].chores[index]
+    let .Some(fixture) = chore.next_fixture() else { return }
+    let spots = game.house.trail_spots(fixture)
+    for spot in 0..spots.len().to_u32() {
+        if at.is_within(spots[spot], SWEEP_REACH) { chore.left &= ~(1u32 << spot) }
+    }
+    game.people[seat].chores[index].left = chore.left
+    if chore.left > 0 { return }
+    game.people[seat].doing = .None
+    game.finish_chore(seat, index)
+}
+
+pub fn Chore.litter(chore: Chore, spots: Vec<house.Point>) -> Vec<house.Point> {
+    [spots[index] for index in 0..spots.len() if chore.left & (1u32 << index.to_u32()) != 0]
+}
+
+pub fn View.nearest_litter(sight: View, manor: house.House) -> Option<house.Point> {
+    let .Some(fixture) = sight.rounds() else { return .None }
+    let .Some(doing) = sight.doing else { return .None }
+    let .Chore(index) = doing.task else { return .None }
+    let nearest: Option<house.Point> = .None
+    for spot in sight.chores[index].litter(manor.trail_spots(fixture)) {
+        if (nearest ?? spot).distance(sight.at) >= spot.distance(sight.at) { nearest = .Some(spot) }
+    }
+    nearest
+}

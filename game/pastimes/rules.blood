@@ -4,13 +4,13 @@ namespace pastimes
 pub enum Rule {
     Carry
     Wipe { reach: f32, effort: f32 }
-    Steer { pace: f32 }
     Tap { regrows: bool }
     Turn
     Pour
     Swipe
     Catch
     Spark
+    Brew
 }
 
 @derive(Copy)
@@ -23,8 +23,7 @@ pub fn Board.touch(mut board: Board, touch: Touch) {
     let grip = Grip { from: board.hand, was_down: board.is_down }
     board.is_down = touch.is_down
     if touch.is_down { board.idle = 0 }
-    board.tool_target = touch.at
-    if !(board.rule is .Steer(_)) { board.hand = touch.at }
+    board.hand = touch.at
     if !grip.was_down && touch.is_down { board.held = board.item_under(touch.at) }
     board.respond(grip)
     if !touch.is_down { board.held = .None }
@@ -38,7 +37,8 @@ priv fn Board.respond(mut board: Board, grip: Grip) {
         .Turn => board.level(grip),
         .Swipe => board.swipe(grip),
         .Spark => board.strike_match(grip),
-        .Catch | .Pour | .Steer(_) => {},
+        .Brew => board.lift(grip),
+        .Catch | .Pour => {},
     }
 }
 
@@ -51,7 +51,7 @@ pub fn Board.tick(mut board: Board) {
         .Tap(regrows) => board.drift(regrows),
         .Pour => board.pour(),
         .Catch => board.let_fall(),
-        .Steer(pace) => board.mow(pace),
+        .Brew => board.steep(),
         .Spark => board.burn(),
         .Carry | .Wipe { .. } | .Turn | .Swipe => {},
     }

@@ -5,6 +5,7 @@ pub struct Sighting {
     pub seat: u32
     pub at: house.Point
     pub alive: bool
+    pub tool: Option<house.Fixture>
 }
 
 @derive(Copy, Eq, Show, bind.Pack)
@@ -89,6 +90,7 @@ priv fn Match.strike_rest(game: Match, person: Person) -> u32 {
 priv fn Match.notices(game: Match, seat: u32, at: house.Point) -> bool {
     let viewer = game.people[seat]
     if !viewer.alive || game.phase != .Roaming { return true }
+    if !viewer.at.is_within(at, CLEAR_SIGHT) { return false }
     game.house.can_see(viewer.at, at, game.reach_toward(seat, at))
 }
 
@@ -98,7 +100,7 @@ priv fn Match.visible_people(game: Match, seat: u32) -> Vec<Sighting> {
         let person = game.people[other]
         let perceptible = (person.alive && person.hiding is .None) || !game.people[seat].alive
         if other != seat && perceptible && game.notices(seat, person.at) {
-            people.push(Sighting { seat: other, at: person.at, alive: person.alive })
+            people.push(Sighting { seat: other, at: person.at, alive: person.alive, tool: person.rounds() })
         }
     }
     people

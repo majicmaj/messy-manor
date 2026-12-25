@@ -16,6 +16,7 @@ pub struct House {
     pub tiles: Vec<Room>
     pub areas: Vec<Area>
     pub fixtures: Vec<FixtureSpot>
+    pub litter: Vec<FixtureSpot>
     pub doors: Vec<Area>
     pub closed_doors: u32
     pub lamps: Vec<LampSpot>

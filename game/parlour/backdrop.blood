@@ -14,7 +14,9 @@ pub fn paint_backdrop(manor: house.House) -> Backdrop {
         paint_floor(mut backdrop.floors, area)
         paint_ornaments(mut backdrop.floors, area)
     }
-    for fixture in manor.fixtures { paint_fixture(mut backdrop.floors, fixture) }
+    for spot in manor.fixtures {
+        if !spot.fixture.has_trail() { paint_fixture(mut backdrop.floors, spot) }
+    }
     paint_walls(mut backdrop.walls, manor)
     plant_hedge(mut backdrop.walls, manor)
     backdrop

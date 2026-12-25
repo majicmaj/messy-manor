@@ -20,7 +20,7 @@ const SETTINGS: [Setting; 23] = [
     Setting {
         fixture: .HenHouse, wall: 0x8a5a34, paper: easel.PLANKS, surface: 0xd8b860, grain: easel.TURF, edge: 3.0,
     },
-    Setting { fixture: .Lawn, wall: 0x2f7a34, paper: easel.TURF },
+    Setting { fixture: .Kettle, wall: 0xf0c860, paper: easel.CHECKS, surface: 0xa86c34, edge: 3.6 },
     Setting { fixture: .Bookshelf, wall: 0x54301c, paper: easel.PLANKS, surface: 0x8a5430, edge: 3.4 },
     Setting {
         fixture: .LogPile, wall: 0x98907c, paper: easel.FLAGSTONES, surface: 0x4c8c44, grain: easel.TURF, edge: 0.9,
@@ -55,7 +55,7 @@ priv struct Dressing {
     pub tint: u32 = 0xffde2e
 }
 
-const DRESSINGS: [Dressing; 48] = [
+const DRESSINGS: [Dressing; 50] = [
     Dressing { fixture: .SortingTable, look: .Plank, x: 0.0, y: -4.6, size: 1.0 },
     Dressing { fixture: .SortingTable, look: .Bottle, x: -3.6, y: -5.3, size: 0.45 },
     Dressing { fixture: .SortingTable, look: .Basket, x: 3.2, y: -5.2, size: 0.5, tint: 0xfff4dc },
@@ -100,6 +100,8 @@ const DRESSINGS: [Dressing; 48] = [
     Dressing { fixture: .DiningTable, look: .Fork, x: 4.25, y: 2.6, size: 0.7 },
     Dressing { fixture: .Wardrobe, look: .Lamp, x: -4.0, y: -4.7, size: 1.2 },
     Dressing { fixture: .Wardrobe, look: .Lamp, x: 4.0, y: -4.7, size: 1.2 },
+    Dressing { fixture: .Kettle, look: .Plank, x: 0.0, y: -1.7, size: 1.0 },
+    Dressing { fixture: .Kettle, look: .Window, x: 0.0, y: -5.0, size: 1.8, tint: 0xb8e8ff },
     Dressing { fixture: .Armour, look: .Window, x: -3.9, y: -4.3, size: 1.8, tint: 0x4a6cff },
     Dressing { fixture: .Armour, look: .Window, x: 3.9, y: -4.3, size: 1.8, tint: 0x4a6cff },
     Dressing { fixture: .FuseBox, look: .Cabinet, x: 0.0, y: 0.1, size: 1.0 },

@@ -113,3 +113,13 @@ test "every room has one lamp that stands clear of the furniture" {
         }
     }
 }
+
+test "every trail can be walked and fits its room" {
+    for house in every_house() {
+        for fixture in [Fixture.Lawn, .Vacuum] {
+            let spots = house.trail_spots(fixture)
+            assert spots.len() >= 12 && spots.len() < 32
+            for spot in spots { assert house.can_stand(spot) && house.room_at(spot) == house.spot_of(fixture).room }
+        }
+    }
+}

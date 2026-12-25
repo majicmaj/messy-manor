@@ -3,7 +3,7 @@ namespace parlour
 pub fn marker_color(sight: mystery.View, fixture: house.Fixture) -> Option<u32> {
     if is_emergency(sight, fixture) { return .Some(DANGER_COLOR) }
     for chore in sight.chores {
-        if chore.next_fixture() == .Some(fixture) { return .Some(GOAL_COLOR) }
+        if chore.next_fixture() == .Some(fixture) && sight.rounds() != .Some(fixture) { return .Some(GOAL_COLOR) }
     }
     .None
 }
@@ -31,6 +31,7 @@ pub fn paint_pointers(mut canvas: easel.Canvas, guest: Guest, camera: Camera) {
 }
 
 priv fn nearest_goal(guest: Guest, eye: easel.Spot) -> Option<easel.Spot> {
+    if guest.sight.nearest_litter(guest.manor) is .Some(litter) { return .Some(spot_of(litter)) }
     let nearest: Option<easel.Spot> = .None
     for fixture in guest.manor.fixtures {
         if marker_color(guest.sight, fixture.fixture) != .Some(GOAL_COLOR) { continue }

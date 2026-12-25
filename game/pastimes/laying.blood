@@ -15,7 +15,7 @@ const QUARTER_TURN: f32 = 1.5708
 
 pub fn BoardPlan.lay_items(plan: BoardPlan, mut random: std.rand.Rng) -> Vec<Item> {
     let order: Vec<u32> = [rank for rank in 0..plan.count]
-    random.shuffle(mut order)
+    if plan.rule != .Brew { random.shuffle(mut order) }
     let album = random.below(5).to_u32()
     let items = [plan.lay_item(index, order[index], mut random) for index in 0..plan.count]
     for item in mut items { item.pose += album }
@@ -42,7 +42,7 @@ priv fn BoardPlan.lay_item(plan: BoardPlan, index: u32, rank: u32, mut random: s
         turn: plan.starting_turn(rank, mut random),
         pose: rank,
         kind: plan.kind_of(rank),
-        amount: if plan.rule == .Pour { 0.0 } else { 1.0 },
+        amount: if plan.rule is .Pour | .Brew { 0.0 } else { 1.0 },
         drift: if plan.layout == .Afloat { wander(mut random) } else { easel.Spot { x: 0.0, y: 0.0 } },
     }
 }
@@ -51,6 +51,7 @@ priv fn BoardPlan.kind_of(plan: BoardPlan, rank: u32) -> u32 {
     match plan.goal {
         .Bins => rank % BINS,
         .Ranks => rank,
+        .Stay if plan.rule == .Brew => rank,
         .Stay | .Chest | .Slots => 0,
     }
 }
@@ -64,6 +65,7 @@ priv fn BoardPlan.look_of(plan: BoardPlan, rank: u32) -> Look {
         .Spoon => CUTLERY[rank % 3],
         .Block => TOYS[rank % 3],
         .Clock => HEIRLOOMS[rank % 4],
+        .TeaBag => INGREDIENTS[rank % 4],
         _ => plan.look,
     }
 }
@@ -113,6 +115,7 @@ priv fn BoardPlan.row_height(plan: BoardPlan) -> f32 {
         .Snapshot => 0.2,
         .Log => 1.6,
         .Pot => 2.0,
+        .TeaBag => -2.9,
         _ => -2.6,
     }
 }
@@ -131,6 +134,7 @@ priv fn BoardPlan.toss(plan: BoardPlan, index: u32, mut random: std.rand.Rng) ->
 }
 
 priv fn BoardPlan.home_of(plan: BoardPlan, at: easel.Spot, index: u32, rank: u32) -> easel.Spot {
+    if plan.rule == .Brew { return pour_spot() }
     match plan.goal {
         .Stay => at,
         .Chest => {

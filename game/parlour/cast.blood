@@ -12,6 +12,7 @@ pub fn paint_person(mut canvas: easel.Canvas, silhouette: Silhouette, presence: 
     let figure = pastimes.person(silhouette.seat, spot, PERSON_SIZE, lean)
     let look: pastimes.Look = if silhouette.alive { .Visitor } else { .Spectre }
     pastimes.paint_character(mut canvas, pastimes.Item { look, ..figure }, presence)
+    paint_pushed_tool(mut canvas, silhouette)
 }
 
 pub fn paint_portrait(mut canvas: easel.Canvas, seat: u32, center: easel.Spot, size: f32) {

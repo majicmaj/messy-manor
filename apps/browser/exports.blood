@@ -132,9 +132,3 @@ pub fn hud(handle: u64, mut out: [u8]) -> u32 {
 pub fn labels(mut out: [u8]) -> u32 {
     std.slice.copy_bytes(mut out, parlour.write_words(parlour.all_labels())).to_u32()
 }
-
-@export("manor_scenes")
-pub fn scenes(mut out: [u8]) -> u32 {
-    let names = [name.clone() for name in table.GALLERY]
-    std.slice.copy_bytes(mut out, parlour.write_words(names)).to_u32()
-}

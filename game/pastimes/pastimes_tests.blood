@@ -17,11 +17,11 @@ priv fn Board.play_next(mut board: Board) {
     let .Some(next) = board.next_item() else { return }
     let item = board.items[next]
     match board.rule {
-        .Carry => board.drag(item.at, item.home),
+        .Carry | .Brew => board.drag(item.at, item.home),
         .Wipe { .. } => board.drag(item.at.moved(-0.7, 0.0), item.at.moved(0.7, 0.0)),
         .Turn => board.drag(handle_of(item), item.at.moved(HANDLE.x, HANDLE.y)),
         .Swipe => board.drag(CENTER, easel.Spot { x: 2.0, y: 0.0 }.turned(item.turn)),
-        .Catch | .Steer(_) => board.press(item.at),
+        .Catch => board.press(item.at),
         .Tap(_) => board.hold(item.at, 0),
         .Pour => board.hold(item.at, 40),
         .Spark => board.light(item.at),

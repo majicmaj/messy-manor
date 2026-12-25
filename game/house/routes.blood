@@ -51,6 +51,11 @@ pub fn Route.next_from(route: Route, from: Point) -> Option<Point> {
     .None
 }
 
+pub fn amble_toward(from: Point, to: Point) -> Push {
+    let push = push_toward(from, to)
+    Push { x: push.x / 5 * 3, y: push.y / 5 * 3 }
+}
+
 priv fn push_toward(from: Point, to: Point) -> Push {
     let distance = std.num.max(from.distance(to), STRIDE)
     let x = (to.x - from.x) * FULL_PUSH / distance

@@ -163,7 +163,7 @@ priv fn Match.walk(mut game: Match, seat: u32, push: house.Push) {
     let from = game.people[seat].at
     let is_solid = game.people[seat].alive
     game.people[seat].at = if is_solid { game.house.walk(from, push) } else { game.house.drift(from, push) }
-    game.people[seat].doing = .None
+    game.follow_trail(seat)
 }
 
 priv fn Match.act_while_roaming(mut game: Match, seat: u32, deed: Deed) {

@@ -1,0 +1,62 @@
+namespace house
+
+const FIXTURE_ROOM: i32 = 300
+
+@derive(Copy)
+priv struct Trail {
+    pub fixture: Fixture
+    pub columns: u32
+    pub rows: u32
+    pub left: u32
+    pub right: u32
+    pub top: u32
+    pub bottom: u32
+}
+
+const TRAILS: [Trail; 2] = [
+    Trail { fixture: .Lawn, columns: 8, rows: 3, left: 30, right: 64, top: 15, bottom: 88 },
+    Trail { fixture: .Vacuum, columns: 6, rows: 4, left: 21, right: 79, top: 23, bottom: 77 },
+]
+
+pub fn Fixture.has_trail(fixture: Fixture) -> bool { fixture is .Lawn | .Vacuum }
+
+pub fn House.trail_spots(house: House, fixture: Fixture) -> Vec<Point> {
+    [spot.at for spot in house.litter if spot.fixture == fixture]
+}
+
+pub fn House.scatter_litter(mut house: House) {
+    for area in house.areas.clone() {
+        for trail in TRAILS {
+            if area.room == house.spot_of(trail.fixture).room { house.strew(trail, area) }
+        }
+    }
+}
+
+priv fn House.strew(mut house: House, trail: Trail, area: Area) {
+    let Trail { fixture, .. } = trail
+    for at in trail.spots_in(area) {
+        if house.is_clear(at, fixture) { house.litter.push(FixtureSpot { fixture, room: area.room, at }) }
+    }
+}
+
+priv fn Trail.spots_in(trail: Trail, area: Area) -> Vec<Point> {
+    [trail.place(area, index) for index in 0..trail.columns * trail.rows]
+}
+
+priv fn Trail.place(trail: Trail, area: Area, index: u32) -> Point {
+    let column = index % trail.columns
+    let row = index / trail.columns
+    let across = trail.left * 100 + (trail.right - trail.left) * (column * 2 + 1) * 50 / trail.columns
+    let down = trail.top * 100 + (trail.bottom - trail.top) * (row * 2 + 1) * 50 / trail.rows
+    Point {
+        x: area.column.to_i32() * TILE + (area.width * across).to_i32() * TILE / 10_000,
+        y: area.row.to_i32() * TILE + (area.height * down).to_i32() * TILE / 10_000,
+    }
+}
+
+priv fn House.is_clear(house: House, spot: Point, fixture: Fixture) -> bool {
+    for other in house.fixtures {
+        if other.fixture != fixture && other.at.is_within(spot, FIXTURE_ROOM) { return false }
+    }
+    true
+}

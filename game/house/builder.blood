@@ -16,6 +16,7 @@ pub fn House.build(people: u32) -> House {
         tiles: [Room.Outside for _ in 0..columns * rows],
         areas: [],
         fixtures: [],
+        litter: [],
         doors: [],
         closed_doors: 0,
         lamps: [],
@@ -24,6 +25,7 @@ pub fn House.build(people: u32) -> House {
     for index in 0..bands.len() { house.lay_band(bands[index], index.to_u32(), bands.len().to_u32()) }
     house.lay_area(Area { room: .Garden, column: 1, row: indoor_rows, width: columns - 2, height: LAWN_HEIGHT })
     house.furnish()
+    house.scatter_litter()
     house
 }
 

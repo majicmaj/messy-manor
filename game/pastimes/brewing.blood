@@ -1,0 +1,88 @@
+namespace pastimes
+
+const POUR_SPOT: easel.Spot = easel.Spot { x: 0.4, y: -0.3 }
+const BREW_PER_SECOND: f32 = 1.3
+const CUP_WIDTH: f32 = 4.0
+const CUP_FOOT: f32 = 4.4
+const CUP_HEIGHT: f32 = 3.0
+pub const INGREDIENTS: [Look; 4] = [.TeaBag, .Kettle, .Jug, .Sugar]
+const POURED: [u32; 4] = [0xc8702c, 0x9fe4f5, 0xffffff, 0xffffff]
+
+pub fn pour_spot() -> easel.Spot { POUR_SPOT }
+
+priv fn Item.is_over_cup(item: Item) -> bool {
+    (item.at.x - POUR_SPOT.x).abs() < 2.2 && item.at.y > -1.6
+}
+
+pub fn Board.lift(mut board: Board, grip: Grip) {
+    let .Some(held) = board.held else { return }
+    let item = board.items[held]
+    if grip.was_down && !item.done {
+        item.at = item.at.moved(board.hand.x - grip.from.x, board.hand.y - grip.from.y)
+    }
+    if !board.is_down && !item.done { item.at = if item.is_over_cup() { POUR_SPOT } else { item.start } }
+    board.items[held] = item
+}
+
+pub fn Board.steep(mut board: Board) {
+    for item in mut board.items {
+        if item.done || !item.is_over_cup() { continue }
+        item.amount += BREW_PER_SECOND * TICK
+        item.done = item.amount >= 1.0
+        if item.done { item.at = easel.Spot { x: 0.0, y: CUP_FOOT - CUP_HEIGHT } }
+    }
+}
+
+pub fn paint_ingredient(mut canvas: easel.Canvas, item: Item) {
+    if item.done {
+        if item.look == .TeaBag { paint_look(mut canvas, .TeaBag, easel.Spot { x: 1.5, y: 3.0 }, 0.8) }
+        return
+    }
+    if item.is_over_cup() {
+        let fall = (item.amount * 40.0).to_u32() % 10
+        for drop in 0..3u32 {
+            let height = (drop * 10 + fall).to_f32() * 0.08
+            canvas.disc(item.at.moved(-1.1, height), 0.32, easel.Paint.hex(POURED[item.kind]))
+        }
+    }
+    paint_item(mut canvas, Item { turn: if item.is_over_cup() { -0.5 } else { 0.0 }, ..item }, 1.0)
+}
+
+pub fn Board.paint_cup(board: Board, mut canvas: easel.Canvas) {
+    let middle = easel.Spot { x: 0.0, y: CUP_FOOT - CUP_HEIGHT / 2.0 }
+    canvas.stroke(china(middle.moved(CUP_WIDTH / 2.0 + 0.2, -0.1), 1.7, 1.7))
+    canvas.disc(middle.moved(CUP_WIDTH / 2.0 + 0.2, -0.1), 0.8, easel.Paint.hex(0x7a4a24))
+    canvas.stroke(china(easel.Spot { x: 0.0, y: CUP_FOOT + 0.1 }, 5.6, 0.5))
+    canvas.stroke(china(middle, CUP_WIDTH, CUP_HEIGHT))
+    canvas.stroke(easel.Stroke { paint: easel.Paint.hex(0x5a4a68), ..china(middle, 3.4, 2.4) })
+    let level = board.fill() * 2.2
+    if level > 0.1 {
+        let paint = easel.Paint.hex(board.brew_color())
+        canvas.stroke(easel.Stroke { paint, ..china(middle.moved(0.0, 1.15 - level / 2.0), 3.3, level) })
+    }
+    if board.items[1].done { board.paint_steam(mut canvas) }
+}
+
+priv fn china(center: easel.Spot, width: f32, height: f32) -> easel.Stroke {
+    let paint = easel.Paint.hex(0xfff4dc)
+    easel.Stroke { center, width, height, paint, roundness: std.f32.min(height / 2.0, 0.5), ink: 0.08 }
+}
+
+priv fn Board.fill(board: Board) -> f32 { board.items[1].amount * 0.65 + board.items[2].amount * 0.35 }
+
+priv fn Board.brew_color(board: Board) -> u32 {
+    match (board.items[0].done, board.items[2].done) {
+        (true, true) => 0xd89a5c,
+        (true, false) => 0xb0501c,
+        (false, true) => 0xe8f4ff,
+        (false, false) => 0x9fe4f5,
+    }
+}
+
+priv fn Board.paint_steam(board: Board, mut canvas: easel.Canvas) {
+    for puff in 0..3u32 {
+        let rise = ((board.idle + puff * 15) % 45).to_f32() / 45.0
+        let at = easel.Spot { x: puff.to_f32() - 1.0 + std.f32.sin(rise * 6.0) * 0.2, y: 1.1 - rise * 1.8 }
+        canvas.disc(at, 0.7 * (1.0 - rise), easel.Paint.hex(0xffffff).faded(0.7))
+    }
+}
