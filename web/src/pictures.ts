@@ -15,6 +15,7 @@ export const Picture = {
   Envelope: 21,
   Duck: 22,
   Robot: 23,
+  Lamp: 24,
 } as const;
 
 export function picture(index: number, className = ""): HTMLElement {

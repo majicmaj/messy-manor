@@ -16,6 +16,22 @@
   height: 88%;
 }
 
+.place {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.name {
+  overflow: hidden;
+  height: 18px;
+  font-size: 13px;
+  line-height: 18px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .people .you {
   background: var(--gold);
 }

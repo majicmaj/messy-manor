@@ -8,7 +8,7 @@ pub fn House.has_clear_sight(house: House, from: Point, to: Point) -> bool {
     let samples = std.num.max(x.abs(), y.abs()) / SIGHT_SAMPLE + 1
     for sample in 1..samples {
         let along = from.moved(x * sample / samples, y * sample / samples)
-        if house.room_at(along) == .Outside { return false }
+        if house.room_at(along).is_solid() { return false }
     }
     true
 }

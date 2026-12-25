@@ -3,9 +3,9 @@ namespace table
 const SEED: u64 = 7
 const YOU: u32 = 0
 
-pub const GALLERY: [str; 17] = [
+pub const GALLERY: [str; 19] = [
     "lobby", "friends", "short-handed", "roaming", "full-house", "murderer", "hiding", "corpse", "blackout",
-    "fire", "hearth", "meeting", "verdict", "garden", "household-wins", "murderers-win", "ghost",
+    "fire", "hearth", "shut-in", "dusk", "meeting", "verdict", "garden", "household-wins", "murderers-win", "ghost",
 ]
 
 pub fn stage_scene(name: str) -> Option<Table> {
@@ -36,6 +36,8 @@ priv fn compose_household(name: str) -> Option<Scene> {
         "full-house" => .Some(Scene.party(SEED, house.MOST_PEOPLE)),
         "blackout" => .Some(calm.lights_out()),
         "fire" => .Some(calm.stand_off(YOU, .Stove, -2, 0).burning()),
+        "shut-in" => .Some(calm.stand_off(YOU, .Bell, 0, -3).lit().shut_doors()),
+        "dusk" => .Some(calm.stand_off(YOU, .Sink, -3, 1)),
         "hearth" => .Some(calm.stand_off(YOU, .Fireplace, -2, 0).glowing()),
         "garden" => .Some(calm.stand_off(YOU, .Lawn, 3, 0)),
         "household-wins" => .Some(calm.over(.Household)),

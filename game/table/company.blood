@@ -1,5 +1,6 @@
 namespace table
 
+const LONGEST_NAME: u64 = 48
 const NIGHT_BOTS: u32 = 3
 const FORGETFULNESS: u32 = 120 * mystery.TICKS_PER_SECOND
 
@@ -35,6 +36,15 @@ pub fn Table.count(table: Table, company: Company) -> u32 {
         if pilot.company() == company { total += 1 }
     }
     total
+}
+
+pub fn Table.names(table: Table) -> Vec<str> {
+    if !table.is_between_games() { return [] }
+    [if pilot.holder is .Guest(_) { pilot.name.clone() } else { "" } for pilot in table.pilots]
+}
+
+pub fn Table.introduce(mut table: Table, guest: u64, name: str) {
+    if table.seat_of(guest) is .Some(seat) && name.len() <= LONGEST_NAME { table.pilots[seat].name = name.clone() }
 }
 
 pub fn Table.is_between_games(table: Table) -> bool { table.game.phase is .Lobby | .Over(_) }

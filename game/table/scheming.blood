@@ -3,6 +3,7 @@ namespace table
 const RECKLESS_WHIM: u64 = 60
 const SABOTAGE_WHIM: u64 = 400
 const FIRE_WHIM: u64 = 3
+const TEMPTATION_WHIM: u64 = 45
 const CRAWL_WHIM: u64 = 60
 const CLIMB_WHIM: u64 = 90
 const STALKING_REST: u32 = 4 * mystery.TICKS_PER_SECOND
@@ -14,6 +15,23 @@ pub fn Butler.scheme(mut butler: Butler, sight: mystery.View) -> Option<mystery.
         return .Some(.Strike)
     }
     if sight.hiding { return .Some(butler.lurk(sight)) }
+    if can_vanish(sight) {
+        butler.lose_track()
+        return .Some(.Use)
+    }
+    if butler.is_tempted(sight) { return .Some(.Leave) }
+    butler.sabotage(sight)
+}
+
+priv fn can_vanish(sight: mystery.View) -> bool {
+    sight.doing is .None && sight.opportunity is .HideBehind(_) && is_fleeing(sight) && sight.people.is_empty()
+}
+
+priv fn Butler.is_tempted(mut butler: Butler, sight: mystery.View) -> bool {
+    sight.doing is .Some(_) && butler.prey(sight) is .Some(_) && butler.has_whim(TEMPTATION_WHIM)
+}
+
+priv fn Butler.sabotage(mut butler: Butler, sight: mystery.View) -> Option<mystery.Deed> {
     if !sight.can_sabotage || !butler.has_whim(SABOTAGE_WHIM) { return .None }
     .Some(if butler.has_whim(FIRE_WHIM) { .StartFire } else { .CutLights })
 }
@@ -27,16 +45,12 @@ priv fn Butler.dares(mut butler: Butler, witnesses: u64) -> bool {
     witnesses == 1 || butler.has_whim(RECKLESS_WHIM * witnesses)
 }
 
-pub fn Butler.prowl(mut butler: Butler, manor: house.House, sight: mystery.View) -> house.Point {
+pub fn Butler.prey(butler: Butler, sight: mystery.View) -> Option<house.Point> {
     let is_hungry = sight.strike_rest < STALKING_REST
-    if is_hungry && sight.people.len() == 1 { return sight.people[0].at }
-    butler.stroll(manor, sight)
+    if is_hungry && sight.people.len() == 1 { .Some(sight.people[0].at) } else { .None }
 }
 
-pub fn Butler.vanish(mut butler: Butler, sight: mystery.View) -> mystery.Intent {
+pub fn is_fleeing(sight: mystery.View) -> bool {
     let full_rest = mystery.rules_for(sight.roster.len()).strike_rest()
-    let is_fleeing = sight.strike_rest + FLEEING_TIME > full_rest
-    if !is_fleeing || !(sight.opportunity is .HideBehind(_)) { return mystery.Intent {} }
-    butler.lose_track()
-    mystery.Intent { deed: .Use }
+    sight.role == .Murderer && sight.strike_rest + FLEEING_TIME > full_rest
 }

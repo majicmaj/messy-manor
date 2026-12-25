@@ -37,15 +37,18 @@ pub fn Route.steps_from(route: Route, from: Point) -> u32 {
 }
 
 pub fn Route.push_from(route: Route, from: Point) -> Push {
-    let tile = from.row() * route.columns + from.column()
+    push_toward(from, route.next_from(from) ?? route.target)
+}
+
+pub fn Route.next_from(route: Route, from: Point) -> Option<Point> {
     let here = route.steps_from(from)
-    if here == UNREACHED || here == 0 { return push_toward(from, route.target) }
-    for neighbor in neighbors(tile, route.columns) {
+    if here == UNREACHED || here == 0 { return .None }
+    for neighbor in neighbors(from.row() * route.columns + from.column(), route.columns) {
         if route.steps_left[neighbor] < here {
-            return push_toward(from, Point.tile_center(neighbor % route.columns, neighbor / route.columns))
+            return .Some(Point.tile_center(neighbor % route.columns, neighbor / route.columns))
         }
     }
-    Push {}
+    .None
 }
 
 priv fn push_toward(from: Point, to: Point) -> Push {

@@ -1,0 +1,15 @@
+namespace house
+
+@derive(Copy)
+pub struct LampSpot {
+    pub room: Room
+    pub at: Point
+}
+
+pub fn House.is_dim(house: House, at: Point, dark_lamps: u32) -> bool {
+    let room = house.room_at(at)
+    for lamp in 0..house.lamps.len().to_u32() {
+        if house.lamps[lamp].room == room { return dark_lamps & (1u32 << lamp) != 0 }
+    }
+    false
+}

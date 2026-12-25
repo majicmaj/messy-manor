@@ -1,5 +1,6 @@
 import { button, element } from "./dom.ts";
-import { guestName, inventRoomCode, rememberName, roomExpectingYou, tidyRoomCode } from "./guest-book.ts";
+import { inventRoomCode, roomExpectingYou, tidyRoomCode } from "./guest-book.ts";
+import { nameInput } from "./name-input.ts";
 
 export type Invitation = { kind: "alone" } | { kind: "together"; room: string } | { kind: "scene"; name: string };
 
@@ -27,17 +28,6 @@ function askForInvitation(root: HTMLElement): Promise<Invitation> {
     );
     root.append(menu);
   });
-}
-
-function nameInput(): HTMLInputElement {
-  const input = element("input", "");
-  input.placeholder = "Name";
-  input.ariaLabel = "Name";
-  input.autocomplete = "given-name";
-  input.maxLength = 16;
-  input.value = guestName();
-  input.addEventListener("input", () => rememberName(input.value));
-  return input;
 }
 
 function joinForm(join: (room: string) => void): HTMLFormElement {

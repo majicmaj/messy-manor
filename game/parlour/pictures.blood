@@ -8,9 +8,10 @@ priv struct Picture {
     pub look: pastimes.Look
     pub size: f32
     pub turn: f32 = 0.0
+    pub tint: u32 = GOAL_COLOR
 }
 
-const ICON_PICTURES: [Picture; 12] = [
+const ICON_PICTURES: [Picture; 13] = [
     Picture { look: .Hand, size: 1.0 },
     Picture { look: .Bell, size: 1.15 },
     Picture { look: .Panel, size: 1.4, turn: 0.07 },
@@ -23,6 +24,7 @@ const ICON_PICTURES: [Picture; 12] = [
     Picture { look: .Envelope, size: 1.05 },
     Picture { look: .Duck, size: 0.75 },
     Picture { look: .Robot, size: 1.0 },
+    Picture { look: .Lamp, size: 1.05 },
 ]
 
 pub fn paint_pictures(mut canvas: easel.Canvas) {
@@ -31,7 +33,7 @@ pub fn paint_pictures(mut canvas: easel.Canvas) {
     for index in 0..ICON_PICTURES.len().to_u32() {
         let picture = ICON_PICTURES[index]
         let at = picture_spot(portraits + index)
-        pastimes.paint_ornament(mut canvas, picture.look, at, picture.size, picture.turn, 0)
+        pastimes.paint_ornament(mut canvas, picture.look, at, picture.size, picture.turn, picture.tint)
         if picture.look == .Splat { pastimes.paint_ornament(mut canvas, .Badge, at, 1.3, 0.0, 0) }
     }
 }

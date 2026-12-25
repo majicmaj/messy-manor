@@ -1,6 +1,6 @@
 namespace pastimes
 
-pub const ICONS: [Shape; 23] = [
+pub const ICONS: [Shape; 27] = [
     Shape { look: .Hand, x: -0.14, y: -0.12, width: 0.26, height: 0.84, round: 0.13, color: 0xffffff },
     Shape { look: .Hand, x: 0.36, y: 0.2, width: 0.24, height: 0.5, round: 0.12, color: 0xffffff },
     Shape { look: .Hand, x: 0.08, y: 0.34, width: 0.7, height: 0.6, round: 0.22, color: 0xffffff },
@@ -24,4 +24,8 @@ pub const ICONS: [Shape; 23] = [
     Shape { look: .Robot, x: -0.26, y: 0.0, width: 0.3, height: 0.3, round: 0.15, color: 0x35d0ff },
     Shape { look: .Robot, x: 0.26, y: 0.0, width: 0.3, height: 0.3, round: 0.15, color: 0x35d0ff },
     Shape { look: .Robot, x: 0.0, y: 0.38, width: 0.56, height: 0.14, round: 0.04, color: 0x2a1c4c },
+    Shape { look: .Lamp, x: 0.0, y: 0.1, width: 0.14, height: 1.1, round: 0.04, color: 0x8a3f1c },
+    Shape { look: .Lamp, x: 0.0, y: 0.62, width: 0.6, height: 0.2, round: 0.08, color: 0xb56c30 },
+    Shape { look: .Lamp, x: 0.0, y: -0.62, width: 0.56, height: 0.3, round: 0.08, color: TINT },
+    Shape { look: .Lamp, x: 0.0, y: -0.4, width: 0.86, height: 0.36, round: 0.08, color: TINT },
 ]

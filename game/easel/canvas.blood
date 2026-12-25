@@ -1,6 +1,9 @@
 namespace easel
 
 pub const FLOATS_PER_STROKE: u64 = 12
+pub const THIN_OUTLINE: f32 = 0.0
+pub const USUAL_OUTLINE: f32 = 0.085
+pub const THICK_OUTLINE: f32 = 0.15
 pub const LABEL_ASPECT: f32 = 8.0
 
 @derive(Copy)
@@ -17,14 +20,18 @@ pub struct Stroke {
 
 pub struct Canvas {
     pub floats: Vec<f32>
+    pub outline: f32
     priv origin: Spot
     priv scale: f32
 }
 
-pub fn Canvas.new() -> Canvas { Canvas { floats: [], origin: Spot { x: 0.0, y: 0.0 }, scale: 1.0 } }
+pub fn Canvas.new() -> Canvas {
+    Canvas { floats: [], outline: USUAL_OUTLINE, origin: Spot { x: 0.0, y: 0.0 }, scale: 1.0 }
+}
 
 pub fn Canvas.clear(mut canvas: Canvas) {
     canvas.floats.clear()
+    canvas.outline = USUAL_OUTLINE
     canvas.frame(Spot { x: 0.0, y: 0.0 }, 1.0)
 }
 

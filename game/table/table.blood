@@ -4,6 +4,7 @@ pub const QUEUE_LIMIT: u64 = 6
 
 pub struct Pilot {
     pub holder: Holder = .Bot
+    pub name: str = ""
     pub is_seated: bool = false
     pub silence: u32 = 0
     pub acknowledged: u32 = 0
@@ -78,5 +79,5 @@ pub fn Table.report_for(table: Table, seat: u32) -> Report {
     let company = [pilot.company() for pilot in table.pilots]
     let sight = table.game.view_for(seat)
     sight.people.retain { person => company[person.seat] != .Nobody }
-    Report { acknowledged: table.pilots[seat].acknowledged, company, sight }
+    Report { acknowledged: table.pilots[seat].acknowledged, company, names: table.names(), sight }
 }

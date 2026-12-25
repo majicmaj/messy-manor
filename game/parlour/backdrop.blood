@@ -7,6 +7,8 @@ pub struct Backdrop {
 
 pub fn paint_backdrop(manor: house.House) -> Backdrop {
     let backdrop = Backdrop { floors: easel.Canvas.new(), walls: easel.Canvas.new() }
+    backdrop.floors.outline = easel.THIN_OUTLINE
+    backdrop.walls.outline = easel.THIN_OUTLINE
     paint_woods(mut backdrop.floors, manor)
     for area in manor.areas {
         paint_floor(mut backdrop.floors, area)

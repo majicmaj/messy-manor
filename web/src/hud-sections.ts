@@ -7,13 +7,22 @@ import type { Party } from "./visiting.ts";
 export type Perform = (deed: DeedCode, choice?: number) => void;
 export type Part = Pick<Hud, "seat" | "murderer" | "alive">;
 
-type Status = Pick<Hud, "chores_done" | "chores_total" | "peril">;
+type Status = Pick<Hud, "chores_done" | "chores_total" | "peril" | "busy">;
 type Abilities = Pick<
   Hud,
   "murderer" | "alive" | "opportunity" | "can_report" | "can_strike" | "can_sabotage" | "hiding"
 >;
 
-const opportunityPictures = { "": Picture.Hand, work: Picture.Hand, bell: Picture.Bell, panel: Picture.Panel };
+const opportunityPictures = {
+  "": Picture.Hand,
+  work: Picture.Hand,
+  bell: Picture.Bell,
+  panel: Picture.Panel,
+  door: Picture.Door,
+  lamp: Picture.Lamp,
+};
+
+const opportunityNames = { "": "Use", work: "Use", bell: "Bell", panel: "Panel", door: "Door", lamp: "Lamp" };
 
 export function buildSplash(part: Part | null): Child[] {
   if (!part) return [];
@@ -27,13 +36,15 @@ export function buildSplash(part: Part | null): Child[] {
 
 export function buildStatus(status: Status | null, party: Party | null): Child[] {
   if (!status) return [];
-  const { chores_done, chores_total, peril } = status;
+  const { chores_done, chores_total, peril, busy } = status;
+  const alarm = peril && element("div", "peril", picture(peril === "fire" ? Picture.Flame : Picture.Bulb));
+  if (busy) return [alarm || null];
   const pips = Array.from({ length: chores_total }, (_, index) => element("i", index < chores_done ? "done" : ""));
   return [
     leaveButton(party),
     element("div", "tidiness", picture(Picture.Broom), element("div", "progress"), element("div", "pips", ...pips)),
-    peril && element("div", "peril", picture(peril === "fire" ? Picture.Flame : Picture.Bulb)),
-  ].filter((child) => child !== "");
+    alarm || null,
+  ];
 }
 
 export function buildActions(abilities: Abilities | null, perform: Perform): Child[] {
@@ -41,7 +52,7 @@ export function buildActions(abilities: Abilities | null, perform: Perform): Chi
   const { murderer, alive, opportunity, can_report } = abilities;
   return [
     pictureButton(picture(opportunityPictures[opportunity]), {
-      name: "Use",
+      name: opportunityNames[opportunity],
       key: "E",
       className: "primary",
       isEnabled: opportunity !== "",

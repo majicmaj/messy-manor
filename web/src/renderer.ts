@@ -9,7 +9,7 @@ const SHARPEST_PIXEL_RATIO = 2;
 const EVERYWHERE = 1e6;
 const PICTURE_PIXELS = 160;
 const PICTURES_ACROSS = 8;
-const PICTURES_DOWN = 3;
+const PICTURES_DOWN = 4;
 
 export class Renderer {
   private readonly canvas: HTMLCanvasElement;
@@ -49,7 +49,7 @@ export class Renderer {
     }
     this.fitCanvas();
     const { gl, backdrop } = this;
-    const strokeFloats = (frame.worldStrokes + frame.overlayStrokes) * FLOATS_PER_STROKE;
+    const strokeFloats = (frame.householdStrokes + frame.worldStrokes + frame.overlayStrokes) * FLOATS_PER_STROKE;
     gl.clearColor(0.06, 0.16, 0.17, 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
     this.frameLayer.upload(frame.floats.subarray(0, strokeFloats), gl.DYNAMIC_DRAW);
@@ -59,8 +59,9 @@ export class Renderer {
     this.useStrokes(frame.eyeX, frame.eyeY, frame.halfHeight);
     gl.uniform1f(this.uniforms.lampReach, frame.sightReach);
     this.backdropLayer.draw(backdrop.floorStrokes, backdrop.wallStrokes);
+    this.frameLayer.draw(0, frame.householdStrokes);
     gl.uniform1f(this.uniforms.lampReach, EVERYWHERE);
-    this.frameLayer.draw(0, frame.worldStrokes + frame.overlayStrokes);
+    this.frameLayer.draw(frame.householdStrokes, frame.worldStrokes + frame.overlayStrokes);
   }
 
   drawPictures(floats: Float32Array): string {

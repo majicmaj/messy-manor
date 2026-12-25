@@ -33,7 +33,9 @@ async function openManor(overlay: HTMLElement): Promise<void> {
   const line = room ? await enterRoom(room, manor, overlay, banner) : prepareTable(invitation, manor);
   const canvas = requireElement("house", HTMLCanvasElement);
   const controls = new Controls(canvas, manor);
-  const hud = new HudView(overlay, room ? partyFor(room) : null, (deed, choice) => controls.perform(deed, choice));
+  const hud = new HudView(overlay, room && line ? partyFor(room, line) : null, (deed, choice) =>
+    controls.perform(deed, choice),
+  );
   const renderer = new Renderer(canvas, manor.labels(), () => manor.backdrop());
   document.documentElement.style.setProperty("--pictures", `url(${renderer.drawPictures(manor.pictures())})`);
   canvas.addEventListener("webglcontextlost", () => location.reload());

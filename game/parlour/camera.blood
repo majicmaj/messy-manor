@@ -17,6 +17,15 @@ pub fn Camera.over(center: easel.Spot, aspect: f32) -> Camera {
     Camera { center, half_width: half_height * aspect, half_height }
 }
 
+const HUSH: f32 = 0.66
+
+pub fn Camera.hush(camera: Camera, mut canvas: easel.Canvas) {
+    let width = camera.half_width * 2.0
+    let height = camera.half_height * 2.0
+    let paint = easel.Paint.hex(INK_COLOR).faded(HUSH)
+    canvas.stroke(easel.Stroke { center: camera.center, width, height, paint })
+}
+
 pub fn Camera.contains(camera: Camera, spot: easel.Spot) -> bool {
     (spot.x - camera.center.x).abs() < camera.half_width && (spot.y - camera.center.y).abs() < camera.half_height
 }

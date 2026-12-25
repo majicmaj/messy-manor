@@ -8,6 +8,7 @@ interface RoomExports {
   room_expects(handle: bigint, guest: bigint): number;
   room_seat(handle: bigint, guest: bigint): number;
   room_release(handle: bigint, guest: bigint): void;
+  room_introduce(handle: bigint, guest: bigint, bytes: number, length: number): void;
   room_order(handle: bigint, guest: bigint, bytes: number, length: number): void;
   room_advance(handle: bigint): number;
   room_report(handle: bigint, guest: bigint, out: number, capacity: number): number;
@@ -15,6 +16,7 @@ interface RoomExports {
 
 const BYTE_CAPACITY = 16384;
 const ALIGNMENT = 16;
+const LONGEST_NAME = 12;
 
 export class RoomTable {
   private readonly exports: RoomExports;
@@ -46,6 +48,11 @@ export class RoomTable {
 
   release(guest: bigint): void {
     this.exports.room_release(this.handle, guest);
+  }
+
+  introduce(guest: bigint, name: string): void {
+    const bytes = new TextEncoder().encode(name.trim().slice(0, LONGEST_NAME));
+    this.exports.room_introduce(this.handle, guest, this.write(bytes), bytes.length);
   }
 
   takeOrder(guest: bigint, order: ArrayBuffer): void {

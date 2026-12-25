@@ -1,0 +1,65 @@
+namespace mystery
+
+@derive(Copy, Eq, Show, bind.Pack)
+pub struct Opening {
+    pub door: u32
+    pub ready_at: u32
+}
+
+pub fn Match.close_up_the_house(mut game: Match) {
+    game.openings.clear()
+    game.house.set_doors(0)
+    game.dark_lamps = 0
+    for lamp in 0..game.house.lamps.len().to_u32() {
+        if game.house.lamps[lamp].room != .Foyer { game.dark_lamps |= 1u32 << lamp }
+    }
+}
+
+pub fn Match.can_reach_door(game: Match, person: Person, door: u32) -> bool {
+    if door >= game.house.doors.len() || !person.alive || person.hiding is .Some(_) { return false }
+    let doorway = game.house.doors[door]
+    let is_near = person.at.is_within(doorway.center(), DOOR_REACH)
+    let doorstep = doorway.doorstep_toward(person.at)
+    is_near && game.house.has_clear_sight(person.at, doorstep) && game.is_doorway_clear(doorway)
+}
+
+pub fn Match.is_opening(game: Match, door: u32) -> bool {
+    for opening in game.openings {
+        if opening.door == door { return true }
+    }
+    false
+}
+
+priv fn Match.is_doorway_clear(game: Match, doorway: house.Area) -> bool {
+    for person in game.people {
+        if person.alive && doorway.holds(person.at, house.BODY_RADIUS) { return false }
+    }
+    true
+}
+
+pub fn Match.toggle_door(mut game: Match, seat: u32, door: u32) {
+    if !game.can_reach_door(game.people[seat], door) || game.is_opening(door) { return }
+    if game.house.is_door_closed(door) {
+        game.openings.push(Opening { door, ready_at: game.tick + DOOR_CREAK })
+    } else {
+        game.house.set_doors(game.house.closed_doors | (1u32 << door))
+    }
+}
+
+pub fn Match.advance_doors(mut game: Match) {
+    let tick = game.tick
+    for opening in game.openings {
+        if tick >= opening.ready_at { game.house.set_doors(game.house.closed_doors & ~(1u32 << opening.door)) }
+    }
+    game.openings.retain { opening => tick < opening.ready_at }
+}
+
+pub fn Match.can_toggle_lamp(game: Match, person: Person, lamp: u32) -> bool {
+    if lamp >= game.house.lamps.len() || !person.alive || person.hiding is .Some(_) { return false }
+    let spot = game.house.lamps[lamp]
+    person.at.is_within(spot.at, LAMP_REACH) && game.house.room_at(person.at) == spot.room
+}
+
+pub fn Match.toggle_lamp(mut game: Match, seat: u32, lamp: u32) {
+    if game.can_toggle_lamp(game.people[seat], lamp) { game.dark_lamps ^= 1u32 << lamp }
+}

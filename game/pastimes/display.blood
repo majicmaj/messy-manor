@@ -1,7 +1,6 @@
 namespace pastimes
 
 const FAINT: f32 = 0.35
-const BOLD_INK: f32 = 0.085
 const FINE_INK: f32 = 0.03
 const INK_COLOR: u32 = 0x0f0817
 
@@ -94,17 +93,20 @@ pub fn paint_item(mut canvas: easel.Canvas, item: Item, alpha: f32) {
 
 priv fn paint_shapes(mut canvas: easel.Canvas, item: Item, shapes: [Shape], alpha: f32) {
     let is_solid = alpha == 1.0
+    let ink = if is_solid { FINE_INK } else { std.f32.max(canvas.outline, FINE_INK) }
     if is_solid { ink_silhouette(mut canvas, item, shapes) }
     for shape in shapes {
         if shape.look != item.look { continue }
         let paint = easel.Paint.hex(if shape.color == TINT { item.tint } else { shape.color })
-        canvas.stroke(item.trace(shape, paint.faded(alpha), if is_solid { FINE_INK } else { BOLD_INK }))
+        canvas.stroke(item.trace(shape, paint.faded(alpha), ink))
     }
 }
 
 priv fn ink_silhouette(mut canvas: easel.Canvas, item: Item, shapes: [Shape]) {
+    let outline = canvas.outline
+    if outline <= FINE_INK { return }
     for shape in shapes {
-        if shape.look == item.look { canvas.stroke(item.trace(shape, easel.Paint.hex(INK_COLOR), BOLD_INK)) }
+        if shape.look == item.look { canvas.stroke(item.trace(shape, easel.Paint.hex(INK_COLOR), outline)) }
     }
 }
 

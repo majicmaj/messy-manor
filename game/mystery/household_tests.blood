@@ -1,0 +1,61 @@
+namespace mystery
+
+priv fn at_a_door() -> (Match, u32) {
+    let game = started(2)
+    let guest = guest_of(game)
+    let doorway = game.house.doors[0].center()
+    for person in mut game.people { person.chores.clear() }
+    game.people[guest].at = doorway.moved(0, -house.TILE * 3 / 2)
+    (game, guest)
+}
+
+test "a door shuts at once but creaks open slowly" {
+    let (game, guest) = at_a_door()
+    game.act(guest, Intent { deed: .Use })
+    assert game.house.is_door_closed(0)
+    game.act(guest, Intent { deed: .Use })
+    for _ in 1..DOOR_CREAK { game.advance() }
+    assert game.house.is_door_closed(0)
+    game.advance()
+    assert !game.house.is_door_closed(0) && game.openings.is_empty()
+}
+
+test "a door never shuts on somebody or for a ghost" {
+    let (game, guest) = at_a_door()
+    game.people[murderer_of(game)].at = game.house.doors[0].center()
+    game.act(guest, Intent { deed: .ToggleDoor(0) })
+    assert !game.house.is_door_closed(0)
+    game.gather_in_foyer()
+    game.people[guest].at = game.house.doors[0].center().moved(0, -house.TILE * 3 / 2)
+    game.people[guest].alive = false
+    game.act(guest, Intent { deed: .ToggleDoor(0) })
+    assert !game.house.is_door_closed(0)
+}
+
+test "nobody can strike through a closed door" {
+    let (game, guest) = at_a_door()
+    let murderer = murderer_of(game)
+    let doorway = game.house.doors[0].center()
+    game.tick = FIRST_STRIKE_REST
+    game.people[guest].at = doorway.moved(0, -190)
+    game.people[murderer].at = doorway.moved(0, 190)
+    assert game.strike_target(murderer) == .Some(guest)
+    game.house.set_doors(1)
+    assert game.strike_target(murderer) is .None
+}
+
+test "a dark room hides people from guests but not from the murderer" {
+    let game = started(2)
+    let guest = guest_of(game)
+    let murderer = murderer_of(game)
+    let lamp: u32 = 0
+    let spot = game.house.lamps[lamp]
+    game.people[guest].at = spot.at
+    assert game.sight_reach(guest) == DIM_SIGHT
+    game.people[murderer].at = spot.at
+    assert game.sight_reach(murderer) == CLEAR_SIGHT
+    game.act(guest, Intent { deed: .ToggleLamp(lamp) })
+    assert game.sight_reach(guest) == CLEAR_SIGHT
+    game.act(murderer, Intent { deed: .ToggleLamp(lamp) })
+    assert game.sight_reach(guest) == DIM_SIGHT
+}

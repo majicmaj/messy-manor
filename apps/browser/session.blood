@@ -9,6 +9,8 @@ pub struct Session {
     pub backdrop: parlour.Backdrop
     pub edges: Vec<parlour.LitEdge>
     pub house_size: u32
+    pub closed_doors: u32
+    pub household: easel.Canvas
     pub world: easel.Canvas
     pub overlay: easel.Canvas
     pub shadows: Vec<f32>
@@ -29,6 +31,8 @@ pub fn Session.visiting() -> Session {
         backdrop,
         edges,
         house_size,
+        closed_doors: 0,
+        household: easel.Canvas.new(),
         world: easel.Canvas.new(),
         overlay: easel.Canvas.new(),
         shadows: [],
@@ -48,9 +52,13 @@ pub fn Session.hosting(move host: table.Table) -> Session {
 
 pub fn Session.hear(mut session: Session, move report: table.Report) {
     session.guest.hear(move report)
-    if session.guest.manor.people != session.house_size {
+    let has_moved = session.guest.manor.people != session.house_size
+    if has_moved {
         session.house_size = session.guest.manor.people
-        session.backdrop = parlour.paint_backdrop(session.guest.manor)
+        session.backdrop = parlour.paint_backdrop(house.House.build(session.house_size))
+    }
+    if has_moved || session.guest.manor.closed_doors != session.closed_doors {
+        session.closed_doors = session.guest.manor.closed_doors
         session.edges = parlour.lit_edges(session.guest.manor)
     }
     session.set_table()
@@ -73,9 +81,11 @@ pub fn Session.give_order(mut session: Session, intent: mystery.Intent) -> table
 pub fn Session.paint(mut session: Session, seconds: f32, camera: parlour.Camera) {
     session.touching.camera = camera
     session.guest.glide(seconds)
+    session.household.clear()
     session.world.clear()
     session.overlay.clear()
     session.shadows.clear()
+    parlour.paint_household(mut session.household, session.guest, camera.center)
     parlour.paint_people(mut session.world, session.guest, camera.center)
     session.paint_overlay(camera)
     if !session.guest.sight.alive { return }
@@ -84,11 +94,17 @@ pub fn Session.paint(mut session: Session, seconds: f32, camera: parlour.Camera)
 }
 
 priv fn Session.paint_overlay(mut session: Session, camera: parlour.Camera) {
+    let is_roaming = session.guest.sight.phase == .Roaming
+    let is_map_open = session.touching.is_map_open
+    if !is_roaming || is_map_open || session.tabletop is .Some(_) { camera.hush(mut session.overlay) }
     parlour.paint_casebook(mut session.overlay, session.guest, camera)
-    if session.guest.sight.phase != .Roaming { return }
-    parlour.paint_pointers(mut session.overlay, session.guest, camera)
-    if session.tabletop is .Some(tabletop) { tabletop.paint(mut session.overlay, camera) }
-    parlour.paint_map(mut session.overlay, session.guest, camera, session.touching.is_map_open)
+    if !is_roaming { return }
+    if session.tabletop is .Some(tabletop) {
+        tabletop.paint(mut session.overlay, camera)
+        return
+    }
+    if !is_map_open { parlour.paint_pointers(mut session.overlay, session.guest, camera) }
+    parlour.paint_map(mut session.overlay, session.guest, camera, is_map_open)
 }
 
 pub fn Session.fresh_hud(mut session: Session) -> bool {

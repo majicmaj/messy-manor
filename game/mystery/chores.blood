@@ -7,18 +7,59 @@ pub enum Opportunity {
     RingBell
     HideBehind { panel: house.Fixture }
     ClimbOut
+    SwingDoor { door: u32 }
+    SwitchLamp { lamp: u32 }
+}
+
+@derive(Copy)
+priv struct Nearest {
+    pub opportunity: Opportunity = .Nothing
+    pub distance: i32 = DOOR_REACH
+}
+
+priv fn Nearest.consider(mut nearest: Nearest, opportunity: Opportunity, distance: i32) {
+    if distance <= nearest.distance { nearest = Nearest { opportunity, distance } }
 }
 
 pub fn Match.opportunity(game: Match, seat: u32) -> Opportunity {
     let person = game.people[seat]
     if person.hiding is .Some(_) { return .ClimbOut }
     if person.alive && game.repair_beside(person) is .Some(task) { return .Work(task) }
+    let nearest = Nearest {}
     for index in 0..person.chores.len() {
-        if game.can_start_chore(person, person.chores[index]) { return .Work(.Chore(index.to_u32())) }
+        let .Some(fixture) = person.chores[index].next_fixture() else { continue }
+        if game.is_beside(person, fixture) {
+            nearest.consider(.Work(.Chore(index.to_u32())), game.distance_to(person, fixture))
+        }
     }
-    if !person.alive { return .Nothing }
-    if game.can_ring(person) { return .RingBell }
-    game.panel_beside(person)
+    if person.alive { game.consider_the_house(person, mut nearest) }
+    nearest.opportunity
+}
+
+priv fn Match.distance_to(game: Match, person: Person, fixture: house.Fixture) -> i32 {
+    person.at.distance(game.house.spot_of(fixture).at)
+}
+
+priv fn Match.consider_the_house(game: Match, person: Person, mut nearest: Nearest) {
+    if game.can_ring(person) { nearest.consider(.RingBell, game.distance_to(person, .Bell)) }
+    if game.panel_beside(person) is .Some(panel) {
+        nearest.consider(.HideBehind(panel), game.distance_to(person, panel))
+    }
+    game.consider_doors(person, mut nearest)
+    for lamp in 0..game.house.lamps.len().to_u32() {
+        if game.can_toggle_lamp(person, lamp) {
+            nearest.consider(.SwitchLamp(lamp), person.at.distance(game.house.lamps[lamp].at))
+        }
+    }
+}
+
+priv fn Match.consider_doors(game: Match, person: Person, mut nearest: Nearest) {
+    for door in 0..game.house.doors.len().to_u32() {
+        if game.can_reach_door(person, door) {
+            let opportunity: Opportunity = if game.is_opening(door) { .Nothing } else { .SwingDoor(door) }
+            nearest.consider(opportunity, person.at.distance(game.house.doors[door].center()))
+        }
+    }
 }
 
 priv fn Match.repair_beside(game: Match, person: Person) -> Option<Task> {
@@ -27,11 +68,6 @@ priv fn Match.repair_beside(game: Match, person: Person) -> Option<Task> {
         if game.is_beside(person, blaze) { return .Some(.Blaze(blaze)) }
     }
     .None
-}
-
-priv fn Match.can_start_chore(game: Match, person: Person, chore: Chore) -> bool {
-    let .Some(fixture) = chore.next_fixture() else { return false }
-    game.is_beside(person, fixture)
 }
 
 priv fn Match.can_ring(game: Match, person: Person) -> bool {
@@ -54,6 +90,8 @@ pub fn Match.use_nearby(mut game: Match, seat: u32) {
         .RingBell => game.ring_bell(seat),
         .HideBehind(panel) => game.hide(seat, panel),
         .ClimbOut => game.people[seat].hiding = .None,
+        .SwingDoor(door) => game.toggle_door(seat, door),
+        .SwitchLamp(lamp) => game.toggle_lamp(seat, lamp),
     }
 }
 

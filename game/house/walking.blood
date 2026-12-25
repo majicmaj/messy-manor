@@ -23,7 +23,7 @@ pub fn House.can_stand(house: House, at: Point) -> bool {
     for corner in 0u32..4 {
         let x = if corner % 2 == 0 { -BODY_RADIUS } else { BODY_RADIUS }
         let y = if corner < 2 { -BODY_RADIUS } else { BODY_RADIUS }
-        if house.room_at(at.moved(x, y)) == .Outside { return false }
+        if house.room_at(at.moved(x, y)).is_solid() { return false }
     }
     true
 }

@@ -1,6 +1,6 @@
 import { Farewell } from "../../shared/farewells.ts";
 import { element, type Section } from "./dom.ts";
-import { forgetRoom, rememberRoom } from "./guest-book.ts";
+import { forgetRoom, guestName, rememberRoom } from "./guest-book.ts";
 import type { Manor } from "./manor.ts";
 import { showNotice } from "./menu.ts";
 import { RoomLine } from "./room-line.ts";
@@ -8,11 +8,13 @@ import { RoomLine } from "./room-line.ts";
 export interface Party {
   link: string;
   leave: () => void;
+  introduce: () => void;
 }
 
-export function partyFor(room: string): Party {
+export function partyFor(room: string, line: RoomLine): Party {
   return {
     link: `${location.origin}/${room}`,
+    introduce: () => line.send(guestName()),
     leave: () => {
       forgetRoom();
       location.assign("/");
@@ -41,7 +43,10 @@ export function enterRoom(room: string, manor: Manor, overlay: HTMLElement, bann
         rememberRoom(room);
         manor.rejoin();
         sayConnecting(false);
-        queueMicrotask(() => resolve(line));
+        queueMicrotask(() => {
+          line.send(guestName());
+          resolve(line);
+        });
       },
       hear: (report) => manor.hear(report),
       drop: () => sayConnecting(true),

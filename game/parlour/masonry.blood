@@ -1,7 +1,7 @@
 namespace parlour
 
 const FACE_HEIGHT: f32 = 0.78
-const EDGE_WIDTH: f32 = 0.13
+const EDGE_WIDTH: f32 = 0.08
 const FITTING_GAP: f32 = 1.7
 const FITTINGS_PER_ROUND: u32 = 3
 const MOONLIGHT: u32 = 0x4a6cff

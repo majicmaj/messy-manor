@@ -29,6 +29,20 @@ test "a bot gives way when the house is full" {
     assert table.seat_guest(12) is .None
 }
 
+test "names show between games and leave with their guest" {
+    let table = friends_with(1, 3)
+    let theo = table.seat_of(1) ?? 0
+    let friend = table.seat_of(2) ?? 0
+    table.introduce(1, "Theo")
+    table.introduce(2, "A name that is far too long to fit under anybody's hat")
+    let report = table.report_for(0)
+    assert report.names[theo] == "Theo" && report.names[friend] == ""
+    let bytes = table.keep()
+    assert Table.resume(bytes)?.names()[theo] == "Theo"
+    table.press_begin()
+    assert table.report_for(0).names.is_empty()
+}
+
 test "friends can play without any bots" {
     let table = friends_with(0, 5)
     table.press_begin()

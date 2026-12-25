@@ -33,6 +33,7 @@ export interface Frame {
   worldStrokes: number;
   overlayStrokes: number;
   houseSize: number;
+  householdStrokes: number;
   floats: Float32Array;
 }
 
@@ -132,8 +133,9 @@ export class Manor {
       FLOAT_CAPACITY,
     );
     const [eyeX = 0, eyeY = 0, halfHeight = 1, sightReach = 1, ...counts] = this.header();
-    const [worldStrokes = 0, overlayStrokes = 0, houseSize = 0] = counts;
-    return { eyeX, eyeY, halfHeight, sightReach, worldStrokes, overlayStrokes, houseSize, floats: this.floats(length) };
+    const [worldStrokes = 0, overlayStrokes = 0, houseSize = 0, householdStrokes = 0] = counts;
+    const strokes = { householdStrokes, worldStrokes, overlayStrokes };
+    return { eyeX, eyeY, halfHeight, sightReach, houseSize, ...strokes, floats: this.floats(length) };
   }
 
   backdrop(): Backdrop {

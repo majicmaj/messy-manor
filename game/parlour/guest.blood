@@ -21,6 +21,8 @@ pub struct Guest {
     pub silhouettes: Vec<Silhouette>
     pub notebook: Notebook
     pub company: Vec<table.Company>
+    pub names: Vec<str>
+    pub lantern: f32
     priv pending: Vec<table.Order>
     priv sequence: u32
     priv before: house.Point
@@ -35,6 +37,8 @@ pub fn Guest.new() -> Guest {
         silhouettes: [],
         notebook: Notebook.blank(),
         company: [],
+        names: [],
+        lantern: 0.0,
         pending: [],
         sequence: 0,
         before: doorstep,
@@ -66,9 +70,11 @@ pub fn Guest.hear(mut guest: Guest, move report: table.Report) {
     guest.pending.retain { order => order.sequence > acknowledged }
     let at = report.sight.at
     guest.company = report.company.clone()
+    guest.names = report.names.clone()
     guest.sight = move report.sight
     let people = guest.sight.roster.len().to_u32()
     if people != guest.manor.people { guest.manor = house.House.build(people) }
+    guest.manor.set_doors(guest.sight.closed_doors)
     guest.notebook.jot(guest.sight)
     for order in guest.pending { at = guest.predict(at, order) }
     if spot_of(at).distance(spot_of(guest.now)) > SNAP_DISTANCE { guest.before = at }
@@ -81,6 +87,9 @@ pub fn Guest.eye(guest: Guest, stride_share: f32) -> easel.Spot {
 
 pub fn Guest.glide(mut guest: Guest, seconds: f32) {
     let share = std.num.min(seconds * GLIDE_PER_SECOND, 1.0)
+    let lantern = guest.sight.sight_reach.to_f32() / house.TILE.to_f32()
+    let is_first_light = guest.lantern == 0.0
+    guest.lantern = if is_first_light { lantern } else { guest.lantern + (lantern - guest.lantern) * share / 2.0 }
     let silhouettes: Vec<Silhouette> = []
     for person in guest.sight.people {
         let target = spot_of(person.at)

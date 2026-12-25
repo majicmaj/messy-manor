@@ -16,6 +16,9 @@ pub fn House.build(people: u32) -> House {
         tiles: [Room.Outside for _ in 0..columns * rows],
         areas: [],
         fixtures: [],
+        doors: [],
+        closed_doors: 0,
+        lamps: [],
     }
     for index in 1..bands.len().to_u32() { house.lay_corridor(index * STOREY - CORRIDOR_HEIGHT) }
     for index in 0..bands.len() { house.lay_band(bands[index], index.to_u32(), bands.len().to_u32()) }
@@ -40,6 +43,7 @@ priv fn House.lay_band(mut house: House, letters: str, band: u32, bands: u32) {
         let width = (house.columns - 1) * passed / total - column
         let area = Area { room: ROOM_SIGNS[sign].room, column, row, width, height: BAND_HEIGHT }
         house.lay_area(area)
+        house.lamps.push(LampSpot { room: area.room, at: area.beside_main_door(band) })
         if band > 0 { house.lay_corridor_door(area, area.width / 4, row - 1) }
         let opens_down = band + 1 < bands || opens_onto_lawn(index, signs.len())
         if opens_down { house.lay_corridor_door(area, area.width * 3 / 4, row + BAND_HEIGHT) }
@@ -57,12 +61,22 @@ priv fn opens_onto_lawn(index: u64, rooms: u64) -> bool { index % 2 == 1 || inde
 
 priv fn House.lay_corridor_door(mut house: House, area: Area, inset: u32, row: u32) {
     let column = area.column + std.num.min(inset, area.width - DOOR_WIDTH)
-    house.lay_area(Area { room: .Hall, column, row, width: DOOR_WIDTH, height: 1 })
+    house.hang_door(Area { room: .Hall, column, row, width: DOOR_WIDTH, height: 1 })
 }
 
 priv fn House.lay_side_door(mut house: House, area: Area) {
     let row = area.row + BAND_HEIGHT / 2 - 1
-    house.lay_area(Area { room: .Hall, column: area.column - 1, row, width: 1, height: DOOR_WIDTH })
+    house.hang_door(Area { room: .Hall, column: area.column - 1, row, width: 1, height: DOOR_WIDTH })
+}
+
+priv fn House.hang_door(mut house: House, door: Area) {
+    house.lay_area(door)
+    house.doors.push(door)
+}
+
+priv fn Area.beside_main_door(area: Area, band: u32) -> Point {
+    if band > 0 { return Point.tile_center(area.column + area.width / 4 + DOOR_WIDTH, area.row) }
+    Point.tile_center(area.column + area.width * 3 / 4 - 1, area.row + BAND_HEIGHT - 1)
 }
 
 priv fn House.furnish(mut house: House) {

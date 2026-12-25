@@ -38,6 +38,11 @@ pub const REPORT_REACH: i32 = 900
 pub const CLEAR_SIGHT: i32 = 2300
 pub const GHOST_SIGHT: i32 = 25_600
 pub const DARK_SIGHT: i32 = 700
+pub const DIM_SIGHT: i32 = 1250
+
+pub const DOOR_REACH: i32 = 640
+pub const LAMP_REACH: i32 = 480
+pub const DOOR_CREAK: u32 = TICKS_PER_SECOND
 
 pub const QUICKEST_CHORE: u32 = 45
 pub const REPAIR_SECONDS: u32 = 4

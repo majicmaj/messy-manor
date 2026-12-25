@@ -12,6 +12,7 @@ pub fn Table.seat_guest(mut table: Table, guest: u64) -> Option<u32> {
         table.settle()
     }
     let seat = table.spare_seat()?
+    table.pilots[seat].name = ""
     .Some(table.sit(seat, guest))
 }
 

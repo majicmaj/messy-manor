@@ -1,6 +1,7 @@
 namespace table
 
-const LINGER: u64 = 90
+const SHORTEST_LINGER: u64 = 60
+const LONGEST_LINGER: u64 = 240
 const SHORTEST_DAWDLE: u64 = 20
 const LONGEST_DAWDLE: u64 = 110
 const OBSERVANT_PERCENT: u64 = 55
@@ -49,10 +50,11 @@ pub fn Butler.is_waiting(mut butler: Butler) -> bool {
 priv fn Butler.roam(mut butler: Butler, manor: house.House, sight: mystery.View) -> mystery.Intent {
     if butler.urgent_deed(sight) is .Some(deed) { return mystery.Intent { deed } }
     if sight.doing is .Some(doing) { return mystery.Intent { deed: butler.toil(sight, doing) } }
+    if butler.tinker(sight) is .Some(deed) { return mystery.Intent { deed } }
     let target = butler.destination(manor, sight)
     if butler.route.target != target { butler.route = manor.route_to(target) }
     if !sight.at.is_within(target, house.HALF_TILE) {
-        return mystery.Intent { push: butler.route.push_from(sight.at) }
+        return butler.stride_on(manor, sight)
     }
     butler.act_on_arrival(sight)
 }
@@ -80,7 +82,7 @@ priv fn nearest_to_body(sight: mystery.View) -> Option<u32> {
 }
 
 priv fn Butler.destination(mut butler: Butler, manor: house.House, sight: mystery.View) -> house.Point {
-    if sight.role == .Murderer { return butler.prowl(manor, sight) }
+    if sight.role == .Murderer && butler.prey(sight) is .Some(prey) { return prey }
     if butler.emergency(sight) is .Some(fixture) { return manor.spot_of(fixture).at }
     if next_chore_fixture(sight) is .Some(fixture) { return manor.spot_of(fixture).at }
     butler.stroll(manor, sight)
@@ -89,7 +91,7 @@ priv fn Butler.destination(mut butler: Butler, manor: house.House, sight: myster
 pub fn Butler.stroll(mut butler: Butler, manor: house.House, sight: mystery.View) -> house.Point {
     let has_arrived = sight.at.is_within(butler.route.target, house.HALF_TILE)
     if butler.route.is_set() && (!has_arrived || butler.is_waiting()) { return butler.route.target }
-    butler.wait = butler.random.below(LINGER).to_u32()
+    butler.wait = butler.random.range_u64(SHORTEST_LINGER, LONGEST_LINGER).to_u32()
     manor.fixtures[butler.random.below(manor.fixtures.len())].at
 }
 
@@ -101,8 +103,8 @@ priv fn next_chore_fixture(sight: mystery.View) -> Option<house.Fixture> {
 }
 
 priv fn Butler.act_on_arrival(mut butler: Butler, sight: mystery.View) -> mystery.Intent {
-    if sight.role == .Murderer { return butler.vanish(sight) }
     let .Work(task) = sight.opportunity else { return mystery.Intent {} }
+    if sight.role == .Murderer && !(task is .Chore(_)) { return mystery.Intent {} }
     if task is .Chore(_) && butler.is_waiting() { return mystery.Intent {} }
     butler.wait = butler.random.range_u64(SHORTEST_DAWDLE, LONGEST_DAWDLE).to_u32()
     mystery.Intent { deed: .Use }

@@ -15,6 +15,9 @@ pub struct Keepsake {
     pub sabotage_ready_at: u32
     pub hearth_glows_until: u32
     pub bell_ready_at: u32
+    pub closed_doors: u32
+    pub openings: Vec<Opening>
+    pub dark_lamps: u32
 }
 
 pub fn Match.keep(mut game: Match) -> Keepsake {
@@ -32,6 +35,9 @@ pub fn Match.keep(mut game: Match) -> Keepsake {
         sabotage_ready_at: game.sabotage_ready_at,
         hearth_glows_until: game.hearth_glows_until,
         bell_ready_at: game.bell_ready_at,
+        closed_doors: game.house.closed_doors,
+        openings: game.openings.clone(),
+        dark_lamps: game.dark_lamps,
     }
 }
 
@@ -51,7 +57,10 @@ pub fn Keepsake.resume(move keepsake: Keepsake) -> Match {
         sabotage_ready_at: keepsake.sabotage_ready_at,
         hearth_glows_until: keepsake.hearth_glows_until,
         bell_ready_at: keepsake.bell_ready_at,
+        openings: move keepsake.openings,
+        dark_lamps: keepsake.dark_lamps,
     }
+    game.house.set_doors(keepsake.closed_doors)
     game.free_the_walled_in()
     game
 }

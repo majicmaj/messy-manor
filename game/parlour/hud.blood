@@ -8,6 +8,7 @@ pub struct HudPerson {
     pub votes: u32
     pub murderer: bool
     pub company: str
+    pub name: str
 }
 
 @derive(Eq, Show, std.Json)
@@ -22,6 +23,7 @@ pub struct Hud {
     pub alive: bool
     pub tidiness: u32
     pub hiding: bool
+    pub busy: bool
     pub chores_done: u32
     pub chores_total: u32
     pub opportunity: str
@@ -47,6 +49,7 @@ pub fn Hud.of(guest: Guest) -> Hud {
         alive: sight.alive,
         tidiness: sight.tidiness,
         hiding: sight.hiding,
+        busy: sight.doing is .Some(_),
         chores_done: count_finished(sight.chores),
         chores_total: sight.chores.len().to_u32(),
         opportunity: name_opportunity(sight),
@@ -94,6 +97,7 @@ priv fn describe_person(guest: Guest, seat: u32) -> HudPerson {
         votes: entry.votes,
         murderer: entry.known_murderer,
         company: name_company(guest.company.get(seat.to_u64()) ?? .Bot),
+        name: guest.names.get_cloned(seat.to_u64()) ?? "",
     }
 }
 
@@ -113,5 +117,7 @@ priv fn name_opportunity(sight: mystery.View) -> str {
         .Work(_) => "work",
         .RingBell => "bell",
         .HideBehind(_) | .ClimbOut => "panel",
+        .SwingDoor(_) => "door",
+        .SwitchLamp(_) => "lamp",
     }
 }

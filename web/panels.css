@@ -20,6 +20,14 @@
   pointer-events: auto;
 }
 
+.hush {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: rgb(15 8 23 / 70%);
+  pointer-events: auto;
+}
+
 .menu h1,
 .gathering h1 {
   justify-self: center;
@@ -41,7 +49,7 @@
   display: block;
   width: 44px;
   height: 44px;
-  background: var(--pictures) calc(var(--column) * 100% / 7) calc(var(--row) * 50%) / 800% 300%;
+  background: var(--pictures) calc(var(--column) * 100% / 7) calc(var(--row) * 100% / 3) / 800% 400%;
 }
 
 .portrait {

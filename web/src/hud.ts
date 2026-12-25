@@ -3,6 +3,7 @@ import { buildGathering } from "./gathering.ts";
 import type { Hud } from "./hud-model.ts";
 import { buildActions, buildSplash, buildStatus, type Perform } from "./hud-sections.ts";
 import { buildParade, deservesParade } from "./parade.ts";
+import { NameCard } from "./name-card.ts";
 import type { Party } from "./visiting.ts";
 
 export class HudView {
@@ -12,10 +13,12 @@ export class HudView {
   private readonly actions: Section;
   private readonly gathering: Section;
   private readonly party: Party | null;
+  private readonly nameCard: NameCard;
   private readonly perform: Perform;
   private aimedAt: number | null = null;
 
   constructor(root: HTMLElement, party: Party | null, perform: Perform) {
+    this.nameCard = new NameCard(root, party);
     this.party = party;
     this.perform = perform;
     this.splash = new Section(root, "splash");
@@ -48,14 +51,14 @@ export class HudView {
   }
 
   private showRoaming(hud: Hud): void {
-    const { screen, chores_done, chores_total, peril, murderer, alive, opportunity } = hud;
+    const { screen, chores_done, chores_total, peril, busy, murderer, alive, opportunity } = hud;
     const { can_report, can_strike, can_sabotage, hiding } = hud;
     const isRoaming = screen === "roaming";
-    this.status.show(isRoaming ? { chores_done, chores_total, peril } : null, (content) =>
+    this.status.show(isRoaming ? { chores_done, chores_total, peril, busy } : null, (content) =>
       buildStatus(content, this.party),
     );
     const abilities = { murderer, alive, opportunity, can_report, can_strike, can_sabotage, hiding };
-    this.actions.show(isRoaming ? abilities : null, (content) => buildActions(content, this.perform));
+    this.actions.show(isRoaming && !busy ? abilities : null, (content) => buildActions(content, this.perform));
   }
 
   private showGathering(hud: Hud): void {
@@ -66,9 +69,10 @@ export class HudView {
       this.showGathering(hud);
     };
     this.gathering.mark(screen);
+    if (screen !== "lobby") this.nameCard.close();
     this.gathering.show(
       screen === "roaming" ? null : { screen, headline, news, seat, people, can_vote, aimedAt },
-      (content) => buildGathering(content, { party, perform, aim }),
+      (content) => buildGathering(content, { party, perform, aim, rename: () => this.nameCard.open() }),
     );
   }
 }

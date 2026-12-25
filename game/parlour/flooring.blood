@@ -1,7 +1,7 @@
 namespace parlour
 
 const RUG_TRIM: f32 = 0.3
-const RUG_INK: f32 = 0.07
+const RUG_INK: f32 = 0.03
 const WALL_SHADE: f32 = 0.24
 
 @derive(Copy)

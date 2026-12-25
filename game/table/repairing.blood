@@ -1,5 +1,6 @@
 namespace table
 
+const CARELESS_PERCENT: u32 = 60
 const VOLUNTEERS: u32 = 3
 const PANIC: u32 = 20 * mystery.TICKS_PER_SECOND
 
@@ -18,6 +19,7 @@ pub fn Butler.toil(butler: Butler, sight: mystery.View, doing: mystery.Doing) ->
         .Chore(index) => sight.chores[index].errand.seconds(sight.chores[index].steps_done),
         .Fuse | .Blaze(_) => mystery.REPAIR_SECONDS,
     }
-    let patience = seconds * mystery.TICKS_PER_SECOND + butler.shift % mystery.TICKS_PER_SECOND
+    let pace = 100 + (doing.seed + butler.shift) % CARELESS_PERCENT
+    let patience = seconds * mystery.TICKS_PER_SECOND * pace / 100
     if sight.tick >= doing.started_at + patience { .Finish } else { .Idle }
 }

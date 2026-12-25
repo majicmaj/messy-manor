@@ -16,6 +16,9 @@ pub struct House {
     pub tiles: Vec<Room>
     pub areas: Vec<Area>
     pub fixtures: Vec<FixtureSpot>
+    pub doors: Vec<Area>
+    pub closed_doors: u32
+    pub lamps: Vec<LampSpot>
 }
 
 pub fn House.lay_area(mut house: House, area: Area) {
@@ -37,7 +40,15 @@ pub fn House.room_at(house: House, point: Point) -> Room {
     house.room_at_tile(point.column(), point.row())
 }
 
-pub fn House.is_wall(house: House, column: u32, row: u32) -> bool { house.room_at_tile(column, row) == .Outside }
+pub fn House.is_wall(house: House, column: u32, row: u32) -> bool { house.room_at_tile(column, row).is_solid() }
+
+pub fn Room.is_solid(room: Room) -> bool { room is .Outside | .ShutDoor }
+
+pub fn Area.center(area: Area) -> Point {
+    let x = (area.column * 2 + area.width).to_i32() * HALF_TILE
+    let y = (area.row * 2 + area.height).to_i32() * HALF_TILE
+    Point { x, y }
+}
 
 pub fn Area.spot(area: Area, across: u32, down: u32) -> Point {
     let column = std.num.clamp(area.width * across / 100, 1, area.width - 2)

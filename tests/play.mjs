@@ -29,6 +29,21 @@ async function walkWithFocusedButton(browser, address) {
   await page.close();
 }
 
+async function openADoor(browser, address) {
+  const { page, problems } = await openPage(browser, `${address}/?scene=shut-in`, viewport);
+  await page.keyboard.down("KeyW");
+  await page.waitForTimeout(400);
+  await page.keyboard.up("KeyW");
+  await page.keyboard.down("KeyA");
+  await page.locator("button[aria-label=Door]").waitFor({ timeout: 5000 });
+  await page.keyboard.up("KeyA");
+  await page.keyboard.press("KeyE");
+  await page.locator("button[aria-label=Door]").waitFor({ state: "hidden" });
+  await page.locator("button[aria-label=Door]").waitFor();
+  assert.deepEqual(problems, []);
+  await page.close();
+}
+
 async function mendTheFuse(browser, address) {
   const { page, problems } = await openPage(browser, `${address}/?scene=fuse`, viewport);
   const alert = page.locator(".peril");
@@ -77,6 +92,7 @@ async function playTogether(browser, address) {
   const friend = await openPhone(browser, link);
   await friend.page.locator(".tile.you[aria-label='Guest 2']").waitFor();
   await host.page.locator(".tile:not(.away)[aria-label='Guest 2']").waitFor();
+  await sayYourName(friend.page, host.page);
   await changeTheBots(host.page, friend.page);
   await host.page.getByRole("button", { name: "Begin the evening" }).click();
   await friend.page.locator(".pips").waitFor();
@@ -84,6 +100,13 @@ async function playTogether(browser, address) {
   await comeBack(friend, address, link);
   await playInAnotherTab(friend, link);
   assert.deepEqual([...host.problems, ...friend.problems], []);
+}
+
+async function sayYourName(friendPage, hostPage) {
+  await friendPage.locator(".tile.you").click();
+  await friendPage.getByLabel("Name").fill("Theo");
+  await friendPage.getByRole("button", { name: "OK" }).click();
+  await hostPage.getByText("Theo").waitFor();
 }
 
 async function changeTheBots(hostPage, friendPage) {
@@ -142,7 +165,7 @@ async function surviveARestart(browser, server) {
 let server = await openServer(PORT);
 const browser = await openBrowser();
 try {
-  const evenings = [playAlone, walkWithFocusedButton, mendTheFuse, arriveDuringADeploy, playTogether];
+  const evenings = [playAlone, walkWithFocusedButton, openADoor, mendTheFuse, arriveDuringADeploy, playTogether];
   await Promise.all(evenings.map((play) => play(browser, server.address)));
   server = await surviveARestart(browser, server);
   console.log("played alone, mended the fuse, shared a link, dropped out, came back and survived a restart");

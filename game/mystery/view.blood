@@ -29,6 +29,9 @@ pub struct View {
     pub blazes: Vec<house.Fixture>
     pub fire_ends_at: u32
     pub hearth_glows: bool
+    pub closed_doors: u32
+    pub openings: Vec<Opening>
+    pub dark_lamps: u32
     pub tidiness: u32
     pub chores: Vec<Chore>
     pub doing: Option<Doing>
@@ -58,6 +61,9 @@ pub fn Match.view_for(game: Match, seat: u32) -> View {
         blazes: game.blazes.clone(),
         fire_ends_at: game.fire_ends_at,
         hearth_glows: game.tick < game.hearth_glows_until,
+        closed_doors: game.house.closed_doors,
+        openings: game.openings.clone(),
+        dark_lamps: game.dark_lamps,
         tidiness: game.tidiness,
         chores: person.chores.clone(),
         doing: person.doing,
@@ -80,7 +86,7 @@ priv fn Match.strike_rest(game: Match, person: Person) -> u32 {
 priv fn Match.notices(game: Match, seat: u32, at: house.Point) -> bool {
     let viewer = game.people[seat]
     if !viewer.alive || game.phase != .Roaming { return true }
-    game.house.can_see(viewer.at, at, game.sight_reach(seat))
+    game.house.can_see(viewer.at, at, game.reach_toward(seat, at))
 }
 
 priv fn Match.visible_people(game: Match, seat: u32) -> Vec<Sighting> {

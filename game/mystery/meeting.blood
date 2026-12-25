@@ -3,8 +3,8 @@ namespace mystery
 pub fn Match.reportable_body(game: Match, seat: u32) -> Option<u32> {
     let person = game.people[seat]
     if !person.alive || person.hiding is .Some(_) { return .None }
-    let reach = std.num.min(REPORT_REACH, game.sight_reach(seat))
     for body in game.bodies {
+        let reach = std.num.min(REPORT_REACH, game.reach_toward(seat, body.at))
         if game.house.can_see(person.at, body.at, reach) { return .Some(body.seat) }
     }
     .None

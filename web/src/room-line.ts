@@ -36,8 +36,8 @@ export class RoomLine {
     this.dial();
   }
 
-  send(order: Uint8Array<ArrayBuffer>): void {
-    if (this.isLive && this.socket?.readyState === WebSocket.OPEN) this.socket.send(order);
+  send(message: Uint8Array<ArrayBuffer> | string): void {
+    if (this.isLive && this.socket?.readyState === WebSocket.OPEN) this.socket.send(message);
   }
 
   hangUp(): void {

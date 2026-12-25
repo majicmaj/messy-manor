@@ -12,6 +12,8 @@ const scenes = [
   "lobby",
   "friends",
   "short-handed",
+  "shut-in",
+  "dusk",
   "roaming",
   "SortingTable",
   "fire",

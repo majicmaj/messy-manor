@@ -26,6 +26,7 @@ export interface GatheringTools {
   party: Party | null;
   perform: Perform;
   aim: (seat: number) => void;
+  rename: () => void;
 }
 
 export function buildGathering(gathering: Gathering | null, tools: GatheringTools): Child[] {
@@ -63,19 +64,37 @@ function peopleGrid(gathering: Gathering, tools: GatheringTools): Child {
   return element("div", "people", ...gathering.people.map((person) => personTile(person, gathering, tools)));
 }
 
-function personTile(person: HudPerson, gathering: Gathering, { perform, aim }: GatheringTools): HTMLButtonElement {
+function personTile(person: HudPerson, gathering: Gathering, tools: GatheringTools): HTMLElement {
   const { seat, dead } = person;
-  const isBot = isBotIn(gathering.screen, person);
   const isAimedAt = gathering.aimedAt === seat;
+  const isBot = isBotIn(gathering.screen, person);
   const tile = pictureButton(picture(seat, dead ? "dead" : ""), {
     name: `${isBot ? "Bot" : "Guest"} ${seat + 1}`,
     className: tileClass(person, gathering, isAimedAt),
-    isEnabled: gathering.can_vote && !dead && seat !== gathering.seat,
-    press: () => (isAimedAt ? perform(Deed.Accuse, seat) : aim(seat)),
+    isEnabled: canRename(person, gathering, tools) || canAccuse(person, gathering),
+    press: () => pressTile(person, gathering, tools),
   });
   tile.append(...tileMarks(person, isAimedAt));
   if (isBot) tile.append(picture(Picture.Robot, "mark"));
-  return tile;
+  return gathering.screen === "lobby" ? namedPlace(tile, person, canRename(person, gathering, tools)) : tile;
+}
+
+function namedPlace(tile: HTMLElement, { name }: HudPerson, isYours: boolean): HTMLElement {
+  return element("div", "place", tile, element("span", "name", name || (isYours ? "Name?" : "")));
+}
+
+function canRename({ seat }: HudPerson, gathering: Gathering, { party }: GatheringTools): boolean {
+  return gathering.screen === "lobby" && seat === gathering.seat && party !== null;
+}
+
+function canAccuse({ seat, dead }: HudPerson, gathering: Gathering): boolean {
+  return gathering.can_vote && !dead && seat !== gathering.seat;
+}
+
+function pressTile({ seat }: HudPerson, { screen, aimedAt }: Gathering, tools: GatheringTools): void {
+  if (screen === "lobby") tools.rename();
+  else if (aimedAt === seat) tools.perform(Deed.Accuse, seat);
+  else tools.aim(seat);
 }
 
 function isBotIn(screen: Screen, { company }: HudPerson): boolean {

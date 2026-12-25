@@ -29,8 +29,16 @@ pub fn Match.strike(mut game: Match, seat: u32) {
 }
 
 pub fn Match.sight_reach(game: Match, seat: u32) -> i32 {
-    if !game.people[seat].alive { return GHOST_SIGHT }
-    if game.blackout && game.people[seat].is_living_guest() { DARK_SIGHT } else { CLEAR_SIGHT }
+    game.reach_toward(seat, game.people[seat].at)
+}
+
+pub fn Match.reach_toward(game: Match, seat: u32, at: house.Point) -> i32 {
+    let viewer = game.people[seat]
+    if !viewer.alive { return GHOST_SIGHT }
+    if viewer.role == .Murderer { return CLEAR_SIGHT }
+    if game.blackout { return DARK_SIGHT }
+    let is_dim = game.house.is_dim(viewer.at, game.dark_lamps) || game.house.is_dim(at, game.dark_lamps)
+    if is_dim { DIM_SIGHT } else { CLEAR_SIGHT }
 }
 
 pub fn Match.settle(mut game: Match) {

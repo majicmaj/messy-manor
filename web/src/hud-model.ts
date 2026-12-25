@@ -10,6 +10,7 @@ export interface HudPerson {
   votes: number;
   murderer: boolean;
   company: Company;
+  name: string;
 }
 
 export interface Hud {
@@ -23,9 +24,10 @@ export interface Hud {
   alive: boolean;
   tidiness: number;
   hiding: boolean;
+  busy: boolean;
   chores_done: number;
   chores_total: number;
-  opportunity: "" | "work" | "bell" | "panel";
+  opportunity: "" | "work" | "bell" | "panel" | "door" | "lamp";
   can_report: boolean;
   can_strike: boolean;
   strike_seconds: number;

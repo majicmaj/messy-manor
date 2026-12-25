@@ -8,6 +8,10 @@ pub fn marker_color(sight: mystery.View, fixture: house.Fixture) -> Option<u32> 
     .None
 }
 
+pub fn is_always_handy(sight: mystery.View, fixture: house.Fixture) -> bool {
+    sight.alive && (fixture == .Bell || (sight.role == .Murderer && fixture.is_panel()))
+}
+
 priv fn is_emergency(sight: mystery.View, fixture: house.Fixture) -> bool {
     if !sight.alive { return false }
     if sight.blackout && fixture == .FuseBox { return true }

@@ -88,3 +88,28 @@ test "diagonal strides are no longer than straight ones" {
     let diagonal = Push { x: 100, y: 100 }.stride()
     assert Point { x: 0, y: 0 }.is_within(diagonal, STRIDE)
 }
+
+test "a closed door stops walkers and sight but routes still lead through it" {
+    let house = House.build(8)
+    let doorway = house.doors[0]
+    let above = doorway.center().moved(0, -TILE)
+    let below = doorway.center().moved(0, TILE)
+    assert house.has_clear_sight(above, below) && !doorway.is_upright()
+    house.set_doors(1)
+    assert !house.has_clear_sight(above, below)
+    assert !house.can_stand(doorway.center())
+    assert house.shut_door_at(doorway.center()) == .Some(0)
+    assert house.route_to(below).steps_from(above) < 4
+    house.set_doors(0)
+    assert house.can_stand(doorway.center())
+}
+
+test "every room has one lamp that stands clear of the furniture" {
+    for house in every_house() {
+        assert house.doors.len() < 32 && house.lamps.len() < 32
+        for lamp in house.lamps {
+            assert house.can_stand(lamp.at) && house.room_at(lamp.at) == lamp.room
+            for spot in house.fixtures { assert !spot.at.is_within(lamp.at, TILE) }
+        }
+    }
+}

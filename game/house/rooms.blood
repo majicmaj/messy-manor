@@ -3,7 +3,7 @@ namespace house
 @derive(Copy, Eq, Show, bind.Pack)
 pub enum Room {
     Outside, Hall, Foyer, Kitchen, Laundry, Cellar, Library, Garden,
-    Bathroom, DrawingRoom, Bedroom, Conservatory, Nursery, DiningRoom, Gallery, Attic,
+    Bathroom, DrawingRoom, Bedroom, Conservatory, Nursery, DiningRoom, Gallery, Attic, ShutDoor,
 }
 
 pub struct RoomSign {

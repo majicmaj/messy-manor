@@ -1,0 +1,45 @@
+namespace house
+
+const DOORSTEP: i32 = HALF_TILE + 12
+
+pub fn House.is_door_closed(house: House, door: u32) -> bool { house.closed_doors & (1u32 << door) != 0 }
+
+pub fn House.set_doors(mut house: House, closed_doors: u32) {
+    let changed = house.closed_doors ^ closed_doors
+    house.closed_doors = closed_doors
+    for door in 0..house.doors.len().to_u32() {
+        if changed & (1u32 << door) != 0 { house.swing(door) }
+    }
+}
+
+priv fn House.swing(mut house: House, door: u32) {
+    let doorway = house.doors[door]
+    let room: Room = if house.is_door_closed(door) { .ShutDoor } else { .Hall }
+    for row in doorway.row..doorway.row + doorway.height {
+        for column in doorway.column..doorway.column + doorway.width {
+            house.tiles[row * house.columns + column] = room
+        }
+    }
+}
+
+pub fn House.shut_door_at(house: House, at: Point) -> Option<u32> {
+    if house.room_at(at) != .ShutDoor { return .None }
+    for door in 0..house.doors.len().to_u32() {
+        if house.doors[door].holds(at, 0) { return .Some(door) }
+    }
+    .None
+}
+
+pub fn Area.holds(area: Area, at: Point, margin: i32) -> bool {
+    let center = area.center()
+    let across = (at.x - center.x).abs() < area.width.to_i32() * HALF_TILE + margin
+    across && (at.y - center.y).abs() < area.height.to_i32() * HALF_TILE + margin
+}
+
+pub fn Area.is_upright(area: Area) -> bool { area.height > area.width }
+
+pub fn Area.doorstep_toward(area: Area, from: Point) -> Point {
+    let center = area.center()
+    if area.is_upright() { return center.moved(if from.x < center.x { -DOORSTEP } else { DOORSTEP }, 0) }
+    center.moved(0, if from.y < center.y { -DOORSTEP } else { DOORSTEP })
+}

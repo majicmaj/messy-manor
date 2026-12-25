@@ -1,0 +1,32 @@
+namespace table
+
+priv fn with_murderous_bot(seed: u64) -> (Table, u32) {
+    let table = Table.open(seed)
+    table.game.begin()
+    for seat in 0..table.pilots.len().to_u32() {
+        if table.game.people[seat].role == .Murderer { return (table, seat) }
+    }
+    (table, 0)
+}
+
+test "a murderous bot spends as long on a chore as anybody would" {
+    let longest_pretence: u32 = 0
+    for seed in 1u64..6 {
+        let (table, murderer) = with_murderous_bot(seed)
+        while table.game.phase == .Roaming && table.game.tick < 3000 {
+            table.advance()
+            if table.game.people[murderer].doing is .Some(doing) {
+                longest_pretence = std.num.max(longest_pretence, table.game.tick - doing.started_at)
+            }
+        }
+    }
+    assert longest_pretence >= 5 * mystery.TICKS_PER_SECOND
+}
+
+test "a bot opens a closed door and carries on" {
+    let table = Table.open(1)
+    table.game.begin()
+    table.game.house.set_doors((1u32 << table.game.house.doors.len().to_u32()) - 1)
+    for _ in 0..1500 { table.advance() }
+    assert table.game.tidiness > 0
+}

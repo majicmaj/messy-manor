@@ -36,6 +36,8 @@ pub enum Deed {
     Accuse { seat: u32 }
     Abstain
     InviteBots { bots: u32 }
+    ToggleDoor { door: u32 }
+    ToggleLamp { lamp: u32 }
 }
 
 @derive(Copy, Eq, Show, bind.Pack)
@@ -59,6 +61,8 @@ pub struct Match {
     pub sabotage_ready_at: u32
     pub hearth_glows_until: u32
     pub bell_ready_at: u32
+    pub openings: Vec<Opening>
+    pub dark_lamps: u32
 }
 
 pub fn Match.gather(seed: u64, seats: u32) -> Match {
@@ -77,6 +81,8 @@ pub fn Match.gather(seed: u64, seats: u32) -> Match {
         sabotage_ready_at: 0,
         hearth_glows_until: 0,
         bell_ready_at: 0,
+        openings: [],
+        dark_lamps: 0,
     }
     game.invite(seats)
     game
@@ -85,6 +91,8 @@ pub fn Match.gather(seed: u64, seats: u32) -> Match {
 pub fn Match.invite(mut game: Match, people: u32) {
     let seats = std.num.clamp(people, house.FEWEST_PEOPLE, house.MOST_PEOPLE)
     game.house = house.House.build(seats)
+    game.openings.clear()
+    game.dark_lamps = 0
     game.people = [Person { at: house.Point { x: 0, y: 0 } } for _ in 0..seats]
     game.phase = .Lobby
     game.bodies.clear()
@@ -99,6 +107,7 @@ pub fn Match.begin(mut game: Match) {
     game.tidiness = 0
     game.calm_down()
     game.bell_ready_at = game.tick + BELL_REST
+    game.close_up_the_house()
     for seat in 0..game.people.len() {
         let chores = game.draw_chores()
         game.people[seat] = Person {
@@ -167,14 +176,22 @@ priv fn Match.act_while_roaming(mut game: Match, seat: u32, deed: Deed) {
         .CutLights => game.cut_lights(seat),
         .StartFire => game.start_fire(seat),
         .Crawl => game.crawl(seat),
-        .Idle | .Begin | .Accuse(_) | .Abstain | .InviteBots(_) => {},
+        _ => game.toggle(seat, deed),
     }
+}
+
+priv fn Match.toggle(mut game: Match, seat: u32, deed: Deed) {
+    if deed is .ToggleDoor(door) { game.toggle_door(seat, door) }
+    if deed is .ToggleLamp(lamp) { game.toggle_lamp(seat, lamp) }
 }
 
 pub fn Match.advance(mut game: Match) {
     game.tick += 1
     match game.phase {
-        .Roaming => game.advance_fire(),
+        .Roaming => {
+            game.advance_fire()
+            game.advance_doors()
+        },
         .Meeting { ends_at, .. } => if game.tick >= ends_at { game.close_ballot() },
         .Verdict { ends_at, .. } => if game.tick >= ends_at { game.resume_after_verdict() },
         .Lobby | .Over(_) => {},

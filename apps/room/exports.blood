@@ -44,6 +44,14 @@ pub fn release_guest(handle: u64, guest: u64) {
     std.hot.box_put(handle, move host)
 }
 
+@export("room_introduce")
+pub fn introduce(handle: u64, guest: u64, bytes: [u8]) {
+    let name = std.bytes.to_str(bytes) ?? return
+    let host = std.hot.box_take<table.Table>(handle)
+    host.introduce(guest, name)
+    std.hot.box_put(handle, move host)
+}
+
 @export("room_order")
 pub fn take_order(handle: u64, guest: u64, bytes: [u8]) {
     let order = table.Order.decode(bytes) ?? return

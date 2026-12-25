@@ -12,6 +12,7 @@ pub struct Order {
 pub struct Report {
     pub acknowledged: u32
     pub company: Vec<Company>
+    pub names: Vec<str>
     pub sight: mystery.View
 }
 

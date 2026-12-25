@@ -25,6 +25,7 @@ pub fn Session.set_table(mut session: Session) {
         session.touching.is_playing = false
         return
     }
+    session.touching.is_map_open = false
     let is_laid = session.tabletop is .Some(tabletop) && tabletop.seed == doing.seed
     if !is_laid { session.tabletop = .Some(parlour.Tabletop.lay(session.guest.sight, doing)) }
 }
@@ -50,7 +51,7 @@ pub fn Session.touch(mut session: Session, x: f32, y: f32, is_down: bool) -> boo
     let is_press = is_down && !session.touching.is_down
     session.touching.is_down = is_down
     if session.guest.sight.phase != .Roaming { return false }
-    if is_press && session.map_contains(spot) {
+    if is_press && session.tabletop is .None && session.map_contains(spot) {
         session.touching.is_map_open = !session.touching.is_map_open
         return true
     }

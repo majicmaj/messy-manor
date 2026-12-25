@@ -75,9 +75,10 @@ export class Room extends DurableObject {
   }
 
   private hear(guest: bigint, place: Seated, message: unknown): void {
-    if (this.seated.get(guest) !== place || !(message instanceof ArrayBuffer)) return;
+    if (this.seated.get(guest) !== place) return;
     place.heardAt = Date.now();
-    this.openTable().takeOrder(guest, message);
+    if (message instanceof ArrayBuffer) this.openTable().takeOrder(guest, message);
+    if (typeof message === "string") this.openTable().introduce(guest, message);
   }
 
   private depart(guest: bigint, place: Seated): void {

@@ -11,6 +11,7 @@ The rules, bots and drawing are written in [Blood](https://blood-lang.org) 0.0.2
 - **Host a game with friends** gives you a link, such as `messymanor.hobbyhood.app/ABCD`. Friends who open it join straight away.
 - **Add bots or play without them.** A new room has 3 bots. Use the − and + beside the robot to choose from none to 11. Friends join alongside the bots. A game needs 4 players, so an empty seat waits for a friend or a bot.
 - **A friend who arrives late** takes over from a bot.
+- **Names** show under each hat in the lobby. Set yours on the menu, or tap your own portrait. Bots have a robot badge instead.
 - **If you drop out,** the page reconnects by itself. If you closed it, open the link or the site again in the same browser. A bot covers for you meanwhile.
 - **If everybody leaves,** the evening pauses. The room is kept for 12 hours.
 
@@ -53,9 +54,13 @@ On Linux, install Clang 19 or later with lld, then set `BLOOD_CC` and `BLOOD_WAS
 - **Murderers** win when they equal the guests in number, or when the fire burns the manor down.
 - **Chores** are short mini-games. They cover much of the screen, so somebody can creep up on you.
 - **The fireplace is an alibi.** Only a real guest can light it, and anyone who sees the glow knows that.
+- **Doors** slam shut at once but take a second to open. Close one behind you to slow whoever is chasing you. Nobody can see or strike through a closed door.
+- **Lamps** start dark in every room except the Foyer. Guests see about half as far in a dark room, and cannot see far into one. Anybody can switch a lamp on or off. Murderers see just as well in the dark.
+- **Thick outlines** mark the things you can use now. Everything else has a thin outline.
 - **Cut lights** shrinks what the guests can see until somebody mends the fuse box.
 - **A kitchen fire** spreads to the Foyer after 30 seconds. After 30 more it is over. Somebody must beat out each fire.
 - **Loose panels** form one loop through the house. A murderer behind a panel is hidden but cannot strike.
+- **Murderous bots** work through a chore list of their own and spend as long on each chore as a guest would. Their chores never fill the bar.
 - **Meetings** show where and when you last saw each person. Only your own sightings appear.
 - **Ghosts** see everything and drift through walls. They still finish their chores.
 - **The lawn** runs along the back of the house, with doors from the bottom row of rooms. It is open, so people can see you from afar.
@@ -128,6 +133,7 @@ Packages under `game` hold no capabilities, so they cannot reach the network, fi
 - **Icons and portraits in the interface:** `game/parlour/pictures.blood`, drawn once at the start from the same art
 - **The hand that shows how a mini-game works:** `game/pastimes/coaching.blood`
 - **Mini-game art:** `game/pastimes/shapes.blood`, a table of rounded shapes for each object. `fittings.blood` holds the furniture and `costumes.blood` the people and their hats
+- **Doors, lamps and dark rooms:** `game/parlour/household.blood`. Their rules are in `game/mystery/household.blood`
 - **Floors, rugs and colours in the house:** `game/parlour/theme.blood`, with one row for each room
 - **What each chore looks like in the house:** `game/parlour/furniture.blood`, arranged from the same art as the mini-games
 - **Plants, beds, trees and other ornaments:** `game/parlour/ornaments.blood`

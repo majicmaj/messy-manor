@@ -84,6 +84,16 @@ pub fn Scene.glowing(move scene: Scene) -> Scene {
     scene
 }
 
+pub fn Scene.lit(move scene: Scene) -> Scene {
+    scene.game.dark_lamps = 0
+    scene
+}
+
+pub fn Scene.shut_doors(move scene: Scene) -> Scene {
+    scene.game.house.set_doors((1u32 << scene.game.house.doors.len().to_u32()) - 1)
+    scene
+}
+
 pub fn Scene.meeting(move scene: Scene, caller: u32, alarm: mystery.Alarm) -> Scene {
     scene.game.call_meeting(caller, alarm)
     scene
@@ -115,7 +125,9 @@ pub fn Scene.set_table(move scene: Scene) -> Table {
     let company = move scene.company
     let table = Table.around(move scene.game, 1)
     table.bots_awake = awake
+    let names = ["Rosa", "Theo", "Maximilian"]
     for seat in 0..company.len() { table.pilots[seat].pose_as(company[seat], LONE_GUEST + seat) }
+    for seat in 1..std.num.min(company.len(), names.len()) { table.pilots[seat].name = names[seat].clone() }
     table
 }
 
