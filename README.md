@@ -55,6 +55,7 @@ On Linux, install Clang 19 or later with lld, then set `BLOOD_CC` and `BLOOD_WAS
 - **A kitchen fire** spreads to the Foyer after 30 seconds. After 30 more it is over. Somebody must beat out each fire.
 - **Loose panels** form one loop through the house. A murderer behind a panel is hidden but cannot strike.
 - **Meetings** show where and when you last saw each person. Only your own sightings appear.
+- **Ghosts** see everything and drift through walls. They still finish their chores.
 - **The house grows with the party,** from 6 rooms to 14, so everyone has about the same space. Each size always gets the same plan.
 
 ## Commands

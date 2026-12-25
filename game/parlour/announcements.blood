@@ -21,7 +21,7 @@ pub fn announce(sight: mystery.View) -> (str, str) {
 }
 
 priv fn announce_role(sight: mystery.View) -> (str, str) {
-    if !sight.alive { return ("You are a ghost", "The chores, regrettably, remain.") }
+    if !sight.alive { return ("You are a ghost", "Drift through the walls. The chores, regrettably, remain.") }
     match sight.role {
         .Guest => ("You are a guest", "Tidy the manor. Trust nobody."),
         .Murderer => ("You are the murderer", "Look busy. Strike when nobody is watching."),

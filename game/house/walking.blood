@@ -34,6 +34,14 @@ pub fn House.walk(house: House, from: Point, push: Push) -> Point {
     house.slide(sideways, 0, stride.y)
 }
 
+pub fn House.drift(house: House, from: Point, push: Push) -> Point {
+    let there = from.moved(push.stride().x, push.stride().y)
+    Point {
+        x: std.num.clamp(there.x, BODY_RADIUS, house.columns.to_i32() * TILE - BODY_RADIUS),
+        y: std.num.clamp(there.y, BODY_RADIUS, house.rows.to_i32() * TILE - BODY_RADIUS),
+    }
+}
+
 priv fn House.slide(house: House, from: Point, x: i32, y: i32) -> Point {
     let whole = from.moved(x, y)
     if house.can_stand(whole) { return whole }

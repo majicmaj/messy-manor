@@ -109,5 +109,6 @@ pub fn Scene.set_table(move scene: Scene) -> Table {
     scene.game.measure_tidiness()
     let table = Table.around(move scene.game, 1)
     table.bots_awake = awake
+    table.pilots[0].guest = .Some(LONE_GUEST)
     table
 }

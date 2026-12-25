@@ -29,6 +29,7 @@ pub fn Match.strike(mut game: Match, seat: u32) {
 }
 
 pub fn Match.sight_reach(game: Match, seat: u32) -> i32 {
+    if !game.people[seat].alive { return GHOST_SIGHT }
     if game.blackout && game.people[seat].is_living_guest() { DARK_SIGHT } else { CLEAR_SIGHT }
 }
 

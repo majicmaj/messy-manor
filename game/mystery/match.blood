@@ -151,7 +151,9 @@ pub fn Phase.allows_walking(phase: Phase) -> bool { phase is .Lobby | .Roaming }
 
 priv fn Match.walk(mut game: Match, seat: u32, push: house.Push) {
     if push.is_still() || game.people[seat].hiding is .Some(_) { return }
-    game.people[seat].at = game.house.walk(game.people[seat].at, push)
+    let from = game.people[seat].at
+    let is_solid = game.people[seat].alive
+    game.people[seat].at = if is_solid { game.house.walk(from, push) } else { game.house.drift(from, push) }
     game.people[seat].doing = .None
 }
 

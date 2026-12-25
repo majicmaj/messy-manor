@@ -39,8 +39,7 @@ pub fn Route.steps_from(route: Route, from: Point) -> u32 {
 pub fn Route.push_from(route: Route, from: Point) -> Push {
     let tile = from.row() * route.columns + from.column()
     let here = route.steps_from(from)
-    if here == UNREACHED { return Push {} }
-    if here == 0 { return push_toward(from, route.target) }
+    if here == UNREACHED || here == 0 { return push_toward(from, route.target) }
     for neighbor in neighbors(tile, route.columns) {
         if route.steps_left[neighbor] < here {
             return push_toward(from, Point.tile_center(neighbor % route.columns, neighbor / route.columns))

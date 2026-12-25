@@ -69,6 +69,21 @@ test "walls stop walkers and sight" {
     assert house.has_clear_sight(house.spot_of(.Photos).at, house.spot_of(.Bell).at)
 }
 
+test "ghosts drift through walls but never leave the grounds" {
+    let house = House.build(8)
+    let sink = house.spot_of(.Sink).at
+    let through = false
+    let at = sink
+    for _ in 0..400 {
+        at = house.drift(at, Push { x: -100, y: -100 })
+        through = through || !house.can_stand(at)
+    }
+    assert through && at == Point { x: BODY_RADIUS, y: BODY_RADIUS }
+    let route = house.route_to(sink)
+    for _ in 0..1200 { at = house.drift(at, route.push_from(at)) }
+    assert at.is_within(sink, STRIDE)
+}
+
 test "diagonal strides are no longer than straight ones" {
     let diagonal = Push { x: 100, y: 100 }.stride()
     assert Point { x: 0, y: 0 }.is_within(diagonal, STRIDE)

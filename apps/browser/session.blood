@@ -1,6 +1,5 @@
 namespace browser
 
-const LONE_GUEST: u64 = 1
 const SHADOW_MARGIN: f32 = 2.0
 
 pub struct Session {
@@ -41,7 +40,7 @@ pub fn Session.visiting() -> Session {
 
 pub fn Session.hosting(move host: table.Table) -> Session {
     let session = Session.visiting()
-    session.seat = host.seat_guest(LONE_GUEST) ?? 0
+    session.seat = host.seat_guest(table.LONE_GUEST) ?? 0
     session.hear(host.report_for(session.seat))
     session.host = .Some(move host)
     session
@@ -79,6 +78,7 @@ pub fn Session.paint(mut session: Session, seconds: f32, camera: parlour.Camera)
     session.shadows.clear()
     parlour.paint_people(mut session.world, session.guest, camera.center)
     session.paint_overlay(camera)
+    if !session.guest.sight.alive { return }
     let reach = std.num.max(camera.half_width, camera.half_height) + SHADOW_MARGIN
     parlour.cast_shadows(mut session.shadows, session.edges, camera.center, reach)
 }

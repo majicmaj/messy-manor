@@ -1,6 +1,7 @@
 namespace table
 
 const NEVER_CLAIMED: u32 = 0xffff_ffff
+pub const LONE_GUEST: u64 = 1
 const PATIENCE: u32 = 5 * mystery.TICKS_PER_SECOND
 
 pub fn Table.seat_guest(mut table: Table, guest: u64) -> Option<u32> {

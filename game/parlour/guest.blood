@@ -56,7 +56,9 @@ pub fn Guest.give_order(mut guest: Guest, intent: mystery.Intent) -> table.Order
 
 priv fn Guest.predict(guest: Guest, from: house.Point, order: table.Order) -> house.Point {
     let is_free = guest.sight.phase.allows_walking() && !guest.sight.hiding
-    if is_free { guest.manor.walk(from, order.intent.push) } else { from }
+    if !is_free { return from }
+    let push = order.intent.push
+    if guest.sight.alive { guest.manor.walk(from, push) } else { guest.manor.drift(from, push) }
 }
 
 pub fn Guest.hear(mut guest: Guest, move report: table.Report) {
