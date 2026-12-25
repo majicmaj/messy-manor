@@ -1,6 +1,7 @@
 namespace parlour
 
 const ROOM_LABEL_HEIGHT: f32 = 0.7
+const WALL_SHADE: f32 = 0.22
 const ROOM_LABEL_INSET: f32 = 0.75
 
 pub struct Backdrop {
@@ -12,15 +13,43 @@ pub fn paint_backdrop(manor: house.House) -> Backdrop {
     let backdrop = Backdrop { floors: easel.Canvas.new(), walls: easel.Canvas.new() }
     let ink = easel.Paint.hex(INK_COLOR).faded(0.35)
     for area in manor.areas {
-        paint_area(mut backdrop.floors, area, floor_color(area.room))
+        paint_floor(mut backdrop.floors, area)
+        shade_wall(mut backdrop.floors, area)
+        paint_ornaments(mut backdrop.floors, area)
         if area.room != .Hall {
             let middle = area.column.to_f32() + area.width.to_f32() / 2.0
             let center = easel.Spot { x: middle, y: area.row.to_f32() + ROOM_LABEL_INSET }
             backdrop.floors.caption(center, ROOM_LABEL_HEIGHT, ink, room_label(area.room))
         }
     }
-    for run in manor.wall_runs() { paint_area(mut backdrop.walls, run, WALL_COLOR) }
+    for fixture in manor.fixtures { paint_fixture(mut backdrop.floors, fixture) }
+    let hedge_row = manor.rows - house.LAWN_HEIGHT - 1
+    for run in manor.wall_runs() {
+        paint_area(mut backdrop.walls, run, if run.row < hedge_row { WALL_COLOR } else { HEDGE_COLOR })
+    }
+    plant_hedge(mut backdrop.walls, manor)
     backdrop
+}
+
+priv fn shade_wall(mut canvas: easel.Canvas, area: house.Area) {
+    if area.room == .Hall || area.room == .Garden { return }
+    let width = area.width.to_f32()
+    let center = easel.Spot { x: area.column.to_f32() + width / 2.0, y: area.row.to_f32() + WALL_SHADE / 2.0 }
+    let paint = easel.Paint.hex(WALL_COLOR).faded(0.35)
+    canvas.stroke(easel.Stroke { center, width, height: WALL_SHADE, paint })
+}
+
+priv fn plant_hedge(mut canvas: easel.Canvas, manor: house.House) {
+    let leaf = easel.Paint.hex(LEAF_COLOR)
+    for column in 0..manor.columns {
+        let sway = (column % 3).to_f32() * 0.12
+        canvas.disc(easel.Spot { x: column.to_f32() + 0.5, y: manor.rows.to_f32() - 0.4 + sway }, 0.9, leaf)
+    }
+    for row in 0..house.LAWN_HEIGHT {
+        let height = (manor.rows - 1 - row).to_f32() - 0.5
+        canvas.disc(easel.Spot { x: 0.45, y: height }, 0.9, leaf)
+        canvas.disc(easel.Spot { x: manor.columns.to_f32() - 0.45, y: height }, 0.9, leaf)
+    }
 }
 
 pub fn paint_area(mut canvas: easel.Canvas, area: house.Area, color: u32) {

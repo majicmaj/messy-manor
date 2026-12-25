@@ -61,6 +61,14 @@ test "a kept evening resumes where it stopped" (seed: u64) {
     for _ in 0..600 { resumed.advance() }
 }
 
+test "a kept evening frees anyone whom a new floor plan walled in" {
+    let table = Table.open(1)
+    table.game.people[0].at = house.Point { x: 0, y: 0 }
+    let bytes = table.keep()
+    let resumed = Table.resume(bytes)?
+    assert resumed.game.house.can_stand(resumed.game.people[0].at)
+}
+
 test "a damaged keepsake is refused" {
     let table = Table.open(1)
     let bytes = table.keep()

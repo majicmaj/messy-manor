@@ -40,6 +40,22 @@ async function mendTheFuse(browser, address) {
   await page.close();
 }
 
+async function arriveDuringADeploy(browser, address) {
+  const context = await browser.newContext({ viewport });
+  const page = await context.newPage();
+  let visits = 0;
+  page.on("request", (request) => (visits += request.isNavigationRequest() ? 1 : 0));
+  await page.route("**/*.wasm", (route) =>
+    visits > 1 ? route.continue() : route.fulfill({ contentType: "text/html", body: "stale" }),
+  );
+  await page.goto(address);
+  await page.waitForEvent("load");
+  await page.getByRole("button", { name: "Play with bots" }).click();
+  await page.getByRole("button", { name: "Begin the evening" }).waitFor();
+  assert.equal(visits, 2);
+  await context.close();
+}
+
 async function openPhone(browser, address) {
   const opened = await openPage(browser, address, viewport, { permissions: ["clipboard-read", "clipboard-write"] });
   return { ...opened, context: opened.page.context() };
@@ -111,7 +127,7 @@ async function surviveARestart(browser, server) {
 let server = await openServer(PORT);
 const browser = await openBrowser();
 try {
-  const evenings = [playAlone, walkWithFocusedButton, mendTheFuse, playTogether];
+  const evenings = [playAlone, walkWithFocusedButton, mendTheFuse, arriveDuringADeploy, playTogether];
   await Promise.all(evenings.map((play) => play(browser, server.address)));
   server = await surviveARestart(browser, server);
   console.log("played alone, mended the fuse, shared a link, dropped out, came back and survived a restart");

@@ -56,6 +56,7 @@ On Linux, install Clang 19 or later with lld, then set `BLOOD_CC` and `BLOOD_WAS
 - **Loose panels** form one loop through the house. A murderer behind a panel is hidden but cannot strike.
 - **Meetings** show where and when you last saw each person. Only your own sightings appear.
 - **Ghosts** see everything and drift through walls. They still finish their chores.
+- **The lawn** runs along the back of the house, with doors from the bottom row of rooms. It is open, so people can see you from afar.
 - **The house grows with the party,** from 6 rooms to 14, so everyone has about the same space. Each size always gets the same plan.
 
 ## Commands
@@ -76,6 +77,8 @@ On Linux, install Clang 19 or later with lld, then set `BLOOD_CC` and `BLOOD_WAS
 Pushing `main` puts it live. The `pre-push` hook runs `pnpm check`, deploys to Cloudflare, then lets the push through. A failed check stops both. There is no hosted CI.
 
 `pnpm install` sets up the hook. Log in once with `pnpm wrangler login`. A push from a computer without the hook, or an edit on GitHub, does not deploy.
+
+The game file is named after its contents, so a page can never load the wrong one. If the right one is not there yet, the page reloads until it is.
 
 Deploying reconnects everybody. Rooms are saved every two seconds, so evenings carry on. If a change alters the shape of `Keepsake` or anything inside it, open rooms start again in the lobby.
 
@@ -120,7 +123,9 @@ Packages under `game` hold no capabilities, so they cannot reach the network, fi
 - **Furniture:** `game/house/fixtures.blood`
 - **Chores:** a row in `STEPS` in `game/mystery/errands.blood`, plus a row in `game/pastimes/plans.blood`
 - **Mini-game art:** `game/pastimes/shapes.blood`, a table of rounded shapes for each object
-- **Colours in the house:** `game/parlour/theme.blood`
+- **Floors, rugs and colours in the house:** `game/parlour/theme.blood`, with one row for each room
+- **What each chore looks like in the house:** `game/parlour/furniture.blood`, arranged from the same art as the mini-games
+- **Plants, beds, trees and other ornaments:** `game/parlour/ornaments.blood`
 - **Colours and type in the interface:** the variables at the top of `web/base.css`
 - **Shapes:** `game/parlour/painter.blood` and `backdrop.blood`
 

@@ -6,7 +6,8 @@ const STOREY: u32 = BAND_HEIGHT + CORRIDOR_HEIGHT + 2
 pub fn House.build(people: u32) -> House {
     let size = std.num.clamp(people, FEWEST_PEOPLE, MOST_PEOPLE)
     let bands = std.text.split(plan_for(size), "|")
-    let rows = bands.len().to_u32() * STOREY - CORRIDOR_HEIGHT
+    let indoor_rows = bands.len().to_u32() * STOREY - CORRIDOR_HEIGHT
+    let rows = indoor_rows + LAWN_HEIGHT + 1
     let columns = size * TILES_PER_PERSON / rows
     let house = House {
         people: size,
@@ -18,6 +19,7 @@ pub fn House.build(people: u32) -> House {
     }
     for index in 1..bands.len().to_u32() { house.lay_corridor(index * STOREY - CORRIDOR_HEIGHT) }
     for index in 0..bands.len() { house.lay_band(bands[index], index.to_u32(), bands.len().to_u32()) }
+    house.lay_area(Area { room: .Garden, column: 1, row: indoor_rows, width: columns - 2, height: LAWN_HEIGHT })
     house.furnish()
     house
 }
@@ -28,8 +30,7 @@ priv fn House.lay_corridor(mut house: House, row: u32) {
 
 priv fn House.lay_band(mut house: House, letters: str, band: u32, bands: u32) {
     let signs = [sign_for(letters.byte(index)) ?? 0 for index in 0..letters.len()]
-    let total: u32 = 0
-    for sign in signs { total += ROOM_SIGNS[sign].weight }
+    let total = total_weight(signs)
     let row = band * STOREY + 1
     let passed: u32 = 0
     for index in 0..signs.len() {
@@ -40,10 +41,19 @@ priv fn House.lay_band(mut house: House, letters: str, band: u32, bands: u32) {
         let area = Area { room: ROOM_SIGNS[sign].room, column, row, width, height: BAND_HEIGHT }
         house.lay_area(area)
         if band > 0 { house.lay_corridor_door(area, area.width / 4, row - 1) }
-        if band + 1 < bands { house.lay_corridor_door(area, area.width * 3 / 4, row + BAND_HEIGHT) }
+        let opens_down = band + 1 < bands || opens_onto_lawn(index, signs.len())
+        if opens_down { house.lay_corridor_door(area, area.width * 3 / 4, row + BAND_HEIGHT) }
         if index % 2 == 1 { house.lay_side_door(area) }
     }
 }
+
+priv fn total_weight(signs: Vec<u64>) -> u32 {
+    let total: u32 = 0
+    for sign in signs { total += ROOM_SIGNS[sign].weight }
+    total
+}
+
+priv fn opens_onto_lawn(index: u64, rooms: u64) -> bool { index % 2 == 1 || index + 1 == rooms }
 
 priv fn House.lay_corridor_door(mut house: House, area: Area, inset: u32, row: u32) {
     let column = area.column + std.num.min(inset, area.width - DOOR_WIDTH)

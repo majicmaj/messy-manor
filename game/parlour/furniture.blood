@@ -1,0 +1,97 @@
+namespace parlour
+
+@derive(Copy)
+priv struct Piece {
+    pub fixture: house.Fixture
+    pub look: pastimes.Look
+    pub x: f32 = 0.0
+    pub y: f32 = 0.0
+    pub size: f32
+    pub turn: f32 = 0.0
+    pub tint: u32 = 0xe9e4d8
+}
+
+const PIECES: [Piece; 73] = [
+    Piece { fixture: .Bell, look: .Bell, size: 1.0 },
+    Piece { fixture: .Photos, look: .Photo, x: -0.62, y: 0.02, size: 0.24, turn: -0.16, tint: 0x7d8ca3 },
+    Piece { fixture: .Photos, look: .Photo, x: 0.15, y: -0.08, size: 0.24, turn: 0.2, tint: 0xe0637a },
+    Piece { fixture: .Photos, look: .Photo, x: 0.88, y: 0.05, size: 0.2, turn: -0.25, tint: 0x7f9a4d },
+    Piece { fixture: .Curtains, look: .Drape, x: -0.42, size: 0.3 },
+    Piece { fixture: .Curtains, look: .Drape, x: 0.42, size: 0.3 },
+    Piece { fixture: .Sink, look: .Basin, size: 1.0 },
+    Piece { fixture: .Sink, look: .Dish, x: -0.72, y: -0.1, size: 0.24 },
+    Piece { fixture: .Sink, look: .Dish, x: -0.68, y: -0.16, size: 0.24 },
+    Piece { fixture: .CutleryDrawer, look: .Tray, size: 0.5 },
+    Piece { fixture: .CutleryDrawer, look: .Fork, x: -0.36, size: 0.4 },
+    Piece { fixture: .CutleryDrawer, look: .Knife, size: 0.4 },
+    Piece { fixture: .CutleryDrawer, look: .Spoon, x: 0.36, size: 0.4 },
+    Piece { fixture: .Stove, look: .Hob, size: 0.17 },
+    Piece { fixture: .SortingTable, look: .Table, size: 0.85 },
+    Piece { fixture: .SortingTable, look: .Shirt, x: -0.45, size: 0.38, turn: -0.2, tint: 0xe0637a },
+    Piece { fixture: .SortingTable, look: .Sock, x: 0.1, size: 0.35, turn: 0.3, tint: 0x6fb7e0 },
+    Piece { fixture: .SortingTable, look: .Shirt, x: 0.55, size: 0.36, turn: 0.25, tint: 0xf2ede2 },
+    Piece { fixture: .Dryer, look: .Drum, size: 0.42 },
+    Piece { fixture: .FuseBox, look: .Fuses, size: 1.0 },
+    Piece { fixture: .WineRack, look: .Shelf, size: 0.95 },
+    Piece { fixture: .WineRack, look: .Bottle, x: -0.52, y: 0.03, size: 0.32 },
+    Piece { fixture: .WineRack, look: .Bottle, y: 0.03, size: 0.32 },
+    Piece { fixture: .WineRack, look: .Bottle, x: 0.52, y: 0.03, size: 0.32 },
+    Piece { fixture: .Bookshelf, look: .Shelf, size: 1.0 },
+    Piece { fixture: .Bookshelf, look: .Book, x: -0.62, y: 0.02, size: 0.34, tint: 0xa3263a },
+    Piece { fixture: .Bookshelf, look: .Book, x: -0.28, y: 0.05, size: 0.31, tint: 0x3fb0a6 },
+    Piece { fixture: .Bookshelf, look: .Book, x: 0.06, y: 0.02, size: 0.34, tint: 0x7f9a4d },
+    Piece { fixture: .Bookshelf, look: .Book, x: 0.46, y: 0.06, size: 0.31, turn: 0.3, tint: 0x9a6bd1 },
+    Piece { fixture: .Fireplace, look: .Hearth, size: 0.2 },
+    Piece { fixture: .Fireplace, look: .Log, y: 0.25, size: 0.4 },
+    Piece { fixture: .Lawn, look: .Grass, x: -0.8, y: 0.35, size: 0.6 },
+    Piece { fixture: .Lawn, look: .Grass, x: 0.85, y: 0.3, size: 0.6 },
+    Piece { fixture: .Lawn, look: .Grass, x: -1.4, y: -0.4, size: 0.6 },
+    Piece { fixture: .Lawn, look: .Grass, x: 1.4, y: -0.5, size: 0.6 },
+    Piece { fixture: .Lawn, look: .Grass, x: -0.5, y: -0.9, size: 0.6 },
+    Piece { fixture: .Lawn, look: .Grass, x: 0.4, y: -0.7, size: 0.6 },
+    Piece { fixture: .Lawn, look: .Mower, size: 0.7 },
+    Piece { fixture: .HenHouse, look: .Coop, size: 1.0 },
+    Piece { fixture: .HenHouse, look: .Egg, x: -0.6, y: 0.72, size: 0.3, turn: 0.3 },
+    Piece { fixture: .HenHouse, look: .Egg, x: 0.62, y: 0.74, size: 0.3, turn: -0.2 },
+    Piece { fixture: .LogPile, look: .Log, x: -0.4, y: 0.25, size: 0.45 },
+    Piece { fixture: .LogPile, look: .Log, x: 0.45, y: 0.25, size: 0.45 },
+    Piece { fixture: .LogPile, look: .Log, y: -0.08, size: 0.45 },
+    Piece { fixture: .Bathtub, look: .Tub, size: 1.0 },
+    Piece { fixture: .Bathtub, look: .Duck, x: -0.35, size: 0.28 },
+    Piece { fixture: .Bathtub, look: .Duck, x: 0.3, y: 0.05, size: 0.28 },
+    Piece { fixture: .Mirror, look: .Glass, size: 0.19 },
+    Piece { fixture: .FishTank, look: .Tank, size: 0.2 },
+    Piece { fixture: .FishTank, look: .Weed, x: -0.55, y: 0.25, size: 0.35 },
+    Piece { fixture: .FishTank, look: .Fish, x: 0.15, y: -0.12, size: 0.36 },
+    Piece { fixture: .Wardrobe, look: .Basket, y: 0.1, size: 0.55, tint: 0xe9e4d8 },
+    Piece { fixture: .Wardrobe, look: .Shirt, x: -0.2, y: -0.3, size: 0.38, turn: -0.3, tint: 0x6fb7e0 },
+    Piece { fixture: .Wardrobe, look: .Sock, x: 0.35, y: -0.32, size: 0.34, turn: 0.5, tint: 0xe2a63d },
+    Piece { fixture: .Plants, look: .Pot, x: -0.65, size: 0.32 },
+    Piece { fixture: .Plants, look: .Pot, y: -0.12, size: 0.38 },
+    Piece { fixture: .Plants, look: .Pot, x: 0.65, size: 0.32 },
+    Piece { fixture: .ToyBox, look: .Chest, y: 0.05, size: 0.34 },
+    Piece { fixture: .ToyBox, look: .Block, x: -0.45, y: -0.4, size: 0.32, turn: 0.2, tint: 0xe0637a },
+    Piece { fixture: .ToyBox, look: .Block, x: 0.1, y: -0.45, size: 0.32, turn: -0.15, tint: 0x6fb7e0 },
+    Piece { fixture: .ToyBox, look: .Duck, x: 0.55, y: -0.42, size: 0.25 },
+    Piece { fixture: .DiningTable, look: .Table, size: 1.1 },
+    Piece { fixture: .DiningTable, look: .Dish, x: -0.65, y: -0.05, size: 0.28 },
+    Piece { fixture: .DiningTable, look: .Dish, y: -0.05, size: 0.28 },
+    Piece { fixture: .DiningTable, look: .Dish, x: 0.65, y: -0.05, size: 0.28 },
+    Piece { fixture: .Armour, look: .Helm, y: 0.05, size: 0.2 },
+    Piece { fixture: .Trunk, look: .Chest, size: 0.38 },
+    Piece { fixture: .LibraryPanel, look: .Panel, size: 1.0, turn: 0.07 },
+    Piece { fixture: .CellarPanel, look: .Panel, size: 1.0, turn: 0.07 },
+    Piece { fixture: .KitchenPanel, look: .Panel, size: 1.0, turn: 0.07 },
+    Piece { fixture: .DrawingPanel, look: .Panel, size: 1.0, turn: 0.07 },
+    Piece { fixture: .BedroomPanel, look: .Panel, size: 1.0, turn: 0.07 },
+    Piece { fixture: .NurseryPanel, look: .Panel, size: 1.0, turn: 0.07 },
+]
+
+pub fn paint_fixture(mut canvas: easel.Canvas, spot: house.FixtureSpot) {
+    let center = spot_of(spot.at)
+    for piece in PIECES {
+        if piece.fixture != spot.fixture { continue }
+        let at = center.moved(piece.x, piece.y)
+        pastimes.paint_ornament(mut canvas, piece.look, at, piece.size, piece.turn, piece.tint)
+    }
+}

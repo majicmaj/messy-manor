@@ -40,7 +40,7 @@ pub fn House.room_at(house: House, point: Point) -> Room {
 pub fn House.is_wall(house: House, column: u32, row: u32) -> bool { house.room_at_tile(column, row) == .Outside }
 
 pub fn Area.spot(area: Area, across: u32, down: u32) -> Point {
-    let column = area.column + area.width * across / 100
-    let row = area.row + area.height * down / 100
-    Point.tile_center(std.num.min(column, area.column + area.width - 1), std.num.min(row, area.row + area.height - 1))
+    let column = std.num.clamp(area.width * across / 100, 1, area.width - 2)
+    let row = std.num.min(area.height * down / 100, area.height - 2)
+    Point.tile_center(area.column + column, area.row + row)
 }

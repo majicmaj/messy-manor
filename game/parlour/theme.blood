@@ -8,7 +8,6 @@ pub const PEOPLE_COLORS: [u32; 12] = [
 pub const WALL_COLOR: u32 = 0x120f14
 pub const PANEL_COLOR: u32 = 0x221b26
 pub const LINE_COLOR: u32 = 0x4a3f4e
-pub const FIXTURE_COLOR: u32 = 0x8a7a68
 pub const GOAL_COLOR: u32 = 0xf2c879
 pub const DANGER_COLOR: u32 = 0xff7a56
 pub const BODY_COLOR: u32 = 0xa3263a
@@ -16,33 +15,42 @@ pub const INK_COLOR: u32 = 0xf4ecdf
 pub const ACCOMPLICE_COLOR: u32 = 0xff7a86
 pub const EYE_COLOR: u32 = 0x1a151c
 
+pub const HEDGE_COLOR: u32 = 0x1f3a22
+pub const LEAF_COLOR: u32 = 0x2f5a30
+
+@derive(Copy, Eq)
+pub enum Finish { Boards, Tiles, Carpet, Grass }
+
 @derive(Copy)
 pub struct FloorPaint {
     pub room: house.Room
+    pub finish: Finish
     pub color: u32
+    pub detail: u32
+    pub rug: Option<u32> = .None
 }
 
 pub const FLOOR_PAINTS: [FloorPaint; 15] = [
-    FloorPaint { room: .Hall, color: 0x3a302f },
-    FloorPaint { room: .Foyer, color: 0x543433 },
-    FloorPaint { room: .Kitchen, color: 0x54492f },
-    FloorPaint { room: .Laundry, color: 0x3e4658 },
-    FloorPaint { room: .Cellar, color: 0x2f3036 },
-    FloorPaint { room: .Library, color: 0x4a3a2c },
-    FloorPaint { room: .Garden, color: 0x2f4a2e },
-    FloorPaint { room: .Bathroom, color: 0x3c5050 },
-    FloorPaint { room: .DrawingRoom, color: 0x46384f },
-    FloorPaint { room: .Bedroom, color: 0x4b3a4d },
-    FloorPaint { room: .Conservatory, color: 0x35493a },
-    FloorPaint { room: .Nursery, color: 0x3d4a55 },
-    FloorPaint { room: .DiningRoom, color: 0x4d3238 },
-    FloorPaint { room: .Gallery, color: 0x44423a },
-    FloorPaint { room: .Attic, color: 0x3f3329 },
+    FloorPaint { room: .Hall, finish: .Boards, color: 0x4a3a33, detail: 0x3b2d28, rug: .Some(0x7a3440) },
+    FloorPaint { room: .Foyer, finish: .Tiles, color: 0x6a5a56, detail: 0x625350, rug: .Some(0x8a3442) },
+    FloorPaint { room: .Kitchen, finish: .Tiles, color: 0x7a7058, detail: 0x70664f },
+    FloorPaint { room: .Laundry, finish: .Tiles, color: 0x56627a, detail: 0x505c73 },
+    FloorPaint { room: .Cellar, finish: .Tiles, color: 0x43454e, detail: 0x393b43 },
+    FloorPaint { room: .Library, finish: .Boards, color: 0x634a35, detail: 0x4d3827, rug: .Some(0x3d6349) },
+    FloorPaint { room: .Garden, finish: .Grass, color: 0x47703f, detail: 0x51804a },
+    FloorPaint { room: .Bathroom, finish: .Tiles, color: 0x648a8c, detail: 0x5d8183 },
+    FloorPaint { room: .DrawingRoom, finish: .Carpet, color: 0x5f4a70, detail: 0x7a628c, rug: .Some(0x82698f) },
+    FloorPaint { room: .Bedroom, finish: .Carpet, color: 0x6b4f68, detail: 0x84657f },
+    FloorPaint { room: .Conservatory, finish: .Tiles, color: 0x5a7560, detail: 0x546e5a },
+    FloorPaint { room: .Nursery, finish: .Carpet, color: 0x4c6880, detail: 0x65839b, rug: .Some(0xc9a24d) },
+    FloorPaint { room: .DiningRoom, finish: .Boards, color: 0x684438, detail: 0x51332a, rug: .Some(0x7a3240) },
+    FloorPaint { room: .Gallery, finish: .Boards, color: 0x6a6052, detail: 0x554c40, rug: .Some(0x4f5f7f) },
+    FloorPaint { room: .Attic, finish: .Boards, color: 0x5a4733, detail: 0x463626 },
 ]
 
-pub fn floor_color(room: house.Room) -> u32 {
+pub fn floor_paint(room: house.Room) -> FloorPaint {
     for paint in FLOOR_PAINTS {
-        if paint.room == room { return paint.color }
+        if paint.room == room { return paint }
     }
-    WALL_COLOR
+    FLOOR_PAINTS[0]
 }

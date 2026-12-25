@@ -22,11 +22,20 @@ async function bundleScript(entry, options) {
   return outputFiles[0].text.trim();
 }
 
-async function composePage(script) {
+const digest = (...contents) => {
+  const hash = createHash("sha256");
+  for (const content of contents) hash.update(content);
+  return hash.digest("hex").slice(0, 12);
+};
+
+async function composePage(script, gameFile) {
   const styles = styleSheets.map((name) => readFileSync(join(projectRoot, "web", name), "utf8")).join("");
   const style = await transform(styles, { loader: "css", minify: true });
   const template = readFileSync(join(projectRoot, "web/index.html"), "utf8");
-  return template.replace("%STYLE%", () => style.code.trim()).replace("%SCRIPT%", () => script);
+  return template
+    .replace("%GAME_FILE%", gameFile)
+    .replace("%STYLE%", () => style.code.trim())
+    .replace("%SCRIPT%", () => script);
 }
 
 function weigh(page, game) {
@@ -39,13 +48,14 @@ function weigh(page, game) {
 export async function buildEverything() {
   rmSync(outputFolder, { recursive: true, force: true });
   for (const folder of [siteFolder, hostFolder]) mkdirSync(folder, { recursive: true });
-  const game = buildModule("browser.root", join(siteFolder, "manor.wasm"));
+  const game = buildModule("browser.root", join(outputFolder, "manor.wasm"));
   const room = buildModule("room.root", join(hostFolder, "room.wasm"));
-  const edition = createHash("sha256").update(game).update(room).digest("hex").slice(0, 12);
-  const define = { EDITION: JSON.stringify(edition) };
-  const page = await composePage(await bundleScript("web/src/main.ts", { target: "safari16", define }));
+  const gameFile = `/manor-${digest(game)}.wasm`;
+  const define = { EDITION: JSON.stringify(digest(game, room)), GAME_FILE: JSON.stringify(gameFile) };
+  const page = await composePage(await bundleScript("web/src/main.ts", { target: "safari16", define }), gameFile);
   const external = ["cloudflare:workers", "./room.wasm"];
   const host = await bundleScript("host/src/worker.ts", { target: "es2024", external, define });
+  writeFileSync(join(siteFolder, gameFile), game);
   writeFileSync(join(siteFolder, "index.html"), page);
   writeFileSync(join(hostFolder, "worker.js"), host);
   copyFileSync(join(projectRoot, "web/_headers"), join(siteFolder, "_headers"));

@@ -16,14 +16,16 @@ pub fn frame_map(manor: house.House, camera: Camera, is_open: bool) -> MapFrame 
     let columns = manor.columns.to_f32()
     let rows = manor.rows.to_f32()
     let is_wide = camera.half_width > camera.half_height
-    let beside_list = camera.half_width * 2.0 - if is_wide { CHORE_LIST_WIDTH } else { 0.8 }
+    let list_width: f32 = if is_wide { CHORE_LIST_WIDTH } else { 0.8 }
+    let beside_list = camera.half_width * 2.0 - list_width
     let widest = if is_open { beside_list } else { camera.half_width * 0.62 }
     let tallest = camera.half_height * if is_open { 1.5 } else { 0.42 }
     let scale = std.f32.min(widest / columns, tallest / rows)
     let width = columns * scale
     let height = rows * scale
     let margin = camera.half_height * MAP_MARGIN
-    let beside = camera.half_width - margin - width
+    let centered = std.f32.max(-width / 2.0, list_width - camera.half_width)
+    let beside = if is_open { centered } else { camera.half_width - margin - width }
     let above = if is_open { -height / 2.0 } else { margin - camera.half_height }
     MapFrame { corner: camera.center.moved(beside, above), width, height, scale }
 }
@@ -52,7 +54,7 @@ pub fn paint_map(mut canvas: easel.Canvas, guest: Guest, camera: Camera, is_open
 }
 
 priv fn paint_room(mut canvas: easel.Canvas, area: house.Area, is_open: bool) {
-    paint_area(mut canvas, area, floor_color(area.room))
+    paint_area(mut canvas, area, floor_paint(area.room).color)
     if !is_open || area.room == .Hall { return }
     let middle = area.column.to_f32() + area.width.to_f32() / 2.0
     let center = easel.Spot { x: middle, y: area.row.to_f32() + area.height.to_f32() / 2.0 }

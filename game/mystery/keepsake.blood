@@ -36,7 +36,7 @@ pub fn Match.keep(mut game: Match) -> Keepsake {
 }
 
 pub fn Keepsake.resume(move keepsake: Keepsake) -> Match {
-    Match {
+    let game = Match {
         house: house.House.build(keepsake.people.len().to_u32()),
         random: std.rand.seeded(keepsake.seed),
         tick: keepsake.tick,
@@ -51,5 +51,14 @@ pub fn Keepsake.resume(move keepsake: Keepsake) -> Match {
         sabotage_ready_at: keepsake.sabotage_ready_at,
         hearth_glows_until: keepsake.hearth_glows_until,
         bell_ready_at: keepsake.bell_ready_at,
+    }
+    game.free_the_walled_in()
+    game
+}
+
+priv fn Match.free_the_walled_in(mut game: Match) {
+    let bell = game.house.spot_of(.Bell).at
+    for person in mut game.people {
+        if person.alive && !game.house.can_stand(person.at) { person.at = bell }
     }
 }

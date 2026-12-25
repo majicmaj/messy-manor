@@ -1,6 +1,7 @@
 import { Controls } from "./controls.ts";
 import { Section } from "./dom.ts";
 import { playEvening } from "./evening.ts";
+import { fetchGame } from "./game-file.ts";
 import { HudView } from "./hud.ts";
 import { Manor } from "./manor.ts";
 import { findInvitation, showNotice, type Invitation } from "./menu.ts";
@@ -24,7 +25,7 @@ function prepareTable(invitation: Invitation, manor: Manor): null {
 }
 
 async function openManor(overlay: HTMLElement): Promise<void> {
-  const loading = Manor.load(fetch("/manor.wasm"));
+  const loading = Manor.load(fetchGame());
   const banner = new Section(overlay, "banner");
   const invitation = await findInvitation(new URL(location.href), overlay);
   const room = invitation.kind === "together" ? invitation.room : null;

@@ -1,6 +1,6 @@
 namespace parlour
 
-const FIXTURE_SIZE: f32 = 0.7
+const HALO_SIZE: f32 = 2.6
 const PERSON_SIZE: f32 = 0.78
 const NAME_HEIGHT: f32 = 0.38
 const FIXTURE_NAME_REACH: f32 = 3.0
@@ -21,10 +21,14 @@ priv fn paint_fixtures(mut canvas: easel.Canvas, manor: house.House, sight: myst
     for fixture in manor.fixtures {
         let center = spot_of(fixture.at)
         let marker = marker_color(sight, fixture.fixture)
-        let paint = easel.Paint.hex(marker ?? FIXTURE_COLOR)
-        canvas.stroke(easel.Stroke { center, width: FIXTURE_SIZE, height: FIXTURE_SIZE, paint, roundness: 0.12 })
+        let paint = easel.Paint.hex(marker ?? INK_COLOR)
+        if marker is .Some(_) {
+            canvas.disc(center, HALO_SIZE, paint.faded(0.22))
+            canvas.disc(center, HALO_SIZE * 0.8, paint.faded(0.3))
+            paint_fixture(mut canvas, fixture)
+        }
         if marker is .Some(_) || center.distance(eye) < FIXTURE_NAME_REACH {
-            canvas.caption(center.moved(0.0, 0.65), NAME_HEIGHT, paint, fixture_label(fixture.fixture))
+            canvas.caption(center.moved(0.0, 1.05), NAME_HEIGHT, paint, fixture_label(fixture.fixture))
         }
     }
 }

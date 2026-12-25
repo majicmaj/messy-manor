@@ -6,17 +6,18 @@ pub const MOST_PEOPLE: u32 = 12
 pub const TILES_PER_PERSON: u32 = 170
 pub const BAND_HEIGHT: u32 = 8
 pub const CORRIDOR_HEIGHT: u32 = 2
+pub const LAWN_HEIGHT: u32 = 6
 
 pub const PLANS: [str; 9] = [
-    "LFG|WKC",
-    "LFBG|WKC",
-    "LBD|FG|WKC",
-    "EBL|DFG|WKC",
-    "EBLV|DFG|WKC",
-    "ENBL|DFV|WKCG",
-    "ENBL|DFV|WKSCG",
-    "ENBLY|DFV|WKSCG",
-    "AENBL|DFYV|WKSCG",
+    "LF|WKC",
+    "LFB|WKC",
+    "LB|DF|WKC",
+    "EBL|DF|WKC",
+    "EBL|DFV|WKC",
+    "ENBL|DFV|WKC",
+    "ENBL|DFV|WKSC",
+    "ENBLY|DFV|WKSC",
+    "AENBL|DFYV|WKSC",
 ]
 
 pub fn plan_for(people: u32) -> str {

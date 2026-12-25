@@ -111,3 +111,10 @@ test "prediction lets a ghost through the wall that stops the living" {
         assert was_in_wall == (name == "ghost")
     }
 }
+
+test "every backdrop fits the buffer that the page lends" {
+    for people in house.FEWEST_PEOPLE..=house.MOST_PEOPLE {
+        let backdrop = paint_backdrop(house.House.build(people))
+        assert backdrop.floors.floats.len() + backdrop.walls.floats.len() < 16_384
+    }
+}

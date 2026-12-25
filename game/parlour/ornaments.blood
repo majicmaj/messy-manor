@@ -1,0 +1,40 @@
+namespace parlour
+
+@derive(Copy)
+priv struct Ornament {
+    pub room: house.Room
+    pub look: pastimes.Look
+    pub across: u32
+    pub down: u32
+    pub size: f32
+    pub tint: u32 = 0xe9e4d8
+}
+
+const ORNAMENTS: [Ornament; 18] = [
+    Ornament { room: .Bedroom, look: .Bed, across: 50, down: 45, size: 1.0, tint: 0x7a4a6a },
+    Ornament { room: .DrawingRoom, look: .Sofa, across: 50, down: 20, size: 1.0, tint: 0xa8566a },
+    Ornament { room: .Library, look: .Sofa, across: 50, down: 30, size: 0.8, tint: 0x8a5a3a },
+    Ornament { room: .Conservatory, look: .Pot, across: 12, down: 20, size: 0.4 },
+    Ornament { room: .Conservatory, look: .Pot, across: 12, down: 80, size: 0.45 },
+    Ornament { room: .Foyer, look: .Pot, across: 10, down: 88, size: 0.42 },
+    Ornament { room: .Foyer, look: .Pot, across: 90, down: 88, size: 0.42 },
+    Ornament { room: .Gallery, look: .Photo, across: 22, down: 12, size: 0.35, tint: 0x9a6bd1 },
+    Ornament { room: .Gallery, look: .Photo, across: 82, down: 12, size: 0.35, tint: 0x3fb0a6 },
+    Ornament { room: .Garden, look: .Tree, across: 26, down: 25, size: 1.0 },
+    Ornament { room: .Garden, look: .Tree, across: 68, down: 75, size: 1.15 },
+    Ornament { room: .Garden, look: .Tree, across: 78, down: 18, size: 0.9 },
+    Ornament { room: .Garden, look: .Flower, across: 5, down: 85, size: 1.0, tint: 0xe0637a },
+    Ornament { room: .Garden, look: .Flower, across: 20, down: 75, size: 1.0, tint: 0xf4ecdf },
+    Ornament { room: .Garden, look: .Flower, across: 33, down: 85, size: 1.0, tint: 0xd9a3e0 },
+    Ornament { room: .Garden, look: .Flower, across: 56, down: 20, size: 1.0, tint: 0xe0637a },
+    Ornament { room: .Garden, look: .Flower, across: 84, down: 82, size: 1.0, tint: 0xf4ecdf },
+    Ornament { room: .Garden, look: .Flower, across: 95, down: 75, size: 1.0, tint: 0xd9a3e0 },
+]
+
+pub fn paint_ornaments(mut canvas: easel.Canvas, area: house.Area) {
+    for ornament in ORNAMENTS {
+        if ornament.room != area.room { continue }
+        let at = spot_of(area.spot(ornament.across, ornament.down))
+        pastimes.paint_ornament(mut canvas, ornament.look, at, ornament.size, 0.0, ornament.tint)
+    }
+}

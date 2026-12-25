@@ -71,6 +71,17 @@ priv fn paint_look(mut canvas: easel.Canvas, look: Look, at: easel.Spot, size: f
     paint_item(mut canvas, Item { look, at, start: at, home: at, size }, 1.0)
 }
 
+pub fn paint_ornament(
+    mut canvas: easel.Canvas,
+    look: Look,
+    at: easel.Spot,
+    size: f32,
+    turn: f32,
+    tint: u32,
+) {
+    paint_item(mut canvas, Item { look, at, start: at, home: at, size, turn, tint }, 1.0)
+}
+
 pub fn paint_item(mut canvas: easel.Canvas, item: Item, alpha: f32) {
     for shape in SHAPES {
         if shape.look != item.look { continue }

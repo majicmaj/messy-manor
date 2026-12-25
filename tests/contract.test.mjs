@@ -23,7 +23,7 @@ const scenes = [
 ];
 
 function openManor() {
-  const moduleBytes = readFileSync(join(projectRoot, "dist/site/manor.wasm"));
+  const moduleBytes = readFileSync(join(projectRoot, "dist/manor.wasm"));
   return Manor.load(new Response(moduleBytes, { headers: { "content-type": "application/wasm" } }));
 }
 

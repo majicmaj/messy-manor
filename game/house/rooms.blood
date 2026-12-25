@@ -13,13 +13,14 @@ pub struct RoomSign {
     pub weight: u32
 }
 
+const LAWN_LETTER: u8 = '_'
+
 pub const ROOM_SIGNS: [RoomSign; 14] = [
     RoomSign { letter: 'F', room: .Foyer, label: "Foyer", weight: 14 },
     RoomSign { letter: 'K', room: .Kitchen, label: "Kitchen", weight: 11 },
     RoomSign { letter: 'W', room: .Laundry, label: "Laundry", weight: 9 },
     RoomSign { letter: 'C', room: .Cellar, label: "Cellar", weight: 11 },
     RoomSign { letter: 'L', room: .Library, label: "Library", weight: 11 },
-    RoomSign { letter: 'G', room: .Garden, label: "Garden", weight: 12 },
     RoomSign { letter: 'B', room: .Bathroom, label: "Bathroom", weight: 8 },
     RoomSign { letter: 'D', room: .DrawingRoom, label: "Drawing Room", weight: 11 },
     RoomSign { letter: 'E', room: .Bedroom, label: "Bedroom", weight: 10 },
@@ -27,6 +28,7 @@ pub const ROOM_SIGNS: [RoomSign; 14] = [
     RoomSign { letter: 'N', room: .Nursery, label: "Nursery", weight: 10 },
     RoomSign { letter: 'S', room: .DiningRoom, label: "Dining Room", weight: 11 },
     RoomSign { letter: 'Y', room: .Gallery, label: "Gallery", weight: 10 },
+    RoomSign { letter: LAWN_LETTER, room: .Garden, label: "Garden", weight: 0 },
     RoomSign { letter: 'A', room: .Attic, label: "Attic", weight: 9 },
 ]
 
