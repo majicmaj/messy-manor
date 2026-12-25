@@ -5,8 +5,6 @@ const SPARKLES: u32 = 6
 const POP_SECONDS: f32 = 0.25
 const FOLD_SECONDS: f32 = 0.25
 const CLOTH_COLORS: [u32; 2] = [0xfff4dc, 0xff9ab8]
-const PETAL_COLORS: [u32; 3] = [0xff70c8, 0xf0243c, 0x40b8ff]
-const CAN_REST: easel.Spot = easel.Spot { x: 0.0, y: 4.5 }
 
 pub fn Item.popped(item: Item) -> Item {
     if !item.done || item.age > POP_SECONDS { return item }
@@ -16,12 +14,21 @@ pub fn Item.popped(item: Item) -> Item {
 pub fn Board.paint_sparkles(board: Board, mut canvas: easel.Canvas) {
     for item in board.items {
         if !item.done || item.age > SPARKLE_SECONDS { continue }
-        let share = item.age / SPARKLE_SECONDS
-        for ray in 0..SPARKLES {
-            let offset = easel.Spot { x: 0.6 + share * 1.2, y: 0.0 }.turned(ray.to_f32() * 1.047)
-            let paint = easel.Paint.hex(GLOW_COLOR)
-            canvas.disc(item.at.moved(offset.x, offset.y), 0.5 * (1.0 - share), paint)
-        }
+        paint_burst(mut canvas, item.at, 1.0, item.age / SPARKLE_SECONDS)
+    }
+}
+
+pub fn paint_burst(mut canvas: easel.Canvas, at: easel.Spot, size: f32, share: f32) {
+    for ray in 0..SPARKLES {
+        let offset = easel.Spot { x: size * (0.5 + share * 1.2), y: 0.0 }.turned(ray.to_f32() * 1.047)
+        canvas.disc(at.moved(offset.x, offset.y), size * 0.5 * (1.0 - share), easel.Paint.hex(GLOW_COLOR))
+    }
+}
+
+pub fn paint_drops(mut canvas: easel.Canvas, from: easel.Spot, to: easel.Spot, color: u32, beat: u32) {
+    for drop in 0..3u32 {
+        let share = (drop * 10 + beat % 10).to_f32() / 30.0
+        canvas.disc(from.toward(to, share), 0.35, easel.Paint.hex(color))
     }
 }
 
@@ -75,25 +82,4 @@ priv fn paint_layer(mut canvas: easel.Canvas, size: easel.Spot, drop: f32) {
             ink: 0.08,
         })
     }
-}
-
-pub fn paint_growing(mut canvas: easel.Canvas, item: Item) {
-    paint_item(mut canvas, item, 1.0)
-    let bloom = item.at.moved(0.0, -1.2 - item.amount * 1.2)
-    let tint = PETAL_COLORS[(item.at.x.abs() + item.at.x).to_u32() % 3]
-    paint_ornament(mut canvas, .Flower, bloom, 0.5 + item.popped().size * item.amount * 3.4, 0.0, tint)
-}
-
-pub fn Board.paint_can(board: Board, mut canvas: easel.Canvas) {
-    let .Some(held) = board.held else {
-        paint_look(mut canvas, .Can, CAN_REST, 1.0)
-        return
-    }
-    let pot = board.items[held].at
-    let fall = (board.idle + (board.items[held].amount * 60.0).to_u32()) % 10
-    for drop in 0..3u32 {
-        let height = ((drop * 10 + fall).to_f32()) * 0.09
-        canvas.disc(pot.moved(-0.2, height - 3.4), 0.3, easel.Paint.hex(0x35b4ff))
-    }
-    paint_ornament(mut canvas, .Can, pot.moved(1.2, -4.4), 1.0, -0.5, 0)
 }

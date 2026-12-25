@@ -38,7 +38,8 @@ priv fn Board.respond(mut board: Board, grip: Grip) {
         .Swipe => board.swipe(grip),
         .Spark => board.strike_match(grip),
         .Brew => board.lift(grip),
-        .Catch | .Pour => {},
+        .Pour => board.lift_can(grip),
+        .Catch => {},
     }
 }
 

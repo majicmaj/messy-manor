@@ -101,6 +101,10 @@ vec4 lettering() {
   vec2 glyph = texture(atlas, atlasPoint).rg;
   return vec4(mix(INK, strokePaint.rgb, glyph.r), max(glyph.r, glyph.g));
 }
+vec4 softLight() {
+  float share = max(1.0 - length(fromCenter) / halfSize.x, 0.0);
+  return vec4(strokePaint.rgb, share * share);
+}
 vec4 inkedShape() {
   float ink = strokeShape.z;
   float distance = distanceAt(fromCenter);
@@ -114,7 +118,7 @@ vec4 inkedShape() {
   return vec4(mix(INK, tone, 1.0 - smoothstep(-blur, blur, distance)), coverage);
 }
 void main() {
-  vec4 drawn = strokeShape.y >= 0.0 ? lettering() : inkedShape();
+  vec4 drawn = strokeShape.y >= 0.0 ? lettering() : strokeShape.y < -8.5 ? softLight() : inkedShape();
   float lamp = mix(1.0, 0.42, smoothstep(lampReach * 0.4, lampReach * 1.2, length(place - eye)));
   float alpha = strokePaint.a * drawn.a;
   vec3 tone = mix(QUIET * (0.36 + 0.56 * dot(drawn.rgb, vec3(0.3, 0.6, 0.1))), drawn.rgb, vividness);

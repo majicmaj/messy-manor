@@ -1,7 +1,8 @@
 namespace pastimes
 
 const RIM_WIDTH: f32 = 0.18
-const FAINT: f32 = 0.35
+const HOME_RIM: f32 = 0.3
+const HOLDER_SHARE: f32 = 0.62
 const FINE_INK: f32 = 0.03
 const GLOW_COLOR: u32 = 0xffde2e
 pub const HANDLE: easel.Spot = easel.Spot { x: 1.15, y: 1.85 }
@@ -11,9 +12,11 @@ const INK_COLOR: u32 = 0x0f0817
 pub fn paint_board(mut canvas: easel.Canvas, board: Board) {
     paint_setting(mut canvas, board.fixture)
     if board.is_deep { board.paint_settled(mut canvas) }
-    for item in board.scenery { paint_scenery(mut canvas, item) }
+    for item in board.scenery {
+        if board.beckons(item) { paint_shadow(mut canvas, item, GLOW_COLOR, HOME_RIM) }
+        paint_scenery(mut canvas, item)
+    }
     board.paint_centerpiece(mut canvas)
-    if board.rule == .Carry { board.paint_homes(mut canvas) }
     for item in board.items {
         if !(board.is_deep && item.done) { board.paint_active(mut canvas, item) }
     }
@@ -46,12 +49,13 @@ pub fn handle_of(item: Item) -> easel.Spot {
     item.at.moved(corner.x, corner.y)
 }
 
-priv fn Board.paint_homes(board: Board, mut canvas: easel.Canvas) {
-    let .Some(held) = board.held else { return }
+priv fn Board.beckons(board: Board, holder: Item) -> bool {
+    let .Some(held) = board.held else { return false }
     for place in 0..board.items.len() {
-        let paint = easel.Paint.hex(GLOW_COLOR).faded(FAINT)
-        if board.welcomes(place, held) { canvas.disc(board.items[place].home, 2.2, paint) }
+        let is_inside = board.items[place].home.distance(holder.at) < board.reach * HOLDER_SHARE
+        if is_inside && board.welcomes(place, held) { return board.rule == .Carry }
     }
+    false
 }
 
 priv fn Board.paint_active(board: Board, mut canvas: easel.Canvas, item: Item) {

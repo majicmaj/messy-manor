@@ -1,0 +1,49 @@
+namespace pastimes
+
+const PETAL_COLORS: [u32; 3] = [0xff70c8, 0xf0243c, 0x40b8ff]
+const CAN_SPOUT: f32 = -1.3
+const SPOUT_REACH: f32 = 1.3
+const LOWEST_POUR: f32 = 1.6
+const FILL_PER_SECOND: f32 = 0.6
+pub const CAN_REST: easel.Spot = easel.Spot { x: 0.0, y: 4.5 }
+pub const CAN_ABOVE: easel.Spot = easel.Spot { x: -CAN_SPOUT, y: -4.0 }
+
+pub fn Board.lift_can(mut board: Board, grip: Grip) {
+    if !board.is_down {
+        board.can = CAN_REST
+        return
+    }
+    if !grip.was_down { board.is_can_held = board.hand.distance(CAN_REST) < FINGER_REACH }
+    if board.is_can_held && grip.was_down {
+        board.can = board.can.moved(board.hand.x - grip.from.x, board.hand.y - grip.from.y)
+    }
+}
+
+priv fn Board.waters(board: Board, pot: Item) -> bool {
+    !pot.done && board.can.y < LOWEST_POUR && (board.can.x + CAN_SPOUT - pot.at.x).abs() < SPOUT_REACH
+}
+
+pub fn Board.pour(mut board: Board) {
+    for index in 0..board.items.len() {
+        if !board.waters(board.items[index]) { continue }
+        board.items[index].amount += FILL_PER_SECOND * TICK
+        board.items[index].done = board.items[index].amount >= 1.0
+    }
+}
+
+pub fn paint_growing(mut canvas: easel.Canvas, item: Item) {
+    paint_item(mut canvas, item, 1.0)
+    let bloom = item.at.moved(0.0, -1.2 - item.amount * 1.2)
+    let tint = PETAL_COLORS[(item.at.x.abs() + item.at.x).to_u32() % 3]
+    paint_ornament(mut canvas, .Flower, bloom, 0.5 + item.popped().size * item.amount * 3.4, 0.0, tint)
+}
+
+pub fn Board.paint_can(board: Board, mut canvas: easel.Canvas) {
+    let tilt: f32 = 0.0
+    for pot in board.items {
+        if !board.waters(pot) { continue }
+        tilt = -0.5
+        paint_drops(mut canvas, board.can.moved(CAN_SPOUT, 0.8), pot.at.moved(0.0, -0.9), 0x35b4ff, board.idle)
+    }
+    paint_ornament(mut canvas, .Can, board.can, 1.0, tilt, 0)
+}

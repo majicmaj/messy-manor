@@ -4,7 +4,6 @@ const FALL_PER_SECOND: f32 = 4.6
 const BASKET_LINE: f32 = 3.6
 const EGG_REST: f32 = 3.2
 pub const NEST_LINE: f32 = -3.7
-const FILL_PER_SECOND: f32 = 0.6
 const REGROWTH_PER_SECOND: f32 = 0.12
 const STRIKING_LENGTH: f32 = 1.5
 const MATCH_SECONDS: f32 = 7.0
@@ -17,14 +16,6 @@ pub fn Board.drift(mut board: Board, regrows: bool) {
         if (item.at.y - 0.3).abs() > 2.6 { item.drift.y = -item.drift.y.abs() * std.f32.signum(item.at.y - 0.3) }
         if regrows && !item.done { item.amount = std.f32.min(item.amount + REGROWTH_PER_SECOND * TICK, 1.0) }
     }
-}
-
-pub fn Board.pour(mut board: Board) {
-    let .Some(held) = board.held else { return }
-    board.items[held].amount += FILL_PER_SECOND * TICK
-    if board.items[held].amount < 1.0 { return }
-    board.items[held].done = true
-    board.held = .None
 }
 
 pub fn Board.let_fall(mut board: Board) {

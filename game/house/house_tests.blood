@@ -123,3 +123,24 @@ test "every trail can be walked and fits its room" {
         }
     }
 }
+
+priv fn is_apart(cell: Point, one: Point, other: Point) -> bool {
+    one == other || (one.x - other.x).abs() >= cell.x - 1 || (one.y - other.y).abs() >= cell.y
+}
+
+priv fn has_tidy_patches(spots: Vec<Point>) -> bool {
+    let cell = trail_cell(spots)
+    for spot in spots {
+        if (spot.y - spots[0].y) % cell.y != 0 { return false }
+        for other in spots {
+            if !is_apart(cell, spot, other) { return false }
+        }
+    }
+    cell.x > 0 && cell.y > 0
+}
+
+test "swept patches meet without overlapping in every house" {
+    for house in every_house() {
+        for fixture in [Fixture.Lawn, .Vacuum] { assert has_tidy_patches(house.trail_spots(fixture)) }
+    }
+}

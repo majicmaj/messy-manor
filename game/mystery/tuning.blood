@@ -35,7 +35,7 @@ pub fn PartyRules.strike_rest(rules: PartyRules) -> u32 { rules.strike_seconds *
 pub const ARM_REACH: i32 = 360
 pub const STRIKE_REACH: i32 = 400
 pub const REPORT_REACH: i32 = 900
-pub const CLEAR_SIGHT: i32 = 2300
+pub const CLEAR_SIGHT: i32 = 3300
 pub const GHOST_SIGHT: i32 = 25_600
 pub const DARK_SIGHT: i32 = 700
 pub const DIM_SIGHT: i32 = 1250

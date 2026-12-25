@@ -2,6 +2,8 @@ namespace pastimes
 
 const HALF_WIDTH: f32 = 5.1
 const HALF_HEIGHT: f32 = 6.1
+const VEIL_COLOR: u32 = 0x8580a0
+const VEIL: f32 = 0.5
 
 @derive(Copy)
 priv struct Setting {
@@ -109,6 +111,7 @@ const DRESSINGS: [Dressing; 50] = [
 ]
 
 pub fn paint_setting(mut canvas: easel.Canvas, fixture: house.Fixture) {
+    canvas.outline = easel.THIN_OUTLINE
     for setting in SETTINGS {
         if setting.fixture != fixture { continue }
         paint_band(mut canvas, -HALF_HEIGHT, setting.edge, setting.wall, setting.paper)
@@ -121,6 +124,13 @@ pub fn paint_setting(mut canvas: easel.Canvas, fixture: house.Fixture) {
         let at = easel.Spot { x: dressing.x, y: dressing.y }
         paint_ornament(mut canvas, dressing.look, at, dressing.size, 0.0, dressing.tint)
     }
+    canvas.stroke(easel.Stroke {
+        center: easel.Spot { x: 0.0, y: 0.0 },
+        width: HALF_WIDTH * 2.0,
+        height: HALF_HEIGHT * 2.0,
+        paint: easel.Paint.hex(VEIL_COLOR).faded(VEIL),
+    })
+    canvas.outline = easel.THICK_OUTLINE
 }
 
 priv fn paint_band(mut canvas: easel.Canvas, top: f32, bottom: f32, color: u32, label: f32) {

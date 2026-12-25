@@ -23,7 +23,7 @@ priv fn Board.play_next(mut board: Board) {
         .Swipe => board.drag(CENTER, easel.Spot { x: 2.0, y: 0.0 }.turned(item.turn)),
         .Catch => board.press(item.at),
         .Tap(_) => board.hold(item.at, 0),
-        .Pour => board.hold(item.at, 40),
+        .Pour => board.water(item.at, 60),
         .Spark => board.light(item.at),
     }
 }
@@ -32,6 +32,11 @@ priv fn Board.hold(mut board: Board, at: easel.Spot, ticks: u32) {
     board.press(at)
     for _ in 0..ticks { board.tick() }
     board.release(at)
+}
+
+priv fn Board.water(mut board: Board, pot: easel.Spot, ticks: u32) {
+    board.press(CAN_REST)
+    board.hold(pot.moved(CAN_ABOVE.x, CAN_ABOVE.y), ticks)
 }
 
 priv fn Board.light(mut board: Board, at: easel.Spot) {
@@ -74,9 +79,20 @@ test "a pot keeps its water when the finger lifts" {
     let board = Board.set(.Plants, 1)
     for _ in 0..2 {
         assert !board.items[0].done
-        board.hold(board.items[0].at, 28)
+        board.water(board.items[0].at, 28)
     }
     assert board.items[0].done
+}
+
+test "a pot only drinks from a can held above it" {
+    let board = Board.set(.Plants, 1)
+    board.hold(board.items[0].at, 60)
+    board.hold(CAN_REST, 60)
+    assert board.items[0].amount == 0.0
+    board.press(CAN_REST)
+    board.release(board.items[0].at.moved(CAN_ABOVE.x, CAN_ABOVE.y))
+    for _ in 0..60 { board.tick() }
+    assert board.items[0].amount == 0.0
 }
 
 test "any dish fits any empty place" {

@@ -44,6 +44,8 @@ pub struct Board {
     pub tool: Option<Look>
     pub hand: easel.Spot
     pub is_down: bool
+    pub can: easel.Spot
+    pub is_can_held: bool
     pub held: Option<u64>
     pub heat: f32
     pub struck: f32
@@ -65,6 +67,8 @@ pub fn Board.set(fixture: house.Fixture, seed: u32) -> Board {
         tool: BOARD_PLANS[plan].tool,
         hand: easel.Spot { x: 0.0, y: 3.0 },
         is_down: false,
+        can: CAN_REST,
+        is_can_held: false,
         held: .None,
         heat: 0.0,
         struck: 0.0,

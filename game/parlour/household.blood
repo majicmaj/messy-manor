@@ -4,7 +4,7 @@ const DOOR_COLOR: u32 = 0xc87a34
 const LEAF_DEPTH: f32 = 0.7
 const OPEN_LEAF: f32 = 0.2
 const DUSK: f32 = 0.5
-const GLOW_SIZE: f32 = 3.4
+const GLOW_SIZE: f32 = 7.0
 const PAINTED_REACH: f32 = 18.0
 
 pub fn paint_household(mut canvas: easel.Canvas, guest: Guest, eye: easel.Spot) {
@@ -48,7 +48,7 @@ priv fn paint_dusk(mut canvas: easel.Canvas, guest: Guest, lamp: u32) {
 }
 
 priv fn paint_lamp(mut canvas: easel.Canvas, at: easel.Spot, is_glowing: bool) {
-    if is_glowing { canvas.disc(at.moved(0.0, -0.4), GLOW_SIZE, easel.Paint.hex(GOAL_COLOR).faded(0.2)) }
+    if is_glowing { canvas.glow(at.moved(0.0, -0.4), GLOW_SIZE, easel.Paint.hex(GOAL_COLOR).faded(0.5)) }
     pastimes.paint_ornament(mut canvas, .Lamp, at, 1.0, 0.0, if is_glowing { GOAL_COLOR } else { 0x5a5478 })
 }
 

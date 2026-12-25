@@ -27,7 +27,7 @@ const ORNAMENTS: [Ornament; 50] = [
     Ornament { room: .Conservatory, look: .Tree, across: 90, down: 88, size: 0.55 },
     Ornament { room: .Conservatory, look: .Flower, across: 60, down: 20, size: 1.4, tint: 0xff4f7b },
     Ornament { room: .Conservatory, look: .Flower, across: 45, down: 75, size: 1.4, tint: 0xffffff },
-    Ornament { room: .Foyer, look: .Clock, across: 62, down: 13, size: 0.75 },
+    Ornament { room: .Foyer, look: .Clock, across: 62, down: 6, size: 0.75 },
     Ornament { room: .Foyer, look: .Candles, across: 10, down: 88, size: 0.85 },
     Ornament { room: .Foyer, look: .Candles, across: 90, down: 88, size: 0.85 },
     Ornament { room: .Gallery, look: .Photo, across: 45, down: 12, size: 0.38, tint: 0xa04cff },

@@ -58,6 +58,10 @@ pub fn Canvas.disc(mut canvas: Canvas, center: Spot, size: f32, paint: Paint) {
     canvas.stroke(Stroke { center, width: size, height: size, paint, roundness: size / 2.0 })
 }
 
+pub fn Canvas.glow(mut canvas: Canvas, center: Spot, size: f32, paint: Paint) {
+    canvas.stroke(Stroke { center, width: size, height: size, paint, label: GLOW })
+}
+
 pub fn Canvas.caption(mut canvas: Canvas, center: Spot, height: f32, paint: Paint, label: u64) {
     canvas.stroke(Stroke { center, width: height * LABEL_ASPECT, height, paint, label: label.to_f32() })
 }

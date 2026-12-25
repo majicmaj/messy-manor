@@ -1,6 +1,6 @@
 namespace house
 
-const FIXTURE_ROOM: i32 = 300
+const FIXTURE_ROOM: i32 = 290
 
 @derive(Copy)
 priv struct Trail {
@@ -14,14 +14,22 @@ priv struct Trail {
 }
 
 const TRAILS: [Trail; 2] = [
-    Trail { fixture: .Lawn, columns: 8, rows: 3, left: 30, right: 64, top: 15, bottom: 88 },
-    Trail { fixture: .Vacuum, columns: 6, rows: 4, left: 21, right: 79, top: 23, bottom: 77 },
+    Trail { fixture: .Lawn, columns: 8, rows: 3, left: 30, right: 64, top: 14, bottom: 89 },
+    Trail { fixture: .Vacuum, columns: 6, rows: 4, left: 21, right: 79, top: 25, bottom: 75 },
 ]
 
 pub fn Fixture.has_trail(fixture: Fixture) -> bool { fixture is .Lawn | .Vacuum }
 
 pub fn House.trail_spots(house: House, fixture: Fixture) -> Vec<Point> {
     [spot.at for spot in house.litter if spot.fixture == fixture]
+}
+
+pub fn trail_cell(spots: Vec<Point>) -> Point {
+    let Point { x, y } = spots[0]
+    for spot in spots {
+        if spot.y > y { return Point { x: spots[1].x - x, y: spot.y - y } }
+    }
+    Point { x: TILE, y: TILE }
 }
 
 pub fn House.scatter_litter(mut house: House) {

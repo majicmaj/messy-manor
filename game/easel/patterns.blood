@@ -8,3 +8,4 @@ pub const WEAVE: f32 = -5.0
 pub const FLAGSTONES: f32 = -6.0
 pub const TURF: f32 = -7.0
 pub const WALLPAPER: f32 = -8.0
+pub const GLOW: f32 = -9.0

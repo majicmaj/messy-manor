@@ -1,6 +1,6 @@
 namespace parlour
 
-const HALO_SIZE: f32 = 3.0
+const HALO_SIZE: f32 = 4.6
 const BADGE_RISE: f32 = 1.25
 
 pub fn paint_people(mut canvas: easel.Canvas, guest: Guest, eye: easel.Spot) {
@@ -44,8 +44,7 @@ priv fn paint_goals(mut canvas: easel.Canvas, manor: house.House, sight: mystery
         let .Some(marker) = marker_color(sight, fixture.fixture) else { continue }
         let center = spot_of(fixture.at)
         let paint = easel.Paint.hex(marker)
-        canvas.disc(center, HALO_SIZE, paint.faded(0.35))
-        canvas.disc(center, HALO_SIZE * 0.78, paint.faded(0.5))
+        canvas.glow(center, HALO_SIZE, paint.faded(0.8))
         paint_usable(mut canvas, fixture)
         pastimes.paint_ornament(mut canvas, .Badge, center.moved(0.0, bounce - BADGE_RISE), 1.0, 0.0, 0)
     }
@@ -59,7 +58,6 @@ priv fn paint_fires(mut canvas: easel.Canvas, manor: house.House, sight: mystery
 }
 
 priv fn paint_fire(mut canvas: easel.Canvas, at: easel.Spot, size: f32) {
-    canvas.disc(at, size * 4.0, easel.Paint.hex(GOAL_COLOR).faded(0.14))
-    canvas.disc(at, size * 2.4, easel.Paint.hex(DANGER_COLOR).faded(0.2))
+    canvas.glow(at, size * 6.0, easel.Paint.hex(DANGER_COLOR).faded(0.6))
     pastimes.paint_item(mut canvas, pastimes.Item { look: .Flame, at, start: at, home: at, size }, 1.0)
 }

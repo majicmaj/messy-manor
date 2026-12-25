@@ -39,11 +39,8 @@ pub fn paint_ingredient(mut canvas: easel.Canvas, item: Item) {
         return
     }
     if item.is_over_cup() {
-        let fall = (item.amount * 40.0).to_u32() % 10
-        for drop in 0..3u32 {
-            let height = (drop * 10 + fall).to_f32() * 0.08
-            canvas.disc(item.at.moved(-1.1, height), 0.32, easel.Paint.hex(POURED[item.kind]))
-        }
+        let spout = item.at.moved(-1.1, 0.0)
+        paint_drops(mut canvas, spout, spout.moved(0.0, 2.4), POURED[item.kind], (item.amount * 40.0).to_u32())
     }
     paint_item(mut canvas, Item { turn: if item.is_over_cup() { -0.5 } else { 0.0 }, ..item }, 1.0)
 }
