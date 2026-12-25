@@ -4,18 +4,41 @@ const RIM_WIDTH: f32 = 0.18
 const FAINT: f32 = 0.35
 const FINE_INK: f32 = 0.03
 const GLOW_COLOR: u32 = 0xffde2e
-pub const HANDLE: easel.Spot = easel.Spot { x: 1.4, y: 1.1 }
+pub const HANDLE: easel.Spot = easel.Spot { x: 1.15, y: 1.85 }
+const HOLLOW_COLOR: u32 = 0x2c2048
 const INK_COLOR: u32 = 0x0f0817
 
 pub fn paint_board(mut canvas: easel.Canvas, board: Board) {
-    for item in board.scenery { paint_item(mut canvas, item, 1.0) }
-    if board.held is .Some(held) && board.rule == .Carry { board.paint_homes(mut canvas, held) }
-    for item in board.items { board.paint_active(mut canvas, item) }
-    if board.rule == .Swipe && board.next_item() is .Some(next) {
-        paint_item(mut canvas, Item { size: 2.0, ..board.items[next] }, 1.0)
+    paint_setting(mut canvas, board.fixture)
+    if board.is_deep { board.paint_settled(mut canvas) }
+    for item in board.scenery { paint_scenery(mut canvas, item) }
+    board.paint_centerpiece(mut canvas)
+    if board.rule == .Carry { board.paint_homes(mut canvas) }
+    for item in board.items {
+        if !(board.is_deep && item.done) { board.paint_active(mut canvas, item) }
     }
+    board.paint_sparkles(mut canvas)
     if board.tool is .Some(look) { board.paint_tool(mut canvas, look) }
-    if board.held is .Some(held) && board.rule == .Carry { paint_item(mut canvas, board.items[held], 1.0) }
+    if board.rule == .Carry { board.paint_held(mut canvas) }
+}
+
+priv fn paint_scenery(mut canvas: easel.Canvas, item: Item) {
+    if item.is_outline {
+        paint_shadow(mut canvas, item, HOLLOW_COLOR, 0.04)
+    } else {
+        paint_item(mut canvas, item, 1.0)
+    }
+}
+
+priv fn Board.paint_held(board: Board, mut canvas: easel.Canvas) {
+    let .Some(held) = board.held else { return }
+    paint_item(mut canvas, board.items[held], 1.0)
+}
+
+priv fn Board.paint_settled(board: Board, mut canvas: easel.Canvas) {
+    for item in board.items {
+        if item.done { paint_item(mut canvas, item.popped(), 1.0) }
+    }
 }
 
 pub fn handle_of(item: Item) -> easel.Spot {
@@ -23,7 +46,8 @@ pub fn handle_of(item: Item) -> easel.Spot {
     item.at.moved(corner.x, corner.y)
 }
 
-priv fn Board.paint_homes(board: Board, mut canvas: easel.Canvas, held: u64) {
+priv fn Board.paint_homes(board: Board, mut canvas: easel.Canvas) {
+    let .Some(held) = board.held else { return }
     for place in 0..board.items.len() {
         let paint = easel.Paint.hex(GLOW_COLOR).faded(FAINT)
         if board.welcomes(place, held) { canvas.disc(board.items[place].home, 2.2, paint) }
@@ -32,60 +56,58 @@ priv fn Board.paint_homes(board: Board, mut canvas: easel.Canvas, held: u64) {
 
 priv fn Board.paint_active(board: Board, mut canvas: easel.Canvas, item: Item) {
     match board.rule {
-        .Wipe { .. } | .Steer(_) => if !item.done { paint_item(mut canvas, item, item.amount) },
+        .Wipe { .. } => if !item.done { paint_item(mut canvas, item, item.amount) },
+        .Steer(_) => paint_turf(mut canvas, item),
         .Tap(regrows) => paint_tappable(mut canvas, item, regrows),
-        .Swipe => paint_item(mut canvas, item, FAINT),
+        .Swipe => {},
         .Turn => paint_turnable(mut canvas, item),
-        .Pour => {
-            paint_item(mut canvas, item, 1.0)
-            paint_gauge(mut canvas, item)
-        },
-        .Spark => {
-            paint_item(mut canvas, item, 1.0)
-            if item.done { paint_look(mut canvas, .Flame, item.at.moved(0.0, -0.8), 1.2) }
-        },
+        .Pour => paint_growing(mut canvas, item),
+        .Spark => paint_kindling(mut canvas, item),
         .Catch => paint_falling(mut canvas, item),
-        .Carry => paint_item(mut canvas, item, 1.0),
+        .Carry => paint_item(mut canvas, item.popped(), 1.0),
     }
 }
 
 priv fn paint_turnable(mut canvas: easel.Canvas, item: Item) {
-    paint_item(mut canvas, item, 1.0)
+    paint_photo(mut canvas, item)
     if !item.done { canvas.disc(handle_of(item), 0.9, easel.Paint.hex(GLOW_COLOR)) }
 }
 
 priv fn paint_falling(mut canvas: easel.Canvas, item: Item) {
-    if item.at.y > -HALF_BOARD { paint_item(mut canvas, item, 1.0) }
+    if item.at.y > NEST_LINE { paint_item(mut canvas, item, 1.0) }
+}
+
+priv fn paint_kindling(mut canvas: easel.Canvas, item: Item) {
+    paint_item(mut canvas, item, 1.0)
+    let flicker = 1.5 + std.f32.sin(item.age * 14.0 + item.at.x) * 0.15
+    if item.done { paint_look(mut canvas, .Flame, item.at.moved(0.0, -0.9), flicker) }
 }
 
 priv fn paint_tappable(mut canvas: easel.Canvas, item: Item, regrows: bool) {
-    if item.look == .Switch {
-        paint_item(mut canvas, item, 1.0)
-        let lift: f32 = if item.done { -0.5 } else { 0.5 }
-        let color: u32 = if item.done { 0x96e84c } else { 0xe0263c }
-        let center = item.at.moved(0.0, lift)
-        canvas.stroke(easel.Stroke { center, width: 1.0, height: 1.1, paint: easel.Paint.hex(color), roundness: 0.15 })
-        return
-    }
-    if item.done { return }
-    paint_item(mut canvas, Item { size: if regrows { 0.5 + item.amount * 0.7 } else { item.size }, ..item }, 1.0)
+    if item.look == .Switch { paint_switch(mut canvas, item) }
+    if item.look == .Switch || item.done { return }
+    let share = if regrows { 0.4 + item.amount * 0.6 } else { 1.0 }
+    paint_item(mut canvas, Item { size: item.size * share, ..item }, 1.0)
 }
 
-priv fn paint_gauge(mut canvas: easel.Canvas, item: Item) {
-    let foot = item.at.moved(1.25, 2.1)
-    paint_level(mut canvas, foot, 3.0, easel.Paint.hex(0x2c2048))
-    paint_level(mut canvas, foot, item.amount * 3.0, easel.Paint.hex(if item.done { 0x96e84c } else { 0x35b4ff }))
-}
-
-priv fn paint_level(mut canvas: easel.Canvas, foot: easel.Spot, height: f32, paint: easel.Paint) {
-    let center = foot.moved(0.0, -height / 2.0)
-    canvas.stroke(easel.Stroke { center, width: 0.35, height, paint, roundness: 0.1 })
+priv fn paint_switch(mut canvas: easel.Canvas, item: Item) {
+    paint_item(mut canvas, item, 1.0)
+    let center = item.at.moved(0.0, if item.done { -0.5 } else { 0.5 })
+    let paint = easel.Paint.hex(if item.done { 0x96e84c } else { 0xe0263c })
+    canvas.stroke(easel.Stroke { center, width: 1.0, height: 1.1, paint, roundness: 0.15 })
+    let socket = item.at.moved(0.0, -1.9)
+    canvas.disc(socket, 0.8, easel.Paint.hex(HOLLOW_COLOR))
+    if item.done { paint_look(mut canvas, .Bulb, socket, 0.75) }
 }
 
 priv fn Board.paint_tool(board: Board, mut canvas: easel.Canvas, look: Look) {
     if board.rule == .Catch {
         let basket = easel.Spot { x: std.f32.clamp(board.hand.x, -4.0, 4.0), y: 4.0 }
-        paint_look(mut canvas, look, basket, 0.9)
+        paint_ornament(mut canvas, look, basket, 1.1, 0.0, LINING)
+        return
+    }
+    if look == .Can {
+        board.paint_can(mut canvas)
         return
     }
     paint_look(mut canvas, look, board.hand, 1.0)
@@ -129,7 +151,7 @@ priv fn paint_shadow(mut canvas: easel.Canvas, item: Item, color: u32, spread: f
 
 priv fn shapes_of(look: Look) -> Vec<Shape> {
     let found: Vec<Shape> = []
-    for shapes in [SHAPES[..], FITTINGS[..], COSTUMES[..], ICONS[..]] {
+    for shapes in [SHAPES[..], PROPS[..], FITTINGS[..], COSTUMES[..], ICONS[..]] {
         for shape in shapes {
             if shape.look == look { found.push(shape) }
         }

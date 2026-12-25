@@ -15,7 +15,9 @@ pub fn Tabletop.lay(sight: mystery.View, doing: mystery.Doing) -> Tabletop {
         .Fuse => .FuseBox,
         .Blaze(blaze) => blaze,
     }
-    Tabletop { board: pastimes.Board.set(fixture, doing.seed), seed: doing.seed }
+    let board = pastimes.Board.set(fixture, doing.seed)
+    board.invite(sight.seat, sight.roster.len().to_u32())
+    Tabletop { board: move board, seed: doing.seed }
 }
 
 pub fn tabletop_scale(camera: Camera) -> f32 {
@@ -51,9 +53,6 @@ priv fn paint_panel(mut canvas: easel.Canvas) {
         roundness: 0.3,
     }
     canvas.stroke(sheet)
-    let paint = easel.Paint.hex(PANEL_COLOR)
-    let width = sheet.width - 0.5
-    canvas.stroke(easel.Stroke { width, height: sheet.height - 0.5, paint, ink: 0.06, label: easel.DOTS, ..sheet })
 }
 
 priv fn paint_progress(mut canvas: easel.Canvas, progress: f32) {

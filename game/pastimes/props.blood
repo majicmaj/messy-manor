@@ -1,0 +1,25 @@
+namespace pastimes
+
+pub const PROPS: [Shape; 21] = [
+    Shape { look: .Hen, x: -0.8, y: -0.2, width: 0.6, height: 0.9, round: 0.25, color: 0xe8dcc0 },
+    Shape { look: .Hen, x: 0.0, y: 0.1, width: 1.8, height: 1.3, round: 0.6, color: 0xfff8ea },
+    Shape { look: .Hen, x: 0.72, y: -0.95, width: 0.42, height: 0.36, round: 0.14, color: 0xe0263c },
+    Shape { look: .Hen, x: 1.12, y: -0.45, width: 0.4, height: 0.24, round: 0.1, color: 0xff9a1f },
+    Shape { look: .Hen, x: 0.7, y: -0.5, width: 0.8, height: 0.8, round: 0.4, color: 0xfff8ea },
+    Shape { look: .Hen, x: 0.84, y: -0.55, width: 0.14, height: 0.16, round: 0.07, color: 0x1a0c1c },
+    Shape { look: .Hen, x: -0.2, y: 0.15, width: 0.9, height: 0.6, round: 0.28, color: 0xe8dcc0 },
+    Shape { look: .Bubble, x: 0.0, y: 0.0, width: 0.9, height: 0.9, round: 0.45, color: 0xd8f4ff },
+    Shape { look: .Bubble, x: -0.16, y: -0.18, width: 0.24, height: 0.2, round: 0.1, color: 0xffffff },
+    Shape { look: .Plank, x: 0.0, y: 0.0, width: 10.2, height: 0.36, round: 0.02, color: 0xb56c30 },
+    Shape { look: .Can, x: -0.9, y: -0.1, width: 1.1, height: 0.26, round: 0.1, color: 0x2a86c0 },
+    Shape { look: .Can, x: -1.45, y: -0.1, width: 0.28, height: 0.7, round: 0.1, color: 0x35b4ff },
+    Shape { look: .Can, x: 0.85, y: 0.0, width: 0.8, height: 1.0, round: 0.35, color: 0x2a86c0 },
+    Shape { look: .Can, x: 0.0, y: 0.0, width: 1.5, height: 1.3, round: 0.2, color: 0x35b4ff },
+    Shape { look: .Cabinet, x: 0.0, y: 0.0, width: 9.6, height: 9.4, round: 0.4, color: 0x9caac8 },
+    Shape { look: .Cabinet, x: 0.0, y: 0.0, width: 8.9, height: 8.7, round: 0.2, color: 0x3c4468 },
+    Shape { look: .Lid, x: 0.0, y: 0.0, width: 4.8, height: 1.7, round: 0.5, color: 0xa05a2c },
+    Shape { look: .Lid, x: 0.0, y: 0.1, width: 4.2, height: 1.2, round: 0.3, color: 0x4a2414 },
+    Shape { look: .Snapshot, x: 0.0, y: 0.0, width: 3.1, height: 4.7, round: 0.12, color: 0xe8a63c },
+    Shape { look: .Snapshot, x: 0.0, y: 0.0, width: 2.65, height: 4.25, round: 0.04, color: 0xfff4dc },
+    Shape { look: .Snapshot, x: 0.0, y: -0.2, width: 2.3, height: 3.5, round: 0.02, color: TINT },
+]

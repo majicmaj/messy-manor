@@ -1,0 +1,52 @@
+namespace parlour
+
+pub fn Hud.write(hud: Hud) -> Vec<u8> {
+    let scribe = Scribe { bytes: [] }
+    scribe.open_record()
+    scribe.write_house(hud)
+    scribe.open_list("news")
+    for seat in hud.news { scribe.entry(seat) }
+    scribe.close_list()
+    scribe.open_list("people")
+    for person in hud.people { scribe.write_person(person) }
+    scribe.close_list()
+    scribe.close_record()
+    move scribe.bytes
+}
+
+priv fn Scribe.write_house(mut scribe: Scribe, hud: Hud) {
+    scribe.word("screen", hud.screen)
+    scribe.word("headline", hud.headline)
+    scribe.word("peril", hud.peril)
+    scribe.count("peril_seconds", hud.peril_seconds)
+    scribe.count("seat", hud.seat)
+    scribe.truth("murderer", hud.murderer)
+    scribe.truth("alive", hud.alive)
+    scribe.seat("killer", hud.killer)
+    scribe.count("tidiness", hud.tidiness)
+    scribe.truth("hiding", hud.hiding)
+    scribe.truth("busy", hud.busy)
+    scribe.count("chores_done", hud.chores_done)
+    scribe.count("chores_total", hud.chores_total)
+    scribe.count("steps_done", hud.steps_done)
+    scribe.word("opportunity", hud.opportunity)
+    scribe.truth("can_report", hud.can_report)
+    scribe.truth("can_strike", hud.can_strike)
+    scribe.count("strike_seconds", hud.strike_seconds)
+    scribe.truth("can_sabotage", hud.can_sabotage)
+    scribe.truth("can_vote", hud.can_vote)
+    scribe.count("time_left", hud.time_left)
+}
+
+priv fn Scribe.write_person(mut scribe: Scribe, person: HudPerson) {
+    scribe.open_record()
+    scribe.count("seat", person.seat)
+    scribe.truth("dead", person.dead)
+    scribe.truth("voted", person.voted)
+    scribe.count("votes", person.votes)
+    scribe.seat("accused", person.accused)
+    scribe.truth("murderer", person.murderer)
+    scribe.word("company", person.company)
+    scribe.word("name", person.name)
+    scribe.close_record()
+}

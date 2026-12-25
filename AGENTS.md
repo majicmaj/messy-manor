@@ -5,6 +5,7 @@
 - Give a thick outline only to things the player can use now.
 - Keep the house quiet. The backdrop is muted in `web/src/renderer.ts`, and only people and usable things get full colour. People get a white rim and one colour from head to hat. Usable things get a gold rim.
 - Make every mini-game work with a thumb. Things move with the finger from wherever it lands, targets are forgiving, and the hand shows the first move.
+- Set every mini-game in its room. Its backdrop and props are rows in `game/pastimes/settings.blood`. Finished things sparkle and stay in sight for a moment before the board closes.
 - Write no comments. Rename or split until the code explains itself.
 - Never raise a limit in `tools/quality/limits.mjs` to make a change pass.
 - Put rules in `game`. Keep `web` to input, WebGL and DOM.

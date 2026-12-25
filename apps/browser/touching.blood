@@ -39,7 +39,7 @@ pub fn Session.play_tabletop(mut session: Session) -> mystery.Deed {
     let deed: mystery.Deed = .Idle
     if move laid is .Some(tabletop) {
         tabletop.board.tick()
-        if tabletop.board.is_finished() { deed = .Finish }
+        if tabletop.board.is_settled() { deed = .Finish }
         session.tabletop = .Some(move tabletop)
     }
     deed

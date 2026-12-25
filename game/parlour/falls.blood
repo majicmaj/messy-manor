@@ -2,11 +2,7 @@ namespace parlour
 
 const FALL_SECONDS: f32 = 0.55
 const LANDING: f32 = 0.45
-const UPRIGHT: f32 = 1.5
-const HAT_FLIGHT: f32 = 6.0
-const HAT_REST_ACROSS: f32 = 1.05
-const HAT_REST_DOWN: f32 = 0.75
-const HAT_TILT: f32 = 0.35
+const LYING: f32 = -1.4
 const BURST_SIZE: f32 = 2.3
 
 @derive(Copy)
@@ -46,20 +42,9 @@ pub fn paint_bodies(mut canvas: easel.Canvas, bodies: Vec<mystery.Body>, falls: 
         let landed = std.num.min(share / LANDING, 1.0)
         let center = spot_of(body.at)
         pastimes.paint_ornament(mut canvas, .Splat, center.moved(0.0, 0.2), landed, 0.0, 0)
-        let rise = HAT_FLIGHT * share * (1.0 - share)
-        let hat = center.moved(HAT_REST_ACROSS * share, HAT_REST_DOWN * share - rise)
-        let tint = PEOPLE_COLORS[body.seat]
-        let parts = [
-            part_of(.Fallen, center, UPRIGHT * (1.0 - landed), tint),
-            part_of(HATS[body.seat], hat, HAT_TILT * share, tint),
-        ]
-        for part in parts { pastimes.paint_rim(mut canvas, part, RIM_COLOR) }
-        for part in parts { pastimes.paint_item(mut canvas, part, 1.0) }
+        let figure = pastimes.person(body.seat, center, PERSON_SIZE, LYING * landed)
+        pastimes.paint_fallen(mut canvas, figure)
     }
-}
-
-priv fn part_of(look: pastimes.Look, at: easel.Spot, turn: f32, tint: u32) -> pastimes.Item {
-    pastimes.Item { look, at, start: at, home: at, size: PERSON_SIZE, turn, tint }
 }
 
 pub fn paint_bursts(mut canvas: easel.Canvas, bodies: Vec<mystery.Body>, falls: Vec<Fall>) {

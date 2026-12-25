@@ -64,7 +64,7 @@ pub fn paint_map(mut canvas: easel.Canvas, guest: Guest, camera: Camera, is_open
         }
     }
     canvas.disc(camera.center, mark * 1.7, easel.Paint.hex(PAPER_COLOR))
-    canvas.disc(camera.center, mark * 1.1, easel.Paint.hex(PEOPLE_COLORS[guest.sight.seat]))
+    canvas.disc(camera.center, mark * 1.1, easel.Paint.hex(pastimes.PEOPLE_COLORS[guest.sight.seat]))
     canvas.frame(easel.Spot { x: 0.0, y: 0.0 }, 1.0)
 }
 

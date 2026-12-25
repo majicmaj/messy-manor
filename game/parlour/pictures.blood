@@ -28,7 +28,7 @@ const ICON_PICTURES: [Picture; 13] = [
 ]
 
 pub fn paint_pictures(mut canvas: easel.Canvas) {
-    let portraits = PEOPLE_COLORS.len().to_u32()
+    let portraits = pastimes.PEOPLE_COLORS.len().to_u32()
     for seat in 0..portraits { paint_portrait(mut canvas, seat, picture_spot(seat).moved(0.0, 0.2), 1.02) }
     for index in 0..ICON_PICTURES.len().to_u32() {
         let picture = ICON_PICTURES[index]

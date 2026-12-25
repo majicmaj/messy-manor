@@ -1,7 +1,7 @@
 namespace pastimes
 
 @derive(Copy, Eq, Show)
-pub enum Layout { Heap, Row, Grid { columns: u32 }, Rain, Afloat }
+pub enum Layout { Heap, Row, Center, Grid { columns: u32 }, Rain, Afloat }
 
 @derive(Copy, Eq, Show)
 pub enum Goal { Stay, Chest, Bins, Slots, Ranks }
@@ -16,6 +16,8 @@ pub struct BoardPlan {
     pub goal: Goal = .Stay
     pub holder: Option<Look> = .None
     pub tool: Option<Look> = .None
+    pub size: f32 = 1.0
+    pub holder_size: f32 = 1.0
 }
 
 const DUSTING: Rule = .Wipe { reach: 1.4, effort: 1.6 }
@@ -28,7 +30,7 @@ pub const BOARD_PLANS: [BoardPlan; 23] = [
     },
     BoardPlan {
         fixture: .Dryer, rule: .Carry, look: .Sock, count: 6, layout: .Heap,
-        goal: .Chest, holder: .Some(.Drum),
+        goal: .Chest, holder: .Some(.Drum), holder_size: 1.35,
     },
     BoardPlan {
         fixture: .Sink, rule: SCRUBBING, look: .Stain, count: 7, layout: .Heap,
@@ -38,32 +40,32 @@ pub const BOARD_PLANS: [BoardPlan; 23] = [
     BoardPlan { fixture: .Lawn, rule: .Steer(14.0), look: .Grass, count: 42, layout: .Grid(7), tool: .Some(.Mower) },
     BoardPlan {
         fixture: .Bookshelf, rule: .Carry, look: .Book, count: 5, layout: .Row,
-        goal: .Ranks, holder: .Some(.Slot),
+        goal: .Ranks, size: 1.35,
     },
     BoardPlan {
         fixture: .LogPile, rule: .Carry, look: .Log, count: 5, layout: .Heap,
-        goal: .Chest, holder: .Some(.Basket),
+        goal: .Chest, holder: .Some(.Basket), holder_size: 1.4,
     },
     BoardPlan {
         fixture: .Fireplace, rule: .Spark, look: .Log, count: 3, layout: .Row,
         holder: .Some(.Hearth), tool: .Some(.Match),
     },
-    BoardPlan { fixture: .Photos, rule: .Turn, look: .Photo, count: 4, layout: .Grid(2) },
+    BoardPlan { fixture: .Photos, rule: .Turn, look: .Snapshot, count: 3, layout: .Row, size: 0.92 },
     BoardPlan {
         fixture: .WineRack, rule: DUSTING, look: .Dust, count: 15, layout: .Grid(5),
         holder: .Some(.Bottle), tool: .Some(.Duster),
     },
     BoardPlan {
         fixture: .Bathtub, rule: .Carry, look: .Duck, count: 5, layout: .Row,
-        goal: .Ranks, holder: .Some(.Slot),
+        goal: .Ranks,
     },
     BoardPlan {
         fixture: .Mirror, rule: DUSTING, look: .Stain, count: 9, layout: .Heap,
         holder: .Some(.Glass), tool: .Some(.Sponge),
     },
     BoardPlan { fixture: .FishTank, rule: .Tap(false), look: .Weed, count: 7, layout: .Afloat, holder: .Some(.Tank) },
-    BoardPlan { fixture: .Wardrobe, rule: .Swipe, look: .Arrow, count: 6, layout: .Row, holder: .Some(.Linen) },
-    BoardPlan { fixture: .Plants, rule: .Pour, look: .Pot, count: 3, layout: .Row },
+    BoardPlan { fixture: .Wardrobe, rule: .Swipe, look: .Arrow, count: 4, layout: .Center, size: 2.0 },
+    BoardPlan { fixture: .Plants, rule: .Pour, look: .Pot, count: 3, layout: .Row, tool: .Some(.Can) },
     BoardPlan {
         fixture: .ToyBox, rule: .Carry, look: .Block, count: 7, layout: .Heap,
         goal: .Chest, holder: .Some(.Chest),
@@ -74,18 +76,18 @@ pub const BOARD_PLANS: [BoardPlan; 23] = [
     },
     BoardPlan {
         fixture: .DiningTable, rule: .Carry, look: .Dish, count: 4, layout: .Row,
-        goal: .Slots, holder: .Some(.Slot),
+        goal: .Slots, size: 0.85,
     },
     BoardPlan {
         fixture: .Armour, rule: DUSTING, look: .Dust, count: 9, layout: .Heap,
         holder: .Some(.Helm), tool: .Some(.Duster),
     },
     BoardPlan {
-        fixture: .Trunk, rule: .Carry, look: .Book, count: 6, layout: .Heap,
+        fixture: .Trunk, rule: .Carry, look: .Clock, count: 6, layout: .Heap,
         goal: .Chest, holder: .Some(.Chest),
     },
     BoardPlan { fixture: .FuseBox, rule: .Tap(false), look: .Switch, count: 6, layout: .Grid(3) },
-    BoardPlan { fixture: .Stove, rule: .Tap(true), look: .Flame, count: 6, layout: .Heap, holder: .Some(.Hob) },
+    BoardPlan { fixture: .Stove, rule: .Tap(true), look: .Flame, count: 4, layout: .Grid(2), size: 1.5 },
     BoardPlan { fixture: .Curtains, rule: .Tap(true), look: .Flame, count: 6, layout: .Grid(3), holder: .Some(.Drape) },
 ]
 

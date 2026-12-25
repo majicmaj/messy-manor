@@ -4,6 +4,9 @@ pub const HALF_BOARD: f32 = 5.0
 pub const TICK: f32 = 0.0333
 const FINGER_REACH: f32 = 2.2
 const DECOY_REACH: f32 = 0.8
+const HOME_REACH: f32 = 2.0
+const CHEST_REACH: f32 = 3.0
+const SETTLE_SECONDS: f32 = 0.45
 
 @derive(Copy)
 pub struct Item {
@@ -19,6 +22,9 @@ pub struct Item {
     pub done: bool = false
     pub decoy: bool = false
     pub kind: u32 = 0
+    pub pose: u32 = 0
+    pub age: f32 = 0.0
+    pub is_outline: bool = false
 }
 
 @derive(Copy)
@@ -28,6 +34,10 @@ pub struct Touch {
 }
 
 pub struct Board {
+    pub fixture: house.Fixture
+    pub host: u32
+    pub is_deep: bool
+    pub reach: f32
     pub rule: Rule
     pub items: Vec<Item>
     pub scenery: Vec<Item>
@@ -44,7 +54,12 @@ pub struct Board {
 pub fn Board.set(fixture: house.Fixture, seed: u32) -> Board {
     let plan = plan_of(fixture)
     let random = std.rand.seeded(seed.to_u64())
+    let holder = BOARD_PLANS[plan].holder
     Board {
+        fixture,
+        host: 0,
+        is_deep: holder == .Some(.Basket) || holder == .Some(.Chest),
+        reach: if BOARD_PLANS[plan].goal == .Chest { CHEST_REACH } else { HOME_REACH },
         rule: BOARD_PLANS[plan].rule,
         items: BOARD_PLANS[plan].lay_items(mut random),
         scenery: BOARD_PLANS[plan].lay_scenery(),
@@ -59,9 +74,18 @@ pub fn Board.set(fixture: house.Fixture, seed: u32) -> Board {
     }
 }
 
-pub fn Board.is_finished(board: Board) -> bool {
+pub fn Board.invite(mut board: Board, host: u32, guests: u32) {
+    board.host = host
+    for index in 0..board.items.len() { board.items[index].seat_guest(host, index.to_u32(), guests) }
+}
+
+priv fn Item.seat_guest(mut item: Item, host: u32, index: u32, guests: u32) {
+    if item.look == .Snapshot { item.kind = (host + index) % std.num.max(guests, 1) }
+}
+
+pub fn Board.is_settled(board: Board) -> bool {
     for item in board.items {
-        if !item.done && !item.decoy { return false }
+        if !item.decoy && item.age < SETTLE_SECONDS { return false }
     }
     true
 }
@@ -81,7 +105,7 @@ pub fn Board.item_under(board: Board, at: easel.Spot) -> Option<u64> {
     let reach = FINGER_REACH
     for index in 0..board.items.len() {
         let item = board.items[index]
-        let distance = item.at.distance(at)
+        let distance = board.grip_distance(item, at)
         let is_touched = !item.decoy || distance < DECOY_REACH
         if !item.done && is_touched && distance < reach {
             nearest = .Some(index)
@@ -89,4 +113,9 @@ pub fn Board.item_under(board: Board, at: easel.Spot) -> Option<u64> {
         }
     }
     nearest
+}
+
+priv fn Board.grip_distance(board: Board, item: Item, at: easel.Spot) -> f32 {
+    let distance = item.at.distance(at)
+    if board.rule == .Turn { std.f32.min(distance, handle_of(item).distance(at)) } else { distance }
 }

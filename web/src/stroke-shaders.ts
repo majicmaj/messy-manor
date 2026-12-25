@@ -72,7 +72,6 @@ vec3 patterned(vec3 tone, int pattern) {
   if (pattern == 5) return tone * flags(place);
   if (pattern == 6) return tone * turf(place);
   if (pattern == 7) return papered(tone, fromCenter.y / halfSize.y);
-  if (pattern == 8) return tone * (1.0 + 0.16 * step(length(fract(fromCenter * 2.0) - 0.5), 0.24));
   return tone;
 }`;
 

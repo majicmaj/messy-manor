@@ -1,0 +1,134 @@
+namespace pastimes
+
+const HALF_WIDTH: f32 = 5.1
+const HALF_HEIGHT: f32 = 6.1
+
+@derive(Copy)
+priv struct Setting {
+    pub fixture: house.Fixture
+    pub wall: u32
+    pub paper: f32
+    pub surface: u32 = 0
+    pub grain: f32 = easel.PLANKS
+    pub edge: f32 = HALF_HEIGHT
+}
+
+const SETTINGS: [Setting; 23] = [
+    Setting { fixture: .SortingTable, wall: 0x8cb4d0, paper: easel.CHECKS, surface: 0xb08050, edge: 1.3 },
+    Setting { fixture: .Dryer, wall: 0x8cb4d0, paper: easel.CHECKS, surface: 0x6c84a4, grain: easel.CHECKS, edge: 4.2 },
+    Setting { fixture: .Sink, wall: 0x58a8c8, paper: easel.PLAIN },
+    Setting {
+        fixture: .HenHouse, wall: 0x8a5a34, paper: easel.PLANKS, surface: 0xd8b860, grain: easel.TURF, edge: 3.0,
+    },
+    Setting { fixture: .Lawn, wall: 0x2f7a34, paper: easel.TURF },
+    Setting { fixture: .Bookshelf, wall: 0x54301c, paper: easel.PLANKS, surface: 0x8a5430, edge: 3.4 },
+    Setting {
+        fixture: .LogPile, wall: 0x98907c, paper: easel.FLAGSTONES, surface: 0x4c8c44, grain: easel.TURF, edge: 0.9,
+    },
+    Setting { fixture: .Fireplace, wall: 0x2f7a5a, paper: easel.WEAVE, surface: 0x7a5030, edge: 2.8 },
+    Setting { fixture: .Photos, wall: 0x2f7a5a, paper: easel.WEAVE, surface: 0x7a4424, edge: 3.4 },
+    Setting { fixture: .WineRack, wall: 0x544c78, paper: easel.FLAGSTONES },
+    Setting {
+        fixture: .Bathtub, wall: 0x7cc0c4, paper: easel.CHECKS, surface: 0x3ca8e0, grain: easel.PLAIN, edge: 0.7,
+    },
+    Setting { fixture: .Mirror, wall: 0x7cc0c4, paper: easel.CHECKS, surface: 0xe8dcc8, grain: easel.PLAIN, edge: 4.5 },
+    Setting { fixture: .FishTank, wall: 0x74489c, paper: easel.WEAVE, surface: 0x7a4424, edge: 3.8 },
+    Setting { fixture: .Wardrobe, wall: 0x8c4c78, paper: easel.WEAVE },
+    Setting { fixture: .Plants, wall: 0x8cc8b0, paper: easel.DIAMONDS, surface: 0x9a6a44, edge: 2.1 },
+    Setting { fixture: .ToyBox, wall: 0x5a8ccc, paper: easel.WEAVE, surface: 0xc89a58, edge: 1.6 },
+    Setting { fixture: .CutleryDrawer, wall: 0xb8844c, paper: easel.PLANKS },
+    Setting { fixture: .DiningTable, wall: 0xe07080, paper: easel.CHECKS },
+    Setting { fixture: .Armour, wall: 0x4c62a0, paper: easel.WEAVE, surface: 0xa86c34, edge: 3.4 },
+    Setting { fixture: .Trunk, wall: 0x5c4c80, paper: easel.PLAIN, surface: 0x8c6440, edge: 0.6 },
+    Setting { fixture: .FuseBox, wall: 0x544c78, paper: easel.FLAGSTONES },
+    Setting { fixture: .Stove, wall: 0xd0a858, paper: easel.CHECKS },
+    Setting { fixture: .Curtains, wall: 0x2f7a5a, paper: easel.WEAVE, surface: 0x7a4424, edge: 4.4 },
+]
+
+@derive(Copy)
+priv struct Dressing {
+    pub fixture: house.Fixture
+    pub look: Look
+    pub x: f32
+    pub y: f32
+    pub size: f32
+    pub tint: u32 = 0xffde2e
+}
+
+const DRESSINGS: [Dressing; 48] = [
+    Dressing { fixture: .SortingTable, look: .Plank, x: 0.0, y: -4.6, size: 1.0 },
+    Dressing { fixture: .SortingTable, look: .Bottle, x: -3.6, y: -5.3, size: 0.45 },
+    Dressing { fixture: .SortingTable, look: .Basket, x: 3.2, y: -5.2, size: 0.5, tint: 0xfff4dc },
+    Dressing { fixture: .Sink, look: .Bubble, x: -4.0, y: -4.4, size: 1.5 },
+    Dressing { fixture: .Sink, look: .Bubble, x: -3.0, y: -5.2, size: 1.0 },
+    Dressing { fixture: .Sink, look: .Bubble, x: 4.0, y: -3.9, size: 1.1 },
+    Dressing { fixture: .Sink, look: .Bubble, x: 4.2, y: 4.2, size: 1.6 },
+    Dressing { fixture: .Sink, look: .Bubble, x: 3.2, y: 4.9, size: 1.0 },
+    Dressing { fixture: .Sink, look: .Bubble, x: -4.2, y: 4.6, size: 1.2 },
+    Dressing { fixture: .HenHouse, look: .Plank, x: 0.0, y: -3.7, size: 1.0 },
+    Dressing { fixture: .HenHouse, look: .Hen, x: -3.0, y: -4.6, size: 1.05 },
+    Dressing { fixture: .HenHouse, look: .Hen, x: 0.0, y: -4.6, size: 1.05 },
+    Dressing { fixture: .HenHouse, look: .Hen, x: 3.0, y: -4.6, size: 1.05 },
+    Dressing { fixture: .Bookshelf, look: .Plank, x: 0.0, y: -0.3, size: 1.0 },
+    Dressing { fixture: .Bookshelf, look: .Plank, x: 0.0, y: 3.5, size: 1.0 },
+    Dressing { fixture: .Fireplace, look: .Clock, x: 0.0, y: -4.7, size: 1.0 },
+    Dressing { fixture: .Fireplace, look: .Candles, x: -3.4, y: -4.2, size: 1.3 },
+    Dressing { fixture: .Fireplace, look: .Candles, x: 3.4, y: -4.2, size: 1.3 },
+    Dressing { fixture: .Photos, look: .Sconce, x: -1.4, y: -4.3, size: 3.2 },
+    Dressing { fixture: .Photos, look: .Sconce, x: 1.4, y: -4.3, size: 3.2 },
+    Dressing { fixture: .Bathtub, look: .Plank, x: 0.0, y: -0.3, size: 1.0 },
+    Dressing { fixture: .Stove, look: .Hob, x: 0.0, y: 0.2, size: 1.08 },
+    Dressing { fixture: .WineRack, look: .Plank, x: 0.0, y: -1.15, size: 1.0 },
+    Dressing { fixture: .WineRack, look: .Plank, x: 0.0, y: 1.45, size: 1.0 },
+    Dressing { fixture: .WineRack, look: .Plank, x: 0.0, y: 4.05, size: 1.0 },
+    Dressing { fixture: .Bathtub, look: .Bubble, x: -4.1, y: 0.9, size: 1.6 },
+    Dressing { fixture: .Bathtub, look: .Bubble, x: -3.0, y: 0.6, size: 1.0 },
+    Dressing { fixture: .Bathtub, look: .Bubble, x: 3.9, y: 0.7, size: 1.3 },
+    Dressing { fixture: .Bathtub, look: .Window, x: 0.0, y: -4.3, size: 2.6, tint: 0xb8e8ff },
+    Dressing { fixture: .Mirror, look: .Bottle, x: -4.0, y: 4.1, size: 0.6 },
+    Dressing { fixture: .Mirror, look: .Duck, x: 3.9, y: 4.2, size: 0.6 },
+    Dressing { fixture: .Plants, look: .Window, x: -2.6, y: -4.5, size: 2.6, tint: 0xb8e8ff },
+    Dressing { fixture: .Plants, look: .Window, x: 2.6, y: -4.5, size: 2.6, tint: 0xb8e8ff },
+    Dressing { fixture: .ToyBox, look: .Lid, x: 0.0, y: 1.6, size: 1.0 },
+    Dressing { fixture: .Trunk, look: .Lid, x: 0.0, y: 1.6, size: 1.0 },
+    Dressing { fixture: .Trunk, look: .Window, x: 0.0, y: -5.0, size: 1.8, tint: 0x4a6cff },
+    Dressing { fixture: .DiningTable, look: .Candles, x: 0.0, y: 0.4, size: 1.5 },
+    Dressing { fixture: .DiningTable, look: .Fork, x: -4.25, y: 2.6, size: 0.7 },
+    Dressing { fixture: .DiningTable, look: .Knife, x: -2.1, y: 2.6, size: 0.7 },
+    Dressing { fixture: .DiningTable, look: .Fork, x: 0.0, y: 2.6, size: 0.7 },
+    Dressing { fixture: .DiningTable, look: .Knife, x: 2.1, y: 2.6, size: 0.7 },
+    Dressing { fixture: .DiningTable, look: .Fork, x: 4.25, y: 2.6, size: 0.7 },
+    Dressing { fixture: .Wardrobe, look: .Lamp, x: -4.0, y: -4.7, size: 1.2 },
+    Dressing { fixture: .Wardrobe, look: .Lamp, x: 4.0, y: -4.7, size: 1.2 },
+    Dressing { fixture: .Armour, look: .Window, x: -3.9, y: -4.3, size: 1.8, tint: 0x4a6cff },
+    Dressing { fixture: .Armour, look: .Window, x: 3.9, y: -4.3, size: 1.8, tint: 0x4a6cff },
+    Dressing { fixture: .FuseBox, look: .Cabinet, x: 0.0, y: 0.1, size: 1.0 },
+    Dressing { fixture: .FishTank, look: .Candles, x: 3.6, y: -4.4, size: 1.2 },
+]
+
+pub fn paint_setting(mut canvas: easel.Canvas, fixture: house.Fixture) {
+    for setting in SETTINGS {
+        if setting.fixture != fixture { continue }
+        paint_band(mut canvas, -HALF_HEIGHT, setting.edge, setting.wall, setting.paper)
+        if setting.edge < HALF_HEIGHT {
+            paint_band(mut canvas, setting.edge, HALF_HEIGHT, setting.surface, setting.grain)
+        }
+    }
+    for dressing in DRESSINGS {
+        if dressing.fixture != fixture { continue }
+        let at = easel.Spot { x: dressing.x, y: dressing.y }
+        paint_ornament(mut canvas, dressing.look, at, dressing.size, 0.0, dressing.tint)
+    }
+}
+
+priv fn paint_band(mut canvas: easel.Canvas, top: f32, bottom: f32, color: u32, label: f32) {
+    canvas.stroke(easel.Stroke {
+        center: easel.Spot { x: 0.0, y: (top + bottom) / 2.0 },
+        width: HALF_WIDTH * 2.0,
+        height: bottom - top,
+        paint: easel.Paint.hex(color),
+        ink: 0.06,
+        roundness: 0.1,
+        label,
+    })
+}

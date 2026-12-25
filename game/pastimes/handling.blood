@@ -1,6 +1,5 @@
 namespace pastimes
 
-const HOME_REACH: f32 = 2.0
 const LEVEL_ENOUGH: f32 = 0.07
 const STIFFNESS: f32 = 0.15
 const SWIPE_LENGTH: f32 = 1.0
@@ -17,7 +16,7 @@ pub fn Board.carry(mut board: Board, grip: Grip) {
 priv fn Board.put_down(mut board: Board, held: u64) {
     let item = board.items[held]
     let place = held
-    let reach = HOME_REACH
+    let reach = board.reach
     for index in 0..board.items.len() {
         let distance = board.items[index].home.distance(item.at)
         if board.welcomes(index, held) && distance < reach {
@@ -28,8 +27,8 @@ priv fn Board.put_down(mut board: Board, held: u64) {
     let home = board.items[place].home
     board.items[place].home = item.home
     board.items[held].home = home
-    board.items[held].done = reach < HOME_REACH
-    board.items[held].at = if reach < HOME_REACH { home } else { item.start }
+    board.items[held].done = reach < board.reach
+    board.items[held].at = if reach < board.reach { home } else { item.start }
 }
 
 pub fn Board.welcomes(board: Board, place: u64, held: u64) -> bool {
@@ -89,6 +88,7 @@ priv fn Board.undo_one(mut board: Board) {
         if item.done {
             item.done = false
             item.amount = 1.0
+            item.age = 0.0
             return
         }
     }
@@ -108,7 +108,7 @@ pub fn Board.swipe(mut board: Board, grip: Grip) {
 
 pub fn Board.next_item(board: Board) -> Option<u64> {
     for index in 0..board.items.len() {
-        if !board.items[index].done { return .Some(index) }
+        if !board.items[index].done && !board.items[index].decoy { return .Some(index) }
     }
     .None
 }

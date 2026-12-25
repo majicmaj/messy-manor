@@ -1,16 +1,18 @@
 namespace pastimes
 
-pub const COSTUMES: [Shape; 43] = [
+pub const COSTUMES: [Shape; 45] = [
     Shape { look: .Visitor, x: -0.2, y: 0.47, width: 0.32, height: 0.24, round: 0.1, color: 0x32203c },
     Shape { look: .Visitor, x: 0.2, y: 0.47, width: 0.32, height: 0.24, round: 0.1, color: 0x32203c },
     Shape { look: .Visitor, x: 0.0, y: 0.1, width: 0.86, height: 0.82, round: 0.36, color: TINT },
     Shape { look: .Visitor, x: 0.0, y: -0.06, width: 0.68, height: 0.46, round: 0.2, color: 0xffdcb8 },
     Shape { look: .Visitor, x: -0.14, y: -0.03, width: 0.13, height: 0.22, round: 0.06, color: 0x1a0c1c },
     Shape { look: .Visitor, x: 0.14, y: -0.03, width: 0.13, height: 0.22, round: 0.06, color: 0x1a0c1c },
-    Shape { look: .Fallen, x: 0.0, y: 0.05, width: 1.05, height: 0.62, round: 0.3, color: TINT },
-    Shape { look: .Fallen, x: -0.38, y: 0.0, width: 0.4, height: 0.5, round: 0.2, color: 0xffdcb8 },
-    Shape { look: .Fallen, x: 0.6, y: -0.1, width: 0.26, height: 0.24, round: 0.1, color: 0x32203c },
-    Shape { look: .Fallen, x: 0.6, y: 0.2, width: 0.26, height: 0.24, round: 0.1, color: 0x32203c },
+    Shape { look: .Fallen, x: -0.2, y: 0.47, width: 0.32, height: 0.24, round: 0.1, color: 0x32203c },
+    Shape { look: .Fallen, x: 0.2, y: 0.47, width: 0.32, height: 0.24, round: 0.1, color: 0x32203c },
+    Shape { look: .Fallen, x: 0.0, y: 0.1, width: 0.86, height: 0.82, round: 0.36, color: TINT },
+    Shape { look: .Fallen, x: 0.0, y: -0.06, width: 0.68, height: 0.46, round: 0.2, color: 0xffdcb8 },
+    Shape { look: .Fallen, x: 0.0, y: 0.08, width: 0.3, height: 0.07, round: 0.03, color: 0x1a0c1c },
+    Shape { look: .Fallen, x: 0.07, y: 0.2, width: 0.16, height: 0.26, round: 0.08, color: 0xff5a8a },
     Shape { look: .SunHat, x: 0.0, y: -0.36, width: 1.2, height: 0.16, round: 0.08, color: TINT },
     Shape { look: .SunHat, x: 0.0, y: -0.52, width: 0.56, height: 0.3, round: 0.14, color: TINT },
     Shape { look: .PeakedCap, x: 0.26, y: -0.36, width: 0.6, height: 0.12, round: 0.05, color: TINT },

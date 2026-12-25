@@ -2,6 +2,8 @@ namespace pastimes
 
 const FALL_PER_SECOND: f32 = 4.6
 const BASKET_LINE: f32 = 3.6
+const EGG_REST: f32 = 3.2
+pub const NEST_LINE: f32 = -3.7
 const FILL_PER_SECOND: f32 = 0.6
 const REGROWTH_PER_SECOND: f32 = 0.12
 const STRIKING_LENGTH: f32 = 1.5
@@ -29,11 +31,17 @@ pub fn Board.pour(mut board: Board) {
 pub fn Board.let_fall(mut board: Board) {
     let basket = std.f32.clamp(board.hand.x, -4.0, 4.0)
     for item in mut board.items {
-        if item.done { continue }
+        if item.done {
+            item.at = easel.Spot { x: basket + item.drift.x, y: EGG_REST }
+            continue
+        }
         let before = item.at.y
         item.at.y += FALL_PER_SECOND * TICK
         let has_landed = before < BASKET_LINE && item.at.y >= BASKET_LINE
-        if has_landed && (item.at.x - basket).abs() < 1.6 { item.done = true }
+        if has_landed && (item.at.x - basket).abs() < 1.6 {
+            item.done = true
+            item.drift.x = std.f32.clamp(item.at.x - basket, -0.8, 0.8)
+        }
         if item.at.y > HALF_BOARD { item.at.y = -HALF_BOARD - 3.0 }
     }
 }

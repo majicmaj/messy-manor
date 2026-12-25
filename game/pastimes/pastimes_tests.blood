@@ -42,14 +42,14 @@ priv fn Board.light(mut board: Board, at: easel.Spot) {
 test "every pastime can be finished by playing it properly" (seed: u64) {
     for plan in BOARD_PLANS {
         let board = Board.set(plan.fixture, seed.to_u32())
-        assert !board.is_finished()
+        assert !board.is_settled()
         let moves: u32 = 0
-        while !board.is_finished() && moves < 900 {
+        while !board.is_settled() && moves < 900 {
             board.play_next()
             board.tick()
             moves += 1
         }
-        assert board.is_finished()
+        assert board.is_settled()
         assert board.progress() == 1.0
     }
 }
@@ -58,7 +58,7 @@ test "pastimes do not finish by themselves" {
     for plan in BOARD_PLANS {
         let board = Board.set(plan.fixture, 5)
         for _ in 0..60 { board.tick() }
-        assert !board.is_finished()
+        assert !board.is_settled()
     }
 }
 
@@ -96,6 +96,21 @@ test "a picture turns by its corner as far as the finger goes round" {
     board.press(grabbed)
     board.press(grabbed.toward(board.items[0].at.moved(HANDLE.x, HANDLE.y), 0.4))
     assert !board.items[0].done && board.items[0].turn.abs() < tilt.abs()
+}
+
+test "the album shows three different guests of this evening" {
+    let board = Board.set(.Photos, 1)
+    board.invite(3, 4)
+    assert board.items.len() == 3
+    assert [item.kind for item in board.items] == [3u32, 0, 1]
+}
+
+test "the last thing done stays in sight for a moment" {
+    let board = Board.set(.Fireplace, 1)
+    for item in mut board.items { item.done = true }
+    assert !board.is_settled()
+    for _ in 0..20 { board.tick() }
+    assert board.is_settled()
 }
 
 test "netting a fish puts a weed back" {

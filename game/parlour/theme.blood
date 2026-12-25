@@ -1,13 +1,7 @@
 namespace parlour
 
-pub const PEOPLE_COLORS: [u32; 12] = [
-    0xf0243c, 0x1f9a3a, 0x3450c0, 0x8a30f0, 0xffd21f, 0x10d0b8,
-    0xff7a14, 0xffffff, 0xff70c8, 0x40b8ff, 0x8a4a24, 0xa8f03c,
-]
-
 pub const WALL_COLOR: u32 = 0x7a3c1e
 pub const STONE_COLOR: u32 = 0xd8c79c
-pub const PANEL_COLOR: u32 = 0x4a2f9c
 pub const LINE_COLOR: u32 = 0x24154a
 pub const GOAL_COLOR: u32 = 0xffde2e
 pub const DANGER_COLOR: u32 = 0xff5a24

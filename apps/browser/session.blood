@@ -14,7 +14,7 @@ pub struct Session {
     pub world: easel.Canvas
     pub overlay: easel.Canvas
     pub shadows: Vec<f32>
-    pub last_hud: str
+    pub last_hud: Vec<u8>
     pub touching: Touching
     pub tabletop: Option<parlour.Tabletop>
 }
@@ -36,7 +36,7 @@ pub fn Session.visiting() -> Session {
         world: easel.Canvas.new(),
         overlay: easel.Canvas.new(),
         shadows: [],
-        last_hud: "",
+        last_hud: [],
         touching: Touching.none(),
         tabletop: .None,
     }
@@ -108,7 +108,7 @@ priv fn Session.paint_overlay(mut session: Session, camera: parlour.Camera) {
 }
 
 pub fn Session.fresh_hud(mut session: Session) -> bool {
-    let hud = std.json.encode(parlour.Hud.of(session.guest))
+    let hud = parlour.Hud.of(session.guest).write()
     if hud == session.last_hud { return false }
     session.last_hud = hud
     true

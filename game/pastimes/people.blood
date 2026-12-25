@@ -1,0 +1,47 @@
+namespace pastimes
+
+const RIM_COLOR: u32 = 0xffffff
+const CROSS_COLOR: u32 = 0x1a0c1c
+
+pub const PEOPLE_COLORS: [u32; 12] = [
+    0xf0243c, 0x1f9a3a, 0x3450c0, 0x8a30f0, 0xffd21f, 0x10d0b8,
+    0xff7a14, 0xffffff, 0xff70c8, 0x40b8ff, 0x8a4a24, 0xa8f03c,
+]
+
+const HATS: [Look; 12] = [
+    .SunHat, .PeakedCap, .Bowler, .Turban, .TopHat, .Bow,
+    .CaptainCap, .Bonnet, .ClericHat, .Boater, .Topee, .Tiara,
+]
+
+pub fn person(seat: u32, at: easel.Spot, size: f32, turn: f32) -> Item {
+    Item { look: .Visitor, tint: PEOPLE_COLORS[seat], at, start: at, home: at, size, turn, kind: seat }
+}
+
+pub fn paint_character(mut canvas: easel.Canvas, figure: Item, presence: f32) {
+    if presence == 1.0 {
+        for part in [figure, figure.hat()] { paint_rim(mut canvas, part, RIM_COLOR) }
+    }
+    paint_dressed(mut canvas, figure, presence)
+}
+
+pub fn paint_dressed(mut canvas: easel.Canvas, figure: Item, presence: f32) {
+    for part in [figure, figure.hat()] { paint_item(mut canvas, part, presence) }
+}
+
+priv fn Item.hat(figure: Item) -> Item { Item { look: HATS[figure.kind], ..figure } }
+
+pub fn paint_fallen(mut canvas: easel.Canvas, figure: Item) {
+    paint_character(mut canvas, Item { look: .Fallen, ..figure }, 1.0)
+    for eye in [-0.16f32, 0.16] {
+        for slant in [-0.8f32, 0.8] {
+            let offset = easel.Spot { x: eye * figure.size, y: -0.13 * figure.size }.turned(figure.turn)
+            canvas.stroke(easel.Stroke {
+                center: figure.at.moved(offset.x, offset.y),
+                width: 0.27 * figure.size,
+                height: 0.07 * figure.size,
+                paint: easel.Paint.hex(CROSS_COLOR),
+                turn: figure.turn + slant,
+            })
+        }
+    }
+}

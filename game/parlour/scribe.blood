@@ -1,0 +1,98 @@
+namespace parlour
+
+const QUOTE: u8 = 34
+const COMMA: u8 = 44
+const ZERO: u8 = 48
+const COLON: u8 = 58
+const BACKSLASH: u8 = 92
+const OPEN_LIST: u8 = 91
+const CLOSE_LIST: u8 = 93
+const OPEN_RECORD: u8 = 123
+const CLOSE_RECORD: u8 = 125
+const FIRST_PRINTABLE: u8 = 32
+
+pub struct Scribe {
+    pub bytes: Vec<u8>
+}
+
+pub fn write_words(words: Vec<str>) -> Vec<u8> {
+    let scribe = Scribe { bytes: [OPEN_LIST] }
+    for word in words {
+        scribe.separate()
+        scribe.quote(word)
+    }
+    scribe.bytes.push(CLOSE_LIST)
+    move scribe.bytes
+}
+
+pub fn Scribe.open_record(mut scribe: Scribe) {
+    scribe.separate()
+    scribe.bytes.push(OPEN_RECORD)
+}
+
+pub fn Scribe.close_record(mut scribe: Scribe) { scribe.bytes.push(CLOSE_RECORD) }
+
+pub fn Scribe.open_list(mut scribe: Scribe, name: str) {
+    scribe.name(name)
+    scribe.bytes.push(OPEN_LIST)
+}
+
+pub fn Scribe.close_list(mut scribe: Scribe) { scribe.bytes.push(CLOSE_LIST) }
+
+pub fn Scribe.word(mut scribe: Scribe, name: str, word: str) {
+    scribe.name(name)
+    scribe.quote(word)
+}
+
+pub fn Scribe.count(mut scribe: Scribe, name: str, count: u32) {
+    scribe.name(name)
+    scribe.digits(count)
+}
+
+pub fn Scribe.truth(mut scribe: Scribe, name: str, truth: bool) {
+    scribe.name(name)
+    scribe.plain(if truth { "true" } else { "false" })
+}
+
+pub fn Scribe.seat(mut scribe: Scribe, name: str, seat: Option<u32>) {
+    scribe.name(name)
+    match seat {
+        .Some(number) => scribe.digits(number),
+        .None => scribe.plain("null"),
+    }
+}
+
+pub fn Scribe.entry(mut scribe: Scribe, number: u32) {
+    scribe.separate()
+    scribe.digits(number)
+}
+
+priv fn Scribe.name(mut scribe: Scribe, name: str) {
+    scribe.separate()
+    scribe.quote(name)
+    scribe.bytes.push(COLON)
+}
+
+priv fn Scribe.separate(mut scribe: Scribe) {
+    if scribe.bytes.is_empty() { return }
+    let last = scribe.bytes[scribe.bytes.len() - 1]
+    if last != OPEN_LIST && last != OPEN_RECORD { scribe.bytes.push(COMMA) }
+}
+
+priv fn Scribe.quote(mut scribe: Scribe, word: str) {
+    scribe.bytes.push(QUOTE)
+    for byte in std.bytes.of_str(word) {
+        if byte == QUOTE || byte == BACKSLASH { scribe.bytes.push(BACKSLASH) }
+        if byte >= FIRST_PRINTABLE { scribe.bytes.push(byte) }
+    }
+    scribe.bytes.push(QUOTE)
+}
+
+priv fn Scribe.plain(mut scribe: Scribe, word: str) {
+    for byte in std.bytes.of_str(word) { scribe.bytes.push(byte) }
+}
+
+priv fn Scribe.digits(mut scribe: Scribe, number: u32) {
+    if number >= 10 { scribe.digits(number / 10) }
+    scribe.bytes.push(ZERO + (number % 10).to_u8())
+}

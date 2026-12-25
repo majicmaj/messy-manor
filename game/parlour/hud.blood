@@ -1,6 +1,6 @@
 namespace parlour
 
-@derive(Eq, Show, std.Json)
+@derive(Eq, Show)
 pub struct HudPerson {
     pub seat: u32
     pub dead: bool
@@ -12,7 +12,7 @@ pub struct HudPerson {
     pub name: str
 }
 
-@derive(Eq, Show, std.Json)
+@derive(Eq, Show)
 pub struct Hud {
     pub screen: str
     pub headline: str

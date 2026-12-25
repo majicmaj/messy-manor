@@ -1,0 +1,52 @@
+namespace pastimes
+
+const POSES: u32 = 5
+const STRANGER: u32 = 5
+const BACKDROPS: [u32; 5] = [0x6a5a9c, 0x3a4a78, 0x6cc0e0, 0x7cb860, 0xf0a8b8]
+
+@derive(Copy)
+priv struct Prop {
+    pub pose: u32
+    pub look: Look
+    pub x: f32
+    pub y: f32
+    pub size: f32
+    pub turn: f32 = 0.0
+    pub is_sneaking: bool = false
+}
+
+const SNAPSHOTS: [Prop; 15] = [
+    Prop { pose: 0, look: .Spectre, x: 0.42, y: -1.05, size: 1.15, turn: 0.3 },
+    Prop { pose: 0, look: .Visitor, x: -0.15, y: 0.55, size: 1.8 },
+    Prop { pose: 1, look: .Visitor, x: 0.4, y: -0.75, size: 1.3, is_sneaking: true },
+    Prop { pose: 1, look: .Knife, x: -0.45, y: -1.2, size: 0.65, turn: -0.4 },
+    Prop { pose: 1, look: .Visitor, x: -0.15, y: 0.65, size: 1.7 },
+    Prop { pose: 2, look: .Visitor, x: 0.0, y: -0.05, size: 1.9 },
+    Prop { pose: 2, look: .Fish, x: 0.05, y: 0.85, size: 1.1, turn: -0.15 },
+    Prop { pose: 3, look: .Visitor, x: 0.0, y: 0.0, size: 1.8, turn: 0.15 },
+    Prop { pose: 3, look: .Hen, x: 0.35, y: 0.95, size: 0.75 },
+    Prop { pose: 3, look: .Egg, x: -0.75, y: 1.05, size: 0.65, turn: 0.4 },
+    Prop { pose: 4, look: .Visitor, x: 0.0, y: 0.1, size: 1.8 },
+    Prop { pose: 4, look: .Tub, x: 0.0, y: 1.05, size: 1.15 },
+    Prop { pose: 4, look: .Bubble, x: -0.65, y: 0.5, size: 0.6 },
+    Prop { pose: 4, look: .Bubble, x: 0.6, y: 0.45, size: 0.8 },
+    Prop { pose: 4, look: .Duck, x: 0.05, y: 0.7, size: 0.4 },
+]
+
+pub fn paint_photo(mut canvas: easel.Canvas, item: Item) {
+    let pose = item.pose % POSES
+    paint_item(mut canvas, Item { tint: BACKDROPS[pose], ..item }, 1.0)
+    for prop in SNAPSHOTS {
+        if prop.pose != pose { continue }
+        let offset = easel.Spot { x: prop.x * item.size, y: prop.y * item.size }.turned(item.turn)
+        let at = item.at.moved(offset.x, offset.y)
+        let turn = item.turn + prop.turn
+        let size = prop.size * item.size
+        let seat = if prop.is_sneaking { (item.kind + STRANGER) % 12 } else { item.kind }
+        if prop.look == .Visitor {
+            paint_dressed(mut canvas, person(seat, at, size, turn), 1.0)
+        } else {
+            paint_ornament(mut canvas, prop.look, at, size, turn, GLOW_COLOR)
+        }
+    }
+}

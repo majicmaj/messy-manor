@@ -1,0 +1,109 @@
+namespace pastimes
+
+const SPARKLE_SECONDS: f32 = 0.4
+const SPARKLES: u32 = 6
+const POP_SECONDS: f32 = 0.25
+const FOLD_SECONDS: f32 = 0.25
+const CLOTH_COLORS: [u32; 2] = [0xfff4dc, 0xff9ab8]
+const TURF_COLORS: [u32; 2] = [0x6cc84a, 0x58b43c]
+const PETAL_COLORS: [u32; 3] = [0xff70c8, 0xf0243c, 0x40b8ff]
+const CAN_REST: easel.Spot = easel.Spot { x: 0.0, y: 4.5 }
+
+pub fn Item.popped(item: Item) -> Item {
+    if !item.done || item.age > POP_SECONDS { return item }
+    Item { size: item.size * (1.0 + 0.3 * (1.0 - item.age / POP_SECONDS)), ..item }
+}
+
+pub fn Board.paint_sparkles(board: Board, mut canvas: easel.Canvas) {
+    for item in board.items {
+        if !item.done || item.age > SPARKLE_SECONDS { continue }
+        let share = item.age / SPARKLE_SECONDS
+        for ray in 0..SPARKLES {
+            let offset = easel.Spot { x: 0.6 + share * 1.2, y: 0.0 }.turned(ray.to_f32() * 1.047)
+            let paint = easel.Paint.hex(GLOW_COLOR)
+            canvas.disc(item.at.moved(offset.x, offset.y), 0.5 * (1.0 - share), paint)
+        }
+    }
+}
+
+pub fn Board.paint_centerpiece(board: Board, mut canvas: easel.Canvas) {
+    match board.fixture {
+        .Mirror => paint_dressed(mut canvas, person(board.host, easel.Spot { x: 0.0, y: 1.0 }, 4.6, 0.0), 1.0),
+        .Armour => board.paint_lurker(mut canvas),
+        .Wardrobe => board.paint_cloth(mut canvas),
+        _ => {},
+    }
+}
+
+priv fn Board.paint_lurker(board: Board, mut canvas: easel.Canvas) {
+    let glance = std.f32.clamp(board.hand.x * 0.1, -0.22, 0.22)
+    for across in [-1.0f32, 1.0] {
+        let eye = easel.Spot { x: across, y: -0.3 }
+        canvas.disc(eye, 0.7, easel.Paint.hex(0xffffff))
+        canvas.disc(eye.moved(glance, 0.0), 0.32, easel.Paint.hex(INK_COLOR))
+    }
+}
+
+priv fn Board.paint_cloth(board: Board, mut canvas: easel.Canvas) {
+    let size = easel.Spot { x: 8.8, y: 7.6 }
+    let layers: f32 = 0.0
+    for item in board.items {
+        if !item.done { break }
+        let share = 1.0 - 0.5 * std.f32.min(item.age / FOLD_SECONDS, 1.0)
+        if std.f32.cos(item.turn).abs() > 0.5 { size.x *= share } else { size.y *= share }
+        layers += 1.0
+    }
+    while layers >= 0.0 {
+        paint_layer(mut canvas, size, layers * 0.2)
+        layers -= 1.0
+    }
+    let .Some(next) = board.next_item() else { return }
+    let arrow = board.items[next]
+    let sway = easel.Spot { x: std.f32.sin(board.idle.to_f32() * 0.2) * 0.35, y: 0.0 }.turned(arrow.turn)
+    paint_item(mut canvas, Item { at: arrow.at.moved(sway.x, sway.y), ..arrow }, 1.0)
+}
+
+priv fn paint_layer(mut canvas: easel.Canvas, size: easel.Spot, drop: f32) {
+    for ring in 0..2 {
+        let inset = ring.to_f32() * 0.5
+        canvas.stroke(easel.Stroke {
+            center: easel.Spot { x: 0.0, y: 0.3 + drop },
+            width: size.x - inset,
+            height: size.y - inset,
+            paint: easel.Paint.hex(CLOTH_COLORS[1 - ring]),
+            roundness: 0.25,
+            ink: 0.08,
+        })
+    }
+}
+
+pub fn paint_turf(mut canvas: easel.Canvas, item: Item) {
+    if !item.done {
+        paint_item(mut canvas, item, 1.0)
+        return
+    }
+    let stripe = (item.at.x + 5.0) / 1.2
+    let paint = easel.Paint.hex(TURF_COLORS[stripe.to_u32() % 2])
+    canvas.stroke(easel.Stroke { center: item.at, width: 1.22, height: 1.32, paint })
+}
+
+pub fn paint_growing(mut canvas: easel.Canvas, item: Item) {
+    paint_item(mut canvas, item, 1.0)
+    let bloom = item.at.moved(0.0, -1.2 - item.amount * 1.2)
+    let tint = PETAL_COLORS[(item.at.x.abs() + item.at.x).to_u32() % 3]
+    paint_ornament(mut canvas, .Flower, bloom, 0.5 + item.popped().size * item.amount * 3.4, 0.0, tint)
+}
+
+pub fn Board.paint_can(board: Board, mut canvas: easel.Canvas) {
+    let .Some(held) = board.held else {
+        paint_look(mut canvas, .Can, CAN_REST, 1.0)
+        return
+    }
+    let pot = board.items[held].at
+    let fall = (board.idle + (board.items[held].amount * 60.0).to_u32()) % 10
+    for drop in 0..3u32 {
+        let height = ((drop * 10 + fall).to_f32()) * 0.09
+        canvas.disc(pot.moved(-0.2, height - 3.4), 0.3, easel.Paint.hex(0x35b4ff))
+    }
+    paint_ornament(mut canvas, .Can, pot.moved(1.2, -4.4), 1.0, -0.5, 0)
+}

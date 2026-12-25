@@ -44,6 +44,9 @@ priv fn Board.respond(mut board: Board, grip: Grip) {
 
 pub fn Board.tick(mut board: Board) {
     board.idle += 1
+    for item in mut board.items {
+        if item.done { item.age += TICK }
+    }
     match board.rule {
         .Tap(regrows) => board.drift(regrows),
         .Pour => board.pour(),
