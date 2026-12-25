@@ -1,0 +1,81 @@
+namespace table
+
+const FIRST: u64 = 11
+const SECOND: u64 = 22
+const THIRD: u64 = 33
+
+test "a guest who drops out gets the same seat back" {
+    let table = Table.open(1)
+    assert table.seat_guest(FIRST) == .Some(0)
+    assert table.seat_guest(SECOND) == .Some(1)
+    table.game.begin()
+    table.release_seat(0)
+    assert table.seat_guest(THIRD) == .Some(2)
+    assert table.seat_guest(FIRST) == .Some(0)
+}
+
+test "a ghost may come back but a stranger never gets a dead seat" {
+    let table = Table.open(1)
+    let _ = table.seat_guest(FIRST)
+    table.game.begin()
+    table.release_seat(0)
+    for person in mut table.game.people { person.alive = false }
+    assert table.seat_guest(SECOND) is .None
+    assert table.seat_guest(FIRST) == .Some(0)
+}
+
+test "a full house gives a stranger the seat left empty the longest" {
+    let table = Table.open(1)
+    for guest in 0u64..8 { let _ = table.seat_guest(guest) }
+    table.game.begin()
+    table.release_seat(5)
+    for _ in 0..10 { table.advance() }
+    table.take_order(2, Order { sequence: 1, intent: mystery.Intent {} })
+    table.release_seat(2)
+    assert table.seat_guest(FIRST) == .Some(5)
+    assert table.seat_guest(SECOND) == .Some(2)
+    assert table.seat_guest(THIRD) is .None
+}
+
+test "a bot covers for a silent guest until they speak" {
+    let table = Table.open(1)
+    let _ = table.seat_guest(FIRST)
+    assert table.is_attended()
+    for _ in 0..PATIENCE { table.advance() }
+    assert !table.is_attended()
+    table.take_order(0, Order { sequence: 1, intent: mystery.Intent {} })
+    assert table.is_attended()
+}
+
+test "a kept evening resumes where it stopped" (seed: u64) {
+    let table = Table.open(seed)
+    let _ = table.seat_guest(FIRST)
+    table.game.begin()
+    for _ in 0..600 { table.advance() }
+    let bytes = table.keep()
+    let resumed = Table.resume(bytes)?
+    assert resumed.seat_guest(FIRST) == .Some(0)
+    for seat in 0..table.pilots.len().to_u32() {
+        assert resumed.game.view_for(seat) == table.game.view_for(seat)
+    }
+    for _ in 0..600 { resumed.advance() }
+}
+
+test "a damaged keepsake is refused" {
+    let table = Table.open(1)
+    let bytes = table.keep()
+    let refused = try {
+        let _ = Table.resume(bytes.view_of()[..bytes.len() - 1])?
+        false
+    } catch { std.Malformed { .. } | bind.TooLarge { .. } => true }
+    assert refused
+}
+
+test "guests can tell friends from bots" {
+    let table = Table.open(1)
+    let _ = table.seat_guest(FIRST)
+    let _ = table.seat_guest(SECOND)
+    table.release_seat(0)
+    let report = table.report_for(1)
+    assert report.is_bot(0) && !report.is_bot(1) && report.is_bot(2)
+}

@@ -1,0 +1,55 @@
+namespace mystery
+
+@derive(bind.Pack)
+pub struct Keepsake {
+    pub seed: u64
+    pub tick: u32
+    pub phase: Phase
+    pub people: Vec<Person>
+    pub bodies: Vec<Body>
+    pub tidiness: u32
+    pub blackout: bool
+    pub blazes: Vec<house.Fixture>
+    pub has_fire_spread: bool
+    pub fire_ends_at: u32
+    pub sabotage_ready_at: u32
+    pub hearth_glows_until: u32
+    pub bell_ready_at: u32
+}
+
+pub fn Match.keep(mut game: Match) -> Keepsake {
+    Keepsake {
+        seed: game.random.next(),
+        tick: game.tick,
+        phase: game.phase,
+        people: game.people.clone(),
+        bodies: game.bodies.clone(),
+        tidiness: game.tidiness,
+        blackout: game.blackout,
+        blazes: game.blazes.clone(),
+        has_fire_spread: game.has_fire_spread,
+        fire_ends_at: game.fire_ends_at,
+        sabotage_ready_at: game.sabotage_ready_at,
+        hearth_glows_until: game.hearth_glows_until,
+        bell_ready_at: game.bell_ready_at,
+    }
+}
+
+pub fn Keepsake.resume(move keepsake: Keepsake) -> Match {
+    Match {
+        house: house.House.build(keepsake.people.len().to_u32()),
+        random: std.rand.seeded(keepsake.seed),
+        tick: keepsake.tick,
+        phase: keepsake.phase,
+        people: move keepsake.people,
+        bodies: move keepsake.bodies,
+        tidiness: keepsake.tidiness,
+        blackout: keepsake.blackout,
+        blazes: move keepsake.blazes,
+        has_fire_spread: keepsake.has_fire_spread,
+        fire_ends_at: keepsake.fire_ends_at,
+        sabotage_ready_at: keepsake.sabotage_ready_at,
+        hearth_glows_until: keepsake.hearth_glows_until,
+        bell_ready_at: keepsake.bell_ready_at,
+    }
+}

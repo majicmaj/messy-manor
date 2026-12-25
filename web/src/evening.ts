@@ -1,4 +1,4 @@
-import type { Connection } from "./connection.ts";
+import type { RoomLine } from "./room-line.ts";
 import type { Controls } from "./controls.ts";
 import type { HudView } from "./hud.ts";
 import type { Manor } from "./manor.ts";
@@ -12,17 +12,18 @@ export interface EveningParts {
   renderer: Renderer;
   controls: Controls;
   hud: HudView;
-  connection: Connection | null;
+  line: RoomLine | null;
 }
 
 export function playEvening(parts: EveningParts): void {
-  const { manor, renderer, controls, hud, connection } = parts;
+  const { manor, renderer, controls, hud, line } = parts;
   let previousTime = performance.now();
   let owedTime = 0;
 
   function advanceTick(): void {
+    if (line && !line.isLive) return;
     const order = manor.order(controls.nextIntent());
-    connection?.send(order);
+    if (order.length > 0) line?.send(order);
   }
 
   function showFrame(time: number): void {

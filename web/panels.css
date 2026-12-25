@@ -19,6 +19,29 @@
   pointer-events: auto;
 }
 
+.invitation,
+.join {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space);
+}
+
+.invitation .hint {
+  grid-column: 1 / -1;
+}
+
+.banner {
+  position: absolute;
+  top: var(--edge);
+  left: 50%;
+  z-index: 1;
+  padding: var(--space) calc(var(--space) * 2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  transform: translateX(-50%);
+}
+
 .notes {
   position: absolute;
   top: var(--edge);
@@ -123,7 +146,16 @@
   border-radius: 50%;
 }
 
+.link {
+  padding: 0 12px;
+  font-size: 14px;
+}
+
 @media (max-width: 640px) {
+  .invitation {
+    grid-template-columns: 1fr;
+  }
+
   .notes {
     width: calc(62% - 24px);
   }

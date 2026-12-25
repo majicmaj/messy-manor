@@ -1,0 +1,74 @@
+namespace room
+
+const NO_SEAT: i32 = -1
+
+pub fn root() -> u64 { 0 }
+
+@export("room_open")
+pub fn open_room(seed: u64) -> u64 { std.hot.box_new(table.Table.open(seed)) }
+
+@export("room_resume")
+pub fn resume_room(bytes: [u8]) -> u64 {
+    let resumed: Option<table.Table> = try {
+        .Some(table.Table.resume(bytes)?)
+    } catch { std.Malformed { .. } | bind.TooLarge { .. } => .None }
+    if move resumed is .Some(host) { std.hot.box_new(move host) } else { 0 }
+}
+
+@export("room_keep")
+pub fn keep_room(handle: u64, mut out: [u8]) -> u32 {
+    let host = std.hot.box_take<table.Table>(handle)
+    let bytes = host.keep()
+    std.hot.box_put(handle, move host)
+    std.slice.copy_bytes(mut out, bytes).to_u32()
+}
+
+@export("room_seat_of")
+pub fn seat_of(handle: u64, guest: u64) -> i32 {
+    let host = std.hot.box_take<table.Table>(handle)
+    let seat = host.seat_of(guest)
+    std.hot.box_put(handle, move host)
+    seat_code(seat)
+}
+
+@export("room_seat")
+pub fn seat_guest(handle: u64, guest: u64) -> i32 {
+    let host = std.hot.box_take<table.Table>(handle)
+    let seat = host.seat_guest(guest)
+    std.hot.box_put(handle, move host)
+    seat_code(seat)
+}
+
+priv fn seat_code(seat: Option<u32>) -> i32 { if seat is .Some(taken) { taken.to_i32() } else { NO_SEAT } }
+
+@export("room_release")
+pub fn release_seat(handle: u64, seat: u32) {
+    let host = std.hot.box_take<table.Table>(handle)
+    host.release_seat(seat)
+    std.hot.box_put(handle, move host)
+}
+
+@export("room_order")
+pub fn take_order(handle: u64, seat: u32, bytes: [u8]) {
+    let order = table.Order.decode(bytes) ?? return
+    let host = std.hot.box_take<table.Table>(handle)
+    host.take_order(seat, order)
+    std.hot.box_put(handle, move host)
+}
+
+@export("room_advance")
+pub fn advance(handle: u64) -> u32 {
+    let host = std.hot.box_take<table.Table>(handle)
+    let is_attended = host.is_attended()
+    if is_attended { host.advance() }
+    std.hot.box_put(handle, move host)
+    if is_attended { 1 } else { 0 }
+}
+
+@export("room_report")
+pub fn report(handle: u64, seat: u32, mut out: [u8]) -> u32 {
+    let host = std.hot.box_take<table.Table>(handle)
+    let bytes = host.report_for(seat).encode()
+    std.hot.box_put(handle, move host)
+    std.slice.copy_bytes(mut out, bytes).to_u32()
+}

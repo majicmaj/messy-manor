@@ -38,18 +38,58 @@ async function mendTheFuse(browser, address) {
   await page.close();
 }
 
+async function openPhone(browser, address) {
+  const opened = await openPage(browser, address, viewport, { permissions: ["clipboard-read", "clipboard-write"] });
+  return { ...opened, context: opened.page.context() };
+}
+
+async function shareTheLink(page) {
+  await page.getByRole("button", { name: "Host a game with friends" }).click();
+  await page.getByRole("button", { name: "Copy link" }).click();
+  await page.getByRole("button", { name: "Copied" }).waitFor();
+  return page.evaluate(() => navigator.clipboard.readText());
+}
+
 async function playTogether(browser, address) {
-  const roomAddress = `${address}/?room=TEST`;
-  const host = await openPage(browser, roomAddress, viewport);
-  await host.page.getByText("Lady Rosewood (you)").waitFor();
-  const friend = await openPage(browser, roomAddress, viewport);
+  const host = await openPhone(browser, address);
+  const link = await shareTheLink(host.page);
+  assert.match(link, /\/[A-Z]{4}$/);
+  const friend = await openPhone(browser, link);
   await friend.page.getByText("Major Moss (you)").waitFor();
-  await friend.page.getByText("Room TEST").waitFor();
+  await host.page.locator(".people li", { hasText: "Major Moss" }).getByText("here").waitFor();
   await host.page.getByRole("button", { name: "Larger party" }).click();
   await friend.page.getByText("9 people").waitFor();
   await host.page.getByRole("button", { name: "Begin the evening" }).click();
   await friend.page.locator(".chores li").first().waitFor();
+  await dropTheLine(friend);
+  await comeBack(friend, address, link);
+  await playInAnotherTab(friend, link);
   assert.deepEqual([...host.problems, ...friend.problems], []);
+}
+
+async function dropTheLine({ page }) {
+  await page.evaluate(() => window.roomSockets.forEach((socket) => socket.close()));
+  await page.getByText("Reconnecting").waitFor();
+  await page.getByText("Reconnecting").waitFor({ state: "detached" });
+}
+
+async function comeBack({ page }, address, link) {
+  const chores = await page.locator(".chores").textContent();
+  for (const doorway of [address, link]) {
+    await page.goto(doorway);
+    await page.locator(".chores li").first().waitFor();
+    assert.equal(await page.locator(".chores").textContent(), chores);
+    assert.equal(page.url(), link);
+  }
+}
+
+async function playInAnotherTab({ page, context }, link) {
+  const other = await context.newPage();
+  await other.goto(link);
+  await other.locator(".chores li").first().waitFor();
+  await page.getByText("You are playing elsewhere").waitFor();
+  await other.getByRole("button", { name: "Leave the manor" }).click();
+  await other.getByRole("button", { name: "Host a game with friends" }).waitFor();
 }
 
 const server = await openServer(8092);
@@ -57,7 +97,7 @@ const browser = await openBrowser();
 try {
   const evenings = [playAlone, walkWithFocusedButton, mendTheFuse, playTogether];
   await Promise.all(evenings.map((play) => play(browser, server.address)));
-  console.log("played alone, mended the fuse by hand, and played with a friend");
+  console.log("played alone, mended the fuse by hand, and shared a link, dropped out and came back");
 } finally {
   await browser.close();
   server.close();

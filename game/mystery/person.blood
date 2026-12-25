@@ -38,7 +38,7 @@ pub struct Doing {
 @derive(Copy, Eq, Show, bind.Pack)
 pub enum Ballot { Undecided, Abstained, Accused { seat: u32 } }
 
-@derive(Eq, Show)
+@derive(Eq, Show, bind.Pack)
 pub struct Person {
     pub at: house.Point
     pub role: Role = .Guest

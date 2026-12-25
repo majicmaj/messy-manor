@@ -24,18 +24,9 @@ test "a truncated report is refused" {
     assert refused
 }
 
-test "humans take seats from bots and give them back" {
-    let table = Table.open(1)
-    assert table.seat_human() == .Some(0)
-    assert table.seat_human() == .Some(1)
-    table.release_seat(0)
-    assert table.human_count() == 1
-    assert table.seat_human() == .Some(0)
-}
-
 test "late orders are trimmed without granting extra strides" {
     let table = Table.open(1)
-    let _ = table.seat_human()
+    let _ = table.seat_guest(1)
     let start = table.game.people[0].at
     for sequence in 1u32..=40 {
         table.take_order(0, Order { sequence, intent: mystery.Intent { push: house.Push { y: 100 } } })
@@ -67,11 +58,11 @@ test "every chore has a scene that starts it" {
 
 test "the host can resize the party but never evict a guest" {
     let table = Table.open(1)
-    for _ in 0..5 { let _ = table.seat_human() }
+    for guest in 0u64..5 { let _ = table.seat_guest(guest) }
     table.take_order(0, Order { sequence: 1, intent: mystery.Intent { deed: .Invite(4) } })
     table.advance()
     assert table.pilots.len() == 5 && table.game.people.len() == 5
-    assert table.seat_human() == .Some(5)
+    assert table.seat_guest(5) == .Some(5)
     table.game.begin()
     table.invite(12)
     assert table.pilots.len() == 6

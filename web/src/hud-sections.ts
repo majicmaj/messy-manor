@@ -1,5 +1,7 @@
 import { button, cssColor, element, type Child } from "./dom.ts";
 import type { Hud, HudChore, HudPerson } from "./hud-model.ts";
+import { invitation } from "./inviting.ts";
+import type { Party } from "./visiting.ts";
 import { Deed, type DeedCode } from "./manor.ts";
 
 const FEWEST_PEOPLE = 4;
@@ -12,17 +14,16 @@ type Abilities = Pick<
   Hud,
   "murderer" | "alive" | "use_label" | "can_report" | "can_strike" | "can_sabotage" | "hiding"
 >;
-type Gathering = Pick<Hud, "screen" | "title" | "subtitle" | "seat" | "people" | "can_vote"> & {
-  room: string | null;
-};
+type Gathering = Pick<Hud, "screen" | "title" | "subtitle" | "seat" | "people" | "can_vote">;
 
-export function buildNotes(notes: Notes | null): Child[] {
+export function buildNotes(notes: Notes | null, party: Party | null): Child[] {
   if (!notes) return [];
   return [
     element("h1", notes.murderer ? "danger" : "", notes.title),
     element("p", notes.alert ? "alert" : "quiet", notes.alert || notes.subtitle),
     element("div", "progress"),
     element("ul", "chores", ...notes.chores.map(choreRow)),
+    leaveButton(party),
   ];
 }
 
@@ -46,16 +47,21 @@ function schemeButtons(abilities: Abilities, perform: Perform): Child[] {
   ];
 }
 
-export function buildGathering(gathering: Gathering | null, perform: Perform): Child[] {
+export function buildGathering(gathering: Gathering | null, perform: Perform, party: Party | null): Child[] {
   if (!gathering) return [];
-  const { screen, title, subtitle, people, room } = gathering;
+  const { screen, title, subtitle, people } = gathering;
   return [
     element("h1", "", title),
     element("p", "quiet", subtitle),
-    room && screen === "lobby" ? element("p", "room", `Room ${room}. Share this page's link.`) : null,
+    party && screen === "lobby" ? invitation(party.link) : null,
     element("ul", "people", ...people.map((person) => personRow(person, gathering, perform))),
     ...gatheringFooter(gathering, perform),
+    leaveButton(party),
   ];
+}
+
+function leaveButton(party: Party | null): Child {
+  return party && button("Leave the manor", "plain", true, party.leave);
 }
 
 function gatheringFooter({ screen, can_vote, people }: Gathering, perform: Perform): Child[] {
@@ -86,7 +92,7 @@ function personRow(person: HudPerson, gathering: Gathering, perform: Perform): H
     person.dead ? "gone" : "",
     swatch,
     personName(person, isYou),
-    element("span", "quiet", voteSummary(person)),
+    element("span", "quiet", gathering.screen === "lobby" ? lobbyStatus(person) : voteSummary(person)),
     canAccuse ? button("Accuse", "small", true, () => perform(Deed.Accuse, person.seat)) : null,
   );
 }
@@ -94,6 +100,10 @@ function personRow(person: HudPerson, gathering: Gathering, perform: Perform): H
 function personName({ name, murderer, seen, dead }: HudPerson, isYou: boolean): HTMLSpanElement {
   const lastSeen = seen && !dead ? element("small", "quiet", seen) : null;
   return element("span", murderer ? "danger" : "", isYou ? `${name} (you)` : name, lastSeen);
+}
+
+function lobbyStatus({ bot }: HudPerson): string {
+  return bot ? "bot" : "here";
 }
 
 function voteSummary(person: HudPerson): string {

@@ -1,5 +1,6 @@
 namespace browser
 
+const LONE_GUEST: u64 = 1
 const SHADOW_MARGIN: f32 = 2.0
 
 pub struct Session {
@@ -40,7 +41,7 @@ pub fn Session.visiting() -> Session {
 
 pub fn Session.hosting(move host: table.Table) -> Session {
     let session = Session.visiting()
-    session.seat = host.seat_human() ?? 0
+    session.seat = host.seat_guest(LONE_GUEST) ?? 0
     session.hear(host.report_for(session.seat))
     session.host = .Some(move host)
     session

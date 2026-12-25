@@ -1,5 +1,6 @@
 import { build, transform } from "esbuild";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { projectRoot, run } from "./toolchain.mjs";
@@ -7,47 +8,48 @@ import { projectRoot, run } from "./toolchain.mjs";
 const DOWNLOAD_BUDGET_BYTES = 100 * 1024;
 const styleSheets = ["base.css", "panels.css"];
 const outputFolder = join(projectRoot, "dist");
+const siteFolder = join(outputFolder, "site");
+const hostFolder = join(outputFolder, "host");
+const bundling = { bundle: true, minify: true, format: "esm", write: false };
 
-function writeCompressed(name, content) {
-  const compressed = gzipSync(content, { level: 9 });
-  writeFileSync(join(outputFolder, name), content);
-  writeFileSync(join(outputFolder, `${name}.gz`), compressed);
-  return compressed.length;
+function buildModule(entry, path) {
+  run("blood", "build", entry, "--target", "wasm32-unknown-unknown", "--emit", "cdylib", "-o", path);
+  return readFileSync(path);
 }
 
-async function buildPage() {
-  const bundled = await build({
-    entryPoints: [join(projectRoot, "web/src/main.ts")],
-    bundle: true,
-    minify: true,
-    format: "esm",
-    target: "safari16",
-    write: false,
-  });
+async function bundleScript(entry, options) {
+  const { outputFiles } = await build({ ...bundling, entryPoints: [join(projectRoot, entry)], ...options });
+  return outputFiles[0].text.trim();
+}
+
+async function composePage(script) {
   const styles = styleSheets.map((name) => readFileSync(join(projectRoot, "web", name), "utf8")).join("");
   const style = await transform(styles, { loader: "css", minify: true });
   const template = readFileSync(join(projectRoot, "web/index.html"), "utf8");
-  return template
-    .replace("%STYLE%", () => style.code.trim())
-    .replace("%SCRIPT%", () => bundled.outputFiles[0].text.trim());
+  return template.replace("%STYLE%", () => style.code.trim()).replace("%SCRIPT%", () => script);
 }
 
-export async function buildClient() {
-  mkdirSync(outputFolder, { recursive: true });
-  const modulePath = join(outputFolder, "manor.wasm");
-  run("blood", "build", "browser.root", "--target", "wasm32-unknown-unknown", "--emit", "cdylib", "-o", modulePath);
-  const pageBytes = writeCompressed("index.html", await buildPage());
-  const moduleBytes = writeCompressed("manor.wasm", readFileSync(modulePath));
-  const total = pageBytes + moduleBytes;
-  console.log(`page ${pageBytes} + game ${moduleBytes} = ${total} gzipped bytes of ${DOWNLOAD_BUDGET_BYTES}`);
+function weigh(page, game) {
+  const [pageBytes, gameBytes] = [page, game].map((content) => gzipSync(content, { level: 9 }).length);
+  const total = pageBytes + gameBytes;
+  console.log(`page ${pageBytes} + game ${gameBytes} = ${total} gzipped bytes of ${DOWNLOAD_BUDGET_BYTES}`);
   if (total > DOWNLOAD_BUDGET_BYTES) throw new Error("The download budget is exceeded");
 }
 
-export function buildServer() {
-  run("blood", "build", "server.main", "-o", join(outputFolder, "server"));
+export async function buildEverything() {
+  rmSync(outputFolder, { recursive: true, force: true });
+  for (const folder of [siteFolder, hostFolder]) mkdirSync(folder, { recursive: true });
+  const game = buildModule("browser.root", join(siteFolder, "manor.wasm"));
+  const room = buildModule("room.root", join(hostFolder, "room.wasm"));
+  const edition = createHash("sha256").update(game).update(room).digest("hex").slice(0, 12);
+  const define = { EDITION: JSON.stringify(edition) };
+  const page = await composePage(await bundleScript("web/src/main.ts", { target: "safari16", define }));
+  const external = ["cloudflare:workers", "./room.wasm"];
+  const host = await bundleScript("host/src/worker.ts", { target: "es2024", external, define });
+  writeFileSync(join(siteFolder, "index.html"), page);
+  writeFileSync(join(hostFolder, "worker.js"), host);
+  copyFileSync(join(projectRoot, "web/_headers"), join(siteFolder, "_headers"));
+  weigh(page, game);
 }
 
-if (import.meta.main) {
-  await buildClient();
-  if (!process.argv.includes("--client")) buildServer();
-}
+if (import.meta.main) await buildEverything();

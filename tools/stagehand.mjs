@@ -1,19 +1,27 @@
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "playwright-core";
 import { projectRoot } from "./toolchain.mjs";
 
-const STARTUP_ATTEMPTS = 50;
-const ATTEMPT_PAUSE_MILLISECONDS = 40;
+const STARTUP_ATTEMPTS = 200;
+const ATTEMPT_PAUSE_MILLISECONDS = 50;
 
-export async function openServer(port) {
-  const program = join(projectRoot, "dist/server");
-  if (!existsSync(program)) throw new Error("Run pnpm build first");
-  const server = spawn(program, { cwd: projectRoot, env: { ...process.env, PORT: String(port) }, stdio: "ignore" });
+function startServer(port, stdio) {
+  const memory = join(projectRoot, `build/rooms-${port}`);
+  rmSync(memory, { recursive: true, force: true });
+  const program = join(projectRoot, "node_modules/.bin/wrangler");
+  const options = ["dev", "--port", String(port), "--persist-to", memory, "--show-interactive-dev-session=false"];
+  const env = { ...process.env, WRANGLER_SEND_METRICS: "false" };
+  return spawn(program, options, { cwd: projectRoot, env, stdio });
+}
+
+export async function openServer(port, stdio = "ignore") {
+  if (!existsSync(join(projectRoot, "dist/host/worker.js"))) throw new Error("Run pnpm build first");
+  const server = startServer(port, stdio);
   const address = `http://localhost:${port}`;
   for (let attempt = 0; attempt < STARTUP_ATTEMPTS; attempt += 1) {
-    if (await answers(address)) return { address, process: server, close: () => server.kill() };
+    if (await answers(address)) return { address, close: () => server.kill() };
     await new Promise((resolve) => setTimeout(resolve, ATTEMPT_PAUSE_MILLISECONDS));
   }
   server.kill();
@@ -32,8 +40,19 @@ export function openBrowser() {
   return chromium.launch({ channel: "chrome", args: ["--enable-unsafe-swiftshader"] });
 }
 
+function rememberSockets() {
+  window.roomSockets = [];
+  window.WebSocket = class extends window.WebSocket {
+    constructor(...details) {
+      super(...details);
+      window.roomSockets.push(this);
+    }
+  };
+}
+
 export async function openPage(browser, address, viewport, options = {}) {
   const context = await browser.newContext({ viewport, ...options });
+  await context.addInitScript(rememberSockets);
   const page = await context.newPage();
   const problems = [];
   page.on("pageerror", (problem) => problems.push(problem.message));

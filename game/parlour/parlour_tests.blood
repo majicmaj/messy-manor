@@ -4,7 +4,7 @@ priv fn walk_order() -> mystery.Intent { mystery.Intent { push: house.Push { y: 
 
 test "prediction agrees with the table once every order is acknowledged" {
     let host = table.Table.open(3)
-    let seat = host.seat_human() ?? 0
+    let seat = host.seat_guest(1) ?? 0
     let guest = Guest.new()
     guest.hear(host.report_for(seat))
     for _ in 0..12 {
@@ -19,7 +19,7 @@ test "prediction agrees with the table once every order is acknowledged" {
 
 test "unacknowledged orders are replayed on top of an old report" {
     let host = table.Table.open(3)
-    let seat = host.seat_human() ?? 0
+    let seat = host.seat_guest(1) ?? 0
     let guest = Guest.new()
     let stale = host.report_for(seat)
     guest.hear(stale.clone())

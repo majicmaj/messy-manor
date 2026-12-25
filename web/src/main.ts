@@ -1,10 +1,11 @@
-import { connect, inventRoomCode, type Connection } from "./connection.ts";
 import { Controls } from "./controls.ts";
+import { Section } from "./dom.ts";
 import { playEvening } from "./evening.ts";
 import { HudView } from "./hud.ts";
 import { Manor } from "./manor.ts";
-import { askForInvitation, invitationFromAddress, showNotice, type Invitation } from "./menu.ts";
+import { findInvitation, showNotice, type Invitation } from "./menu.ts";
 import { Renderer } from "./renderer.ts";
+import { enterRoom, partyFor } from "./visiting.ts";
 
 const LARGEST_SEED = 2 ** 31;
 
@@ -22,31 +23,23 @@ function prepareTable(invitation: Invitation, manor: Manor): null {
   return null;
 }
 
-function joinRoom(room: string, manor: Manor, overlay: HTMLElement): Promise<Connection> {
-  history.replaceState(null, "", `?room=${room}`);
-  manor.visit();
-  return connect(
-    room,
-    (report) => manor.hear(report),
-    () => showNotice(overlay, "The line went dead", "Your seat has been handed to a bot."),
-  );
-}
-
 async function openManor(overlay: HTMLElement): Promise<void> {
   const loading = Manor.load(fetch("/manor.wasm"));
-  const invitation = invitationFromAddress(new URL(location.href)) ?? (await askForInvitation(overlay));
-  const room = invitation.kind === "together" ? invitation.room || inventRoomCode() : null;
+  const banner = new Section(overlay, "banner");
+  const invitation = await findInvitation(new URL(location.href), overlay);
+  const room = invitation.kind === "together" ? invitation.room : null;
   const manor = await loading;
-  const connection = room ? await joinRoom(room, manor, overlay) : prepareTable(invitation, manor);
+  const line = room ? await enterRoom(room, manor, overlay, banner) : prepareTable(invitation, manor);
   const canvas = requireElement("house", HTMLCanvasElement);
   const controls = new Controls(canvas, manor);
-  const hud = new HudView(overlay, room, (deed, choice) => controls.perform(deed, choice));
+  const hud = new HudView(overlay, room ? partyFor(room) : null, (deed, choice) => controls.perform(deed, choice));
   const renderer = new Renderer(canvas, manor.labels(), () => manor.backdrop());
   canvas.addEventListener("webglcontextlost", () => location.reload());
-  playEvening({ manor, renderer, controls, hud, connection });
+  playEvening({ manor, renderer, controls, hud, line });
 }
 
 const overlay = requireElement("overlay", HTMLDivElement);
 openManor(overlay).catch((problem: unknown) => {
-  showNotice(overlay, "The manor is closed", problem instanceof Error ? problem.message : String(problem));
+  const detail = problem instanceof Error ? problem.message : String(problem);
+  showNotice(overlay, "The manor is closed", detail, "Back to the gate", "/");
 });

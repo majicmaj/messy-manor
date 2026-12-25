@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "node tools/dev.mjs",
     "build": "node tools/build.mjs",
+    "ship": "node tools/deploy.mjs",
+    "prepare": "git config core.hooksPath .githooks",
     "check": "node tools/check.mjs",
     "quality": "node tools/check.mjs style",
     "format": "oxfmt --write .",
@@ -16,12 +18,14 @@
     "shoot": "node tools/shoot.mjs"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
     "esbuild": "^0.28.2",
     "oxc-parser": "^0.164.0",
     "oxfmt": "^0.84.0",
     "oxlint": "^1.99.0",
     "playwright-core": "^1.66.1",
-    "typescript": "^7.1.2"
+    "typescript": "^7.1.2",
+    "wrangler": "^4.177.0"
   },
   "engines": {
     "node": ">=24.2"

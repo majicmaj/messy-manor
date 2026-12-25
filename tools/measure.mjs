@@ -1,12 +1,15 @@
-import { execFileSync } from "node:child_process";
-import { once } from "node:events";
-import { setTimeout } from "node:timers/promises";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { RoomTable } from "../host/src/room-table.ts";
 import { openBrowser, openPage, openServer } from "./stagehand.mjs";
+import { projectRoot } from "./toolchain.mjs";
 
-const ROOMS = 100;
+const ROOM_TICKS = 3000;
+const TICKS_PER_SECOND = 30;
 const SAMPLE_MILLISECONDS = 5000;
 const PORT = 8093;
 const BEGIN_ORDER = new Uint8Array([1, 0, 0, 1]);
+const IDLE_ORDER = new Uint8Array([1, 0, 0, 0]);
 
 async function measureLoad(page) {
   return page.evaluate(() => {
@@ -48,41 +51,23 @@ async function measureFrame(page) {
   };
 }
 
-async function occupyRoom(index, hear) {
-  const letters = String.fromCharCode(65 + (index % 26), 65 + Math.floor(index / 26));
-  const socket = new WebSocket(`ws://localhost:${PORT}/table/${letters}`);
-  socket.binaryType = "arraybuffer";
-  socket.addEventListener("message", ({ data }) => hear(data.byteLength));
-  await once(socket, "open");
-  socket.send(BEGIN_ORDER);
-  return socket;
-}
-
-async function measureServer(server) {
+function measureRoom() {
+  const compiled = new WebAssembly.Module(readFileSync(join(projectRoot, "dist/host/room.wasm")));
+  const room = new RoomTable(compiled, 7n, undefined);
+  const seat = room.seat(1n);
   let bytes = 0;
-  const rooms = Array.from({ length: ROOMS }, (_, index) => occupyRoom(index, (size) => (bytes += size)));
-  const sockets = await Promise.all(rooms);
-  const before = { bytes, processor: processorSeconds(server) };
-  await setTimeout(SAMPLE_MILLISECONDS);
-  const seconds = SAMPLE_MILLISECONDS / 1000;
-  const measurement = {
-    rooms: ROOMS,
-    processorPercent: (((processorSeconds(server) - before.processor) / seconds) * 100).toFixed(1),
-    kilobytesPerPlayerPerSecond: ((bytes - before.bytes) / ROOMS / seconds / 1000).toFixed(2),
-    residentMegabytes: (Number(inspect(server, "rss")) / 1024).toFixed(1),
+  const startedAt = performance.now();
+  for (let tick = 0; tick < ROOM_TICKS; tick += 1) {
+    room.takeOrder(seat, tick === 0 ? BEGIN_ORDER.buffer : IDLE_ORDER.buffer);
+    room.advance();
+    bytes += room.reportFor(seat).length;
+  }
+  const milliseconds = performance.now() - startedAt;
+  return {
+    processorPercentPerRoom: ((milliseconds / ((ROOM_TICKS / TICKS_PER_SECOND) * 1000)) * 100).toFixed(2),
+    kilobytesPerPlayerPerSecond: ((bytes / ROOM_TICKS) * (TICKS_PER_SECOND / 1000)).toFixed(2),
+    memoryMegabytes: (room.memoryBytes / 1e6).toFixed(1),
   };
-  for (const socket of sockets) socket.close();
-  return measurement;
-}
-
-function inspect(server, field) {
-  return execFileSync("ps", ["-o", `${field}=`, "-p", String(server.process.pid)], { encoding: "utf8" }).trim();
-}
-
-function processorSeconds(server) {
-  return inspect(server, "time")
-    .split(":")
-    .reduce((total, part) => total * 60 + Number(part), 0);
 }
 
 const server = await openServer(PORT);
@@ -92,5 +77,5 @@ await page.waitForTimeout(1000);
 console.log("load milliseconds", await measureLoad(page));
 console.log("client", await measureFrame(page));
 await browser.close();
-console.log("server", await measureServer(server));
 server.close();
+console.log("room", measureRoom());

@@ -2,16 +2,24 @@
 
 A social deduction game for 4 to 12 people in a cluttered manor house. The guests tidy up. One or two of them are murderers.
 
-The rules, bots, server and drawing are written in [Blood](https://blood-lang.org) 0.0.22. The browser shell is TypeScript.
+**Play at https://messymanor.hobbyhood.app**
+
+The rules, bots and drawing are written in [Blood](https://blood-lang.org) 0.0.22 and run as WebAssembly in the browser and on Cloudflare. The page and the room host are thin TypeScript shells.
 
 ## Play
+
+- **Host a game with friends** gives you a link, such as `messymanor.hobbyhood.app/ABCD`. Friends who open it join straight away. Bots fill the empty seats.
+- **If you drop out,** the page reconnects by itself. If you closed it, open the link or the site again in the same browser. A bot covers for you meanwhile.
+- **If everybody leaves,** the evening pauses. The room is kept for 12 hours.
+
+To run it on your own machine:
 
 ```sh
 pnpm install
 pnpm dev
 ```
 
-Open http://localhost:8080. Choose "Play with bots" for a local game, or share a room link to play together. Bots fill the empty seats.
+Open http://localhost:8080. One browser holds one seat, so use a private window to play a second guest.
 
 | Key            | Action                                                 |
 | -------------- | ------------------------------------------------------ |
@@ -51,15 +59,24 @@ On Linux, install Clang 19 or later with lld, then set `BLOOD_CC` and `BLOOD_WAS
 
 ## Commands
 
-| Command                       | Purpose                                                                            |
-| ----------------------------- | ---------------------------------------------------------------------------------- |
-| `pnpm dev`                    | Build and serve the game. `PORT` changes the port.                                 |
-| `pnpm check`                  | Run everything CI runs. Add `style`, `rules`, `balance` or `play` to run one part. |
-| `pnpm format`                 | Format TypeScript, CSS and Markdown                                                |
-| `pnpm stage SCENE [TICKS]`    | Draw a scene as text in the terminal                                               |
-| `pnpm stage tournament 500 8` | Play 500 evenings with 8 bots and print the balance                                |
-| `pnpm shoot desktop roaming`  | Save a screenshot of a scene to `build/shots`                                      |
-| `pnpm measure`                | Measure load time, frame cost and server cost                                      |
+| Command                       | Purpose                                                                     |
+| ----------------------------- | --------------------------------------------------------------------------- |
+| `pnpm dev`                    | Build and serve the game. `PORT` changes the port.                          |
+| `pnpm ship`                   | Check the current commit and put it live                                    |
+| `pnpm check`                  | Run every check. Add `style`, `rules`, `balance` or `play` to run one part. |
+| `pnpm format`                 | Format TypeScript, CSS and Markdown                                         |
+| `pnpm stage SCENE [TICKS]`    | Draw a scene as text in the terminal                                        |
+| `pnpm stage tournament 500 8` | Play 500 evenings with 8 bots and print the balance                         |
+| `pnpm shoot desktop roaming`  | Save a screenshot of a scene to `build/shots`                               |
+| `pnpm measure`                | Measure load time, frame cost and room cost                                 |
+
+## Going live
+
+Pushing `main` puts it live. The `pre-push` hook runs `pnpm check`, deploys to Cloudflare, then lets the push through. A failed check stops both. There is no hosted CI.
+
+`pnpm install` sets up the hook. Log in once with `pnpm wrangler login`. A push from a computer without the hook, or an edit on GitHub, does not deploy.
+
+Deploying reconnects everybody. Rooms are saved every two seconds, so evenings carry on. If a change alters the shape of `Keepsake` or anything inside it, open rooms start again in the lobby.
 
 ## Scenes
 
@@ -85,8 +102,9 @@ The same scenes serve the browser, the terminal, the screenshots and the tests.
 | `game/easel`     | Strokes, colours and canvases                                             |
 | `game/pastimes`  | The mini-games: rules, layouts and shapes                                 |
 | `game/parlour`   | Prediction, drawing, the map, the notebook, heads-up text                 |
-| `game/telegraph` | WebSocket messages                                                        |
-| `apps/server`    | Web server and rooms                                                      |
+| `apps/room`      | The WebAssembly module that hosts one room                                |
+| `host`           | The Cloudflare Worker, with one Durable Object for each room              |
+| `shared`         | What the page and the host agree on                                       |
 | `apps/browser`   | The WebAssembly module that the page loads                                |
 | `apps/stage`     | The terminal stage                                                        |
 | `web`            | Page, input, WebGL and styles                                             |
@@ -109,15 +127,15 @@ Packages under `game` hold no capabilities, so they cannot reach the network, fi
 
 The limits live in `tools/quality/limits.mjs` and apply to Blood, TypeScript and the tools.
 
-| Limit                 | Value             |
-| --------------------- | ----------------- |
-| File length           | 200 lines         |
-| Function length       | 40 lines          |
-| Nesting               | 3 levels          |
-| Cyclomatic complexity | 10                |
-| Cognitive complexity  | 10                |
-| Parameters            | 6                 |
-| Line width            | 120               |
-| Comments              | none              |
-| Download              | 100 KB compressed |
-| CI job                | 1 minute          |
+| Limit                 | Value                |
+| --------------------- | -------------------- |
+| File length           | 200 lines            |
+| Function length       | 40 lines             |
+| Nesting               | 3 levels             |
+| Cyclomatic complexity | 10                   |
+| Cognitive complexity  | 10                   |
+| Parameters            | 6                    |
+| Line width            | 120                  |
+| Comments              | none                 |
+| Download              | 100 KB compressed    |
+| Whole check           | 30 seconds (warning) |

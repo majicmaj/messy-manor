@@ -20,6 +20,7 @@ pub struct Guest {
     pub sight: mystery.View
     pub silhouettes: Vec<Silhouette>
     pub notebook: Notebook
+    pub bots: Vec<bool>
     priv pending: Vec<table.Order>
     priv sequence: u32
     priv before: house.Point
@@ -33,12 +34,15 @@ pub fn Guest.new() -> Guest {
         sight: mystery.Match.gather(0, mystery.USUAL_PEOPLE).view_for(0),
         silhouettes: [],
         notebook: Notebook.blank(),
+        bots: [],
         pending: [],
         sequence: 0,
         before: doorstep,
         now: doorstep,
     }
 }
+
+pub fn Guest.rejoin(mut guest: Guest) { guest.pending.clear() }
 
 pub fn Guest.give_order(mut guest: Guest, intent: mystery.Intent) -> table.Order {
     guest.sequence += 1
@@ -59,6 +63,7 @@ pub fn Guest.hear(mut guest: Guest, move report: table.Report) {
     let acknowledged = report.acknowledged
     guest.pending.retain { order => order.sequence > acknowledged }
     let at = report.sight.at
+    guest.bots = [report.is_bot(seat) for seat in 0..report.sight.roster.len().to_u32()]
     guest.sight = move report.sight
     let people = guest.sight.roster.len().to_u32()
     if people != guest.manor.people { guest.manor = house.House.build(people) }

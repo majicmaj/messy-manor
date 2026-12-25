@@ -16,6 +16,7 @@ export interface HudPerson {
   votes: number;
   murderer: boolean;
   seen: string;
+  bot: boolean;
 }
 
 export interface Hud {

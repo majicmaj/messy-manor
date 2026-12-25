@@ -3,12 +3,7 @@ import { join } from "node:path";
 import { projectRoot } from "../toolchain.mjs";
 import { inspect } from "./rules.mjs";
 
-const inspected = [
-  "{game,apps}/**/*.blood",
-  "{web,tools,tests}/**/*.{ts,mjs,css,html}",
-  ".github/workflows/*.yml",
-  "workspace.blood",
-];
+const inspected = ["{game,apps}/**/*.blood", "{web,host,shared,tools,tests}/**/*.{ts,mjs,css,html}", "workspace.blood"];
 
 function inspectPurity(filename, source) {
   const isPure = source.includes("caps: []") && !/caps: \[[^\]]/.test(source);

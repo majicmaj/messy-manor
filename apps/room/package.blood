@@ -1,0 +1,8 @@
+Package {
+    name: "room"
+    src: "."
+    entry: "room.root"
+    caps: []
+    deps: [Dep { name: "table", caps: [] }]
+    ffi: Ffi { symbols: ["room_*"] }
+}

@@ -3,7 +3,9 @@ namespace table
 pub const QUEUE_LIMIT: u64 = 6
 
 pub struct Pilot {
-    pub is_human: bool = false
+    pub guest: Option<u64> = .None
+    pub is_seated: bool = false
+    pub silence: u32 = 0
     pub acknowledged: u32 = 0
     pub queue: Vec<Order> = []
     pub butler: Butler
@@ -38,39 +40,21 @@ pub fn Table.invite(mut table: Table, people: u32) {
 priv fn Table.seats_in_use(table: Table) -> u32 {
     let last: u32 = 0
     for seat in 0..table.pilots.len().to_u32() {
-        if table.pilots[seat].is_human { last = seat + 1 }
+        if table.pilots[seat].is_seated { last = seat + 1 }
     }
     last
 }
 
-pub fn Table.seat_human(mut table: Table) -> Option<u32> {
-    if table.human_count() == table.pilots.len() { table.invite(table.pilots.len().to_u32() + 1) }
-    for seat in 0..table.pilots.len().to_u32() {
-        if !table.pilots[seat].is_human && table.game.people[seat].alive {
-            table.pilots[seat].is_human = true
-            table.pilots[seat].acknowledged = 0
-            table.pilots[seat].queue.clear()
-            return .Some(seat)
-        }
-    }
-    .None
+pub fn Table.take_order(mut table: Table, seat: u32, order: Order) {
+    if seat >= table.pilots.len() { return }
+    table.pilots[seat].silence = 0
+    table.pilots[seat].queue.push(order)
 }
-
-pub fn Table.release_seat(mut table: Table, seat: u32) { table.pilots[seat].is_human = false }
-
-pub fn Table.human_count(table: Table) -> u64 {
-    let count: u64 = 0
-    for pilot in table.pilots {
-        if pilot.is_human { count += 1 }
-    }
-    count
-}
-
-pub fn Table.take_order(mut table: Table, seat: u32, order: Order) { table.pilots[seat].queue.push(order) }
 
 pub fn Table.advance(mut table: Table) {
     for seat in 0..table.pilots.len().to_u32() {
-        if table.pilots[seat].is_human {
+        table.pilots[seat].grow_quiet()
+        if table.pilots[seat].is_present() {
             table.follow_human(seat)
         } else if table.bots_awake {
             table.follow_butler(seat)
@@ -108,5 +92,9 @@ priv fn Table.follow_butler(mut table: Table, seat: u32) {
 }
 
 pub fn Table.report_for(table: Table, seat: u32) -> Report {
-    Report { acknowledged: table.pilots[seat].acknowledged, sight: table.game.view_for(seat) }
+    Report {
+        acknowledged: table.pilots[seat].acknowledged,
+        seated: table.seated_mask(),
+        sight: table.game.view_for(seat),
+    }
 }

@@ -10,7 +10,7 @@ const measured = [
   ["cognitive", limits.cognitive, "cognitive complexity"],
 ];
 
-const markupComment = { ".css": "/*", ".html": "<!--", ".yml": "# " };
+const markupComment = { ".css": "/*", ".html": "<!--" };
 
 export function inspect(filename, source) {
   const { comments, functions } = measure(filename, source);

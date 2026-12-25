@@ -84,6 +84,10 @@ export class Manor {
     this.handle = this.exports.manor_visit();
   }
 
+  rejoin(): void {
+    this.exports.manor_rejoin(this.handle);
+  }
+
   stage(sceneName: string): boolean {
     const { written } = textEncoder.encodeInto(sceneName, this.bytes(BYTE_CAPACITY));
     this.handle = this.exports.manor_stage(this.byteAddress, written);

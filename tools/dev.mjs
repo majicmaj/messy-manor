@@ -1,6 +1,8 @@
-import { buildClient, buildServer } from "./build.mjs";
-import { run } from "./toolchain.mjs";
+import { buildEverything } from "./build.mjs";
+import { openServer } from "./stagehand.mjs";
 
-await buildClient();
-buildServer();
-run("dist/server");
+const DEFAULT_PORT = 8080;
+
+await buildEverything();
+const { address } = await openServer(Number(process.env.PORT ?? DEFAULT_PORT), "inherit");
+console.log(`Messy Manor is open on ${address}`);

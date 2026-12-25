@@ -4,6 +4,7 @@ export interface ManorExports {
   blood_alloc(size: number, alignment: number): number;
   manor_host(seed: number): bigint;
   manor_visit(): bigint;
+  manor_rejoin(handle: bigint): void;
   manor_stage(name: number, length: number): bigint;
   manor_order(
     handle: bigint,

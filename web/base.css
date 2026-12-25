@@ -131,6 +131,15 @@ button.primary:disabled {
   cursor: default;
 }
 
+button.plain {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--quiet);
+  font-size: 13px;
+}
+
 button.small {
   min-height: 32px;
   padding: 0 12px;

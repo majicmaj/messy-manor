@@ -1,0 +1,83 @@
+namespace table
+
+const NEVER_CLAIMED: u32 = 0xffff_ffff
+const PATIENCE: u32 = 5 * mystery.TICKS_PER_SECOND
+
+pub fn Table.seat_guest(mut table: Table, guest: u64) -> Option<u32> {
+    if table.seat_of(guest) is .Some(seat) { return .Some(table.sit(seat, guest)) }
+    if table.is_spoken_for() { table.invite(table.pilots.len().to_u32() + 1) }
+    let seat = table.spare_seat()?
+    .Some(table.sit(seat, guest))
+}
+
+pub fn Table.seat_of(table: Table, guest: u64) -> Option<u32> {
+    for seat in 0..table.pilots.len().to_u32() {
+        if table.pilots[seat].guest == .Some(guest) { return .Some(seat) }
+    }
+    .None
+}
+
+priv fn Table.sit(mut table: Table, seat: u32, guest: u64) -> u32 {
+    table.pilots[seat].guest = .Some(guest)
+    table.pilots[seat].is_seated = true
+    table.pilots[seat].silence = 0
+    table.pilots[seat].acknowledged = 0
+    table.pilots[seat].queue.clear()
+    seat
+}
+
+priv fn Table.is_spoken_for(table: Table) -> bool {
+    for pilot in table.pilots {
+        if pilot.guest is .None { return false }
+    }
+    true
+}
+
+priv fn Table.spare_seat(table: Table) -> Option<u32> {
+    let best: Option<u32> = .None
+    let longest_absence: u32 = 0
+    for seat in 0..table.pilots.len().to_u32() {
+        let absence = table.absence_of(seat)
+        if absence > longest_absence {
+            best = .Some(seat)
+            longest_absence = absence
+        }
+    }
+    best
+}
+
+priv fn Table.absence_of(table: Table, seat: u32) -> u32 {
+    let is_playable = table.game.people[seat].alive || table.game.phase is .Over(_)
+    if table.pilots[seat].is_seated || !is_playable { return 0 }
+    if table.pilots[seat].guest is .None { NEVER_CLAIMED } else { std.num.max(table.pilots[seat].silence, 1) }
+}
+
+pub fn Table.release_seat(mut table: Table, seat: u32) {
+    if seat >= table.pilots.len() { return }
+    table.pilots[seat].is_seated = false
+    table.pilots[seat].butler.lose_track()
+}
+
+pub fn Table.seated_mask(table: Table) -> u32 {
+    let mask: u32 = 0
+    for seat in 0..table.pilots.len().to_u32() {
+        if table.pilots[seat].is_seated { mask |= 1u32 << seat }
+    }
+    mask
+}
+
+pub fn Report.is_bot(report: Report, seat: u32) -> bool { report.seated & (1u32 << seat) == 0 }
+
+pub fn Table.is_attended(table: Table) -> bool {
+    for pilot in table.pilots {
+        if pilot.is_present() { return true }
+    }
+    false
+}
+
+pub fn Pilot.is_present(pilot: Pilot) -> bool { pilot.is_seated && pilot.silence < PATIENCE }
+
+pub fn Pilot.grow_quiet(mut pilot: Pilot) {
+    pilot.silence = pilot.silence.saturating_add(1)
+    if pilot.silence == PATIENCE { pilot.butler.lose_track() }
+}
