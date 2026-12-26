@@ -33,15 +33,14 @@ async function walkWithFocusedButton(browser, address) {
 
 async function openADoor(browser, address) {
   const { page, problems } = await openPage(browser, `${address}/?scene=shut-in`, viewport);
-  await page.keyboard.down("KeyW");
-  await page.waitForTimeout(400);
-  await page.keyboard.up("KeyW");
-  await page.keyboard.down("KeyA");
-  await page.locator("button[aria-label=Door]").waitFor({ timeout: 5000 });
-  await page.keyboard.up("KeyA");
+  const door = page.locator("button[aria-label=Door]");
+  await page.keyboard.press("KeyW", { delay: 1000 });
+  for (let step = 0; step < 20 && !(await door.isVisible()); step += 1) {
+    await page.keyboard.press("KeyA", { delay: 100 });
+  }
   await page.keyboard.press("KeyE");
-  await page.locator("button[aria-label=Door]").waitFor({ state: "hidden" });
-  await page.locator("button[aria-label=Door]").waitFor();
+  await door.waitFor({ state: "hidden" });
+  await door.waitFor();
   assert.deepEqual(problems, []);
   await page.close();
 }
