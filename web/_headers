@@ -1,3 +1,6 @@
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: same-origin
+
+/foley-*
+  Cache-Control: public, max-age=31536000, immutable

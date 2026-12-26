@@ -1,14 +1,66 @@
-import { chores } from "./chores.ts";
-import { house } from "./house.ts";
-import { drama } from "./drama.ts";
-import { knock, pluck, type Pair } from "./voices.ts";
-
-const controls = { tap: [knock(0, 551, 1, 82), pluck(0, 740, 105)] } satisfies Record<string, Pair>;
-export const groups = { "Around the house": house, Drama: drama, Chores: chores, Interface: controls };
-const recipes = { ...house, ...drama, ...chores, ...controls };
-export type Cue = keyof typeof recipes;
+export const groups = {
+  "Around the house": [
+    "step-wood",
+    "step-carpet",
+    "step-grass",
+    "door",
+    "panel-crawl",
+    "vacuum",
+    "mower",
+    "pick-up",
+    "put-down",
+    "wrong",
+    "chore-done",
+  ],
+  Drama: [
+    "strike",
+    "body-found",
+    "meeting-bell",
+    "vote",
+    "ejected",
+    "fire-alarm",
+    "lights-out",
+    "lights-on",
+    "ghost",
+    "win-household",
+    "win-murderer",
+    "round-start",
+  ],
+  Chores: [
+    "cloth-fold",
+    "laundry-drop",
+    "scrub",
+    "dust",
+    "egg-catch",
+    "splash",
+    "water-pour",
+    "kettle-pour",
+    "tea-stir",
+    "match-strike",
+    "fire-crackle",
+    "flame-pat",
+    "photo-straighten",
+    "switch-flip",
+    "cutlery-clink",
+    "dish-place",
+    "book-slide",
+    "log-drop",
+    "toy-block",
+    "heirloom-chime",
+  ],
+  Interface: ["tap"],
+} as const;
+export type Cue = (typeof groups)[keyof typeof groups][number];
 export type Take = "A" | "B";
-export const cues = Object.keys(recipes) as Cue[];
-export function recipe(cue: Cue): Pair {
-  return recipes[cue];
-}
+export const cues: Cue[] = Object.values(groups).flat();
+export const loopLead = 0.1;
+export const loopSeconds: Partial<Record<Cue, number>> = {
+  vacuum: 1.6,
+  mower: 2,
+  "fire-alarm": 1.2,
+  scrub: 1.6,
+  dust: 1.6,
+  "water-pour": 2,
+  "kettle-pour": 2,
+  "fire-crackle": 3,
+};

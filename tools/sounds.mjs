@@ -1,11 +1,20 @@
 import { build, transform } from "esbuild";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { cpSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { projectRoot } from "./toolchain.mjs";
 
-async function bundle(entry) {
+const recordings = join(projectRoot, "web/foley");
+
+function foleyFolder() {
+  const hash = createHash("sha256");
+  for (const name of readdirSync(recordings).toSorted()) hash.update(readFileSync(join(recordings, name)));
+  return "foley-" + hash.digest("hex").slice(0, 12);
+}
+
+async function bundle(entry, folder) {
   const path = join(projectRoot, "web/src/sounds", entry + ".ts");
   const result = await build({
     entryPoints: [path],
@@ -13,6 +22,7 @@ async function bundle(entry) {
     format: "esm",
     minify: true,
     target: "safari16",
+    define: { FOLEY_FOLDER: JSON.stringify(folder) },
     write: false,
   });
   return result.outputFiles[0].text.trim();
@@ -20,9 +30,10 @@ async function bundle(entry) {
 const read = (name) => readFileSync(join(projectRoot, "web", name), "utf8");
 
 export async function buildSounds(siteFolder) {
-  const engine = await bundle("index");
+  const folder = foleyFolder();
+  const engine = await bundle("index", folder);
   console.log("SoundBox", gzipSync(engine, { level: 9 }).length, "gzipped bytes");
-  const script = await bundle("page");
+  const script = await bundle("page", folder);
   const style = await transform(read("base.css") + read("sounds.css"), {
     loader: "css",
     minify: true,
@@ -32,6 +43,7 @@ export async function buildSounds(siteFolder) {
     .replace("%STYLE%", () => style.code)
     .replace("%SCRIPT%", () => script);
   mkdirSync(siteFolder, { recursive: true });
+  cpSync(recordings, join(siteFolder, folder), { recursive: true });
   writeFileSync(join(siteFolder, "sounds.html"), page);
 }
 if (import.meta.main) {
@@ -39,8 +51,8 @@ if (import.meta.main) {
   await buildSounds(folder);
   const port = Number(process.env.PORT ?? 5187);
   createServer((request, response) => {
-    if (request.url === "/favicon.ico") return response.writeHead(204).end();
-    response.setHeader("Content-Type", "text/html; charset=utf-8");
-    response.end(readFileSync(join(folder, "sounds.html")));
+    const isRecording = /^\/foley-[0-9a-f]+\/[a-z-]+\.mp3$/.test(request.url);
+    response.setHeader("Content-Type", isRecording ? "audio/mpeg" : "text/html; charset=utf-8");
+    response.end(readFileSync(join(folder, isRecording ? request.url : "sounds.html")));
   }).listen(port, "127.0.0.1", () => console.log("http://127.0.0.1:" + port + "/sounds"));
 }

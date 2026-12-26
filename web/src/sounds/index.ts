@@ -1,5 +1,5 @@
-import { recipe, type Cue, type Take } from "./catalog.ts";
-import { render } from "./render.ts";
+import { loopLead, loopSeconds, type Cue, type Take } from "./catalog.ts";
+import { thread, type Reel } from "./reel.ts";
 export { cues, type Cue, type Take } from "./catalog.ts";
 
 type Options = { volume?: number; pan?: number; take?: Take; onEnded?: () => void };
@@ -17,9 +17,24 @@ function mixer() {
   return { context, master };
 }
 
+function roll(source: AudioBufferSourceNode, gain: AudioParam, { buffer, opening }: Reel, volume: number) {
+  const now = source.context.currentTime;
+  source.buffer = buffer;
+  gain.setValueAtTime(0, now);
+  gain.linearRampToValueAtTime(volume, now + (source.loop ? 0.024 : 0.002));
+  source.start(now, source.loop ? loopLead : opening);
+}
+
+function fadeOut(context: AudioContext, source: AudioBufferSourceNode, gain: AudioParam) {
+  const now = context.currentTime;
+  gain.cancelScheduledValues(now);
+  gain.setTargetAtTime(0, now, 0.006);
+  source.stop(now + 0.035);
+}
+
 export class SoundBox {
   private audio?: ReturnType<typeof mixer>;
-  private buffers = new Map<string, Promise<AudioBuffer>>();
+  private reels = new Map<string, Promise<Reel>>();
   private loops = new Map<Cue, Stop>();
   private stride = 0;
 
@@ -29,10 +44,11 @@ export class SoundBox {
     if (context.state !== "running") void context.resume();
     return this.audio;
   }
-  private buffer(cue: Cue, take: Take) {
+  prepare(cue: Cue, take: Take = "A") {
     const key = cue + take;
-    const pending = this.buffers.get(key) ?? render(cue, take);
-    this.buffers.set(key, pending);
+    const pending = this.reels.get(key) ?? thread(this.unlock().context, cue, take);
+    this.reels.set(key, pending);
+    pending.catch(() => this.reels.delete(key));
     return pending;
   }
   private speed(cue: Cue) {
@@ -40,43 +56,42 @@ export class SoundBox {
     this.stride = 1 - this.stride;
     return 0.93 + this.stride * 0.08 + Math.random() * 0.06;
   }
-  private begin(cue: Cue, options: Options, loop: boolean): Stop {
+  private wire(cue: Cue, pan: number, period: number) {
     const { context, master } = this.unlock();
-    const { volume = 1, pan = 0, take = "A", onEnded } = options;
-    let stopped = false;
     const source = context.createBufferSource();
     const gain = context.createGain();
     const position = context.createStereoPanner();
     position.pan.value = Math.max(-1, Math.min(1, pan));
-    source.loop = loop;
+    source.loop = period > 0;
+    source.loopStart = loopLead;
+    source.loopEnd = loopLead + period;
     source.playbackRate.value = this.speed(cue);
-    source.addEventListener("ended", () => onEnded?.());
-    void this.buffer(cue, take).then((buffer) => {
-      if (stopped) return;
-      source.buffer = buffer;
-      source.connect(gain).connect(position).connect(master);
-      const now = context.currentTime;
-      gain.gain.setValueAtTime(0, now);
-      gain.gain.linearRampToValueAtTime(volume, now + (loop ? 0.024 : 0.002));
-      source.start(now);
-    });
+    source.connect(gain).connect(position).connect(master);
+    return { context, source, gain: gain.gain };
+  }
+  private begin(cue: Cue, options: Options, period: number): Stop {
+    const { volume = 1, pan = 0, take = "A", onEnded } = options;
+    const { context, source, gain } = this.wire(cue, pan, period);
+    const finish = () => onEnded?.();
+    let stopped = false;
+    source.addEventListener("ended", finish);
+    const start = (reel: Reel) => {
+      if (!stopped) roll(source, gain, reel, volume);
+    };
+    this.prepare(cue, take).then(start, finish);
     return () => {
-      if (stopped) return;
+      if (!stopped && source.buffer) fadeOut(context, source, gain);
       stopped = true;
-      if (!source.buffer) return;
-      const now = context.currentTime;
-      gain.gain.cancelScheduledValues(now);
-      gain.gain.setTargetAtTime(0, now, 0.006);
-      source.stop(now + 0.035);
     };
   }
   play(cue: Cue, options: Options = {}) {
-    return this.begin(cue, options, false);
+    return this.begin(cue, options, 0);
   }
   startLoop(cue: Cue, options: Options = {}): Stop {
-    if (!recipe(cue)[2]) throw new Error(cue + " cannot loop");
+    const period = loopSeconds[cue];
+    if (!period) throw new Error(cue + " cannot loop");
     this.stopLoop(cue);
-    const stop = this.begin(cue, options, true);
+    const stop = this.begin(cue, options, period);
     const finish = () => {
       stop();
       if (this.loops.get(cue) === finish) this.loops.delete(cue);

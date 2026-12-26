@@ -1,12 +1,12 @@
 import { button, element } from "../dom.ts";
-import { groups, recipe } from "./catalog.ts";
+import { groups, loopSeconds } from "./catalog.ts";
 import { cues, SoundBox, type Cue, type Stop, type Take } from "./index.ts";
 
 const box = new SoundBox();
 const progress = element("output", "");
 const main = document.querySelector("main");
 const footer = document.querySelector("footer");
-const storageKey = "manor-sounds-1";
+const storageKey = "manor-sounds-2";
 type Choice = Take | "no";
 type Ballot = Partial<Record<Cue, Choice>>;
 let playing: HTMLButtonElement | undefined;
@@ -60,7 +60,7 @@ function silence() {
   stop = undefined;
 }
 function listen(cue: Cue, take: Take, control: HTMLButtonElement) {
-  const loop = Boolean(recipe(cue)[2]);
+  const loop = Boolean(loopSeconds[cue]);
   const toggle = loop && playing === control;
   silence();
   if (toggle) return;
@@ -78,7 +78,7 @@ function listen(cue: Cue, take: Take, control: HTMLButtonElement) {
 }
 function row(cue: Cue) {
   const label = cue.charAt(0).toUpperCase() + cue.slice(1).replaceAll("-", " ");
-  const loop = recipe(cue)[2] ? " ↻" : "";
+  const loop = loopSeconds[cue] ? " ↻" : "";
   let heard: Take | undefined;
   const accept = button("✓", "", false, () => heard && choose(heard));
   const reject = button("No", "", true, () => choose("no"));
@@ -115,7 +115,7 @@ function row(cue: Cue) {
   return element("div", "row", element("span", "", label + loop), first, second, accept, reject);
 }
 for (const [title, group] of Object.entries(groups)) {
-  main?.append(element("h2", "", title), ...Object.keys(group).map((cue) => row(cue as Cue)));
+  main?.append(element("h2", "", title), ...group.map(row));
 }
 count();
 document.addEventListener("visibilitychange", () => {
