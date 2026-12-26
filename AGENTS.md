@@ -21,6 +21,7 @@
 - Pushing `main` deploys. Never add GitHub Actions or skip the hook. Keep the whole check under 30 seconds.
 - Fill the mini-game bar as the player works. Keep `Item.amount` moving and `Board.progress` does the rest.
 - A face shows only what its viewer already knows. Moods come from `Guest.glance_of` in `game/parlour/glances.blood`, and each mood is a row in `game/pastimes/faces.blood`.
+- A guest is a round body in one colour with a big nose and a small hat pulled low. Tell guests apart by the outline of the hat and one plain band, never by fine detail. Check any change at phone size.
 - Sounds are CC0 recordings mixed by recipes in `tools/foley/scores`, two takes each. `node tools/foley.mjs CUE...` rebuilds them into `web/foley`. Only use CC0 sources, listed in `tools/foley/props.mjs`. Hear them at `/sounds` or with `node tools/sounds.mjs`. The game plays take A of each. `web/src/sounds/hearing.ts` decides what is heard, and `web/src/sounds/band.ts` plays it. Both load after the game opens, so they stay out of the first download.
 - People come and go by dissolving into dots. Set `Canvas.veil` for that, never a lower alpha. Fire is one `Canvas.flame` stroke, drawn by the shader from `Canvas.clock`.
 - Write shapes and furniture in whole hundredths, so the art tables stay small.

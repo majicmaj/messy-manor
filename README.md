@@ -134,7 +134,7 @@ Packages under `game` hold no capabilities, so they cannot reach the network, fi
 - **The comic style itself:** `web/src/stroke-shaders.ts`. It draws the ink outlines, shading, wood, marble, carpet and wallpaper on the GPU, so new art is only a few numbers and nothing is downloaded as a picture
 - **Icons and portraits in the interface:** `game/parlour/pictures.blood`, drawn once at the start from the same art
 - **The hand that shows how a mini-game works:** `game/pastimes/coaching.blood`
-- **Mini-game art:** `game/pastimes/shapes.blood`, a table of rounded shapes for each object. `fittings.blood` holds the furniture and `costumes.blood` the people and their hats
+- **Mini-game art:** `game/pastimes/shapes.blood`, a table of rounded shapes for each object. `fittings.blood` holds the furniture and `costumes.blood` the people and their hats. Their eyes are in `faces.blood`, and their noses, mouths and moustaches in `muzzles.blood`
 - **Murder, alarm, verdict and ending scenes:** `web/src/drama-scenes.ts`. `web/src/drama.ts` decides when each one plays. The burst and flying hat are in `game/parlour/falls.blood`
 - **Doors, lamps and dark rooms:** `game/parlour/doorways.blood` and `household.blood`. Their rules are in `game/mystery/household.blood`
 - **Floors, rugs and colours in the house:** `game/parlour/theme.blood`, with one row for each room

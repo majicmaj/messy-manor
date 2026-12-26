@@ -179,6 +179,6 @@ priv fn Item.trace(item: Item, shape: Shape, paint: easel.Paint, spread: f32) ->
         height: shape.height.to_f32() * scale + spread * 2.0,
         paint,
         roundness: shape.round.to_f32() * scale + spread,
-        turn: item.turn,
+        turn: item.turn + shape.turn.to_f32() / 100.0,
     }
 }

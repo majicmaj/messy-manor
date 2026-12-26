@@ -9,12 +9,12 @@ pub enum Look {
     Flame, Hob, Drape, Bell, Basin, Fuses, Shelf, Coop, Tub, Table,
     Panel, Bed, Sofa, Tree, Flower, Window, Sconce, Clock, Piano, Candles, Barrel, Chair,
     Bookcase, Spectre, Hand, Bulb, Door, Broom, Envelope, Robot, Lamp, Badge, Splat,
-    Visitor, Fallen, SunHat, PeakedCap, Bowler, Turban, TopHat, Bow,
+    Visitor, Fallen, Fez, PeakedCap, Bowler, Beret, TopHat, Bow,
     Hen, Bubble, Plank, Can, Cabinet, Lid, Snapshot,
     Vacuum, Kettle, TeaBag, Jug, Sugar, Trousers, Dress, Towel, Bloomers,
     Planter, Daisy, Cactus, Flytrap, Tulip, Bonsai, Router,
     Armchair, Stairs, Toilet, Cupboard, Sideboard, Crate, Fountain, Bust, Globe, Nightstand, Bench,
-    CaptainCap, Bonnet, ClericHat, Boater, Topee, Tiara,
+    Deerstalker, ChefHat, Pillbox, Boater, Fedora, Crown,
 }
 
 pub const TINT: u32 = 0x1000000
@@ -29,6 +29,7 @@ pub struct Shape {
     pub height: i16
     pub round: i16
     pub color: u32
+    pub turn: i16 = 0
 }
 
 pub const SHAPES: [Shape; 145] = [

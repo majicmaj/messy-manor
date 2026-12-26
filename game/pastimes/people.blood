@@ -9,9 +9,10 @@ pub const PEOPLE_COLORS: [u32; 12] = [
 ]
 
 const HATS: [Look; 12] = [
-    .SunHat, .PeakedCap, .Bowler, .Turban, .TopHat, .Bow,
-    .CaptainCap, .Bonnet, .ClericHat, .Boater, .Topee, .Tiara,
+    .Fez, .PeakedCap, .Bowler, .Beret, .TopHat, .Bow,
+    .Deerstalker, .ChefHat, .Pillbox, .Boater, .Fedora, .Crown,
 ]
+const STARTLED_HOP: f32 = 0.1
 
 pub fn person(seat: u32, at: easel.Spot, size: f32, turn: f32) -> Item {
     Item { look: .Visitor, tint: PEOPLE_COLORS[seat], at, start: at, home: at, size, turn, kind: seat }
@@ -27,18 +28,23 @@ pub fn paint_character(mut canvas: easel.Canvas, figure: Item, presence: f32) {
 pub fn paint_dressed(mut canvas: easel.Canvas, figure: Item, presence: f32) {
     for part in [figure, figure.hat()] { paint_item(mut canvas, part, presence) }
     if figure.look != .Fallen { paint_eyes(mut canvas, figure, presence) }
+    paint_muzzle(mut canvas, figure, presence)
 }
 
-priv fn Item.hat(figure: Item) -> Item { Item { look: HATS[figure.kind], ..figure } }
+priv fn Item.hat(figure: Item) -> Item {
+    let hop = if figure.is_startled() { STARTLED_HOP * figure.size } else { 0.0 }
+    let lift = easel.Spot { x: 0.0, y: -hop }.turned(figure.turn)
+    Item { look: HATS[figure.kind], at: figure.at.moved(lift.x, lift.y), ..figure }
+}
 
 pub fn paint_fallen(mut canvas: easel.Canvas, figure: Item) {
     paint_character(mut canvas, Item { look: .Fallen, ..figure }, 1.0)
-    for eye in [-0.16f32, 0.16] {
+    for eye in [-0.2f32, 0.2] {
         for slant in [-0.8f32, 0.8] {
-            let offset = easel.Spot { x: eye * figure.size, y: -0.13 * figure.size }.turned(figure.turn)
+            let offset = easel.Spot { x: eye * figure.size, y: -0.01 * figure.size }.turned(figure.turn)
             canvas.stroke(easel.Stroke {
                 center: figure.at.moved(offset.x, offset.y),
-                width: 0.27 * figure.size,
+                width: 0.25 * figure.size,
                 height: 0.07 * figure.size,
                 paint: easel.Paint.hex(CROSS_COLOR),
                 turn: figure.turn + slant,
