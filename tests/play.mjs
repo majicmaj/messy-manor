@@ -118,7 +118,8 @@ async function changeTheBots(hostPage, friendPage) {
     await friendPage.locator(".bots", { hasText: String(bots) }).waitFor();
   }
   assert.equal(await friendPage.locator(".tile.nobody").count(), 2);
-  assert.ok(await friendPage.getByRole("button", { name: "Begin the evening" }).isDisabled());
+  assert.ok(await hostPage.getByRole("button", { name: "Begin the evening" }).isDisabled());
+  await friendPage.locator(".awaited").waitFor();
   await friendPage.getByRole("button", { name: "More bots" }).click();
   await hostPage.locator(".tile.bot").first().waitFor();
   await hostPage.getByRole("button", { name: "More bots" }).click();

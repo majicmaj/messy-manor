@@ -13,6 +13,7 @@ pub struct Report {
     pub acknowledged: u32
     pub company: Vec<Company>
     pub names: Vec<str>
+    pub host: Option<u32>
     pub sight: mystery.View
 }
 

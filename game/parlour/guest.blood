@@ -34,6 +34,7 @@ pub struct Guest {
     pub notebook: Notebook
     pub company: Vec<table.Company>
     pub names: Vec<str>
+    pub host: Option<u32>
     pub lantern: f32
     pub leaves: Vec<f32>
     priv pending: Vec<table.Order>
@@ -54,6 +55,7 @@ pub fn Guest.new() -> Guest {
         notebook: Notebook.blank(),
         company: [],
         names: [],
+        host: .None,
         lantern: 0.0,
         leaves: [],
         pending: [],
@@ -88,6 +90,7 @@ pub fn Guest.hear(mut guest: Guest, move report: table.Report) {
     let at = report.sight.at
     guest.company = report.company.clone()
     guest.names = report.names.clone()
+    guest.host = report.host
     for fall in fresh_falls(guest.sight, report.sight) { guest.falls.push(fall) }
     for puff in fresh_puffs(guest.manor, guest.sight, report.sight) { guest.puffs.push(puff) }
     guest.sight = move report.sight

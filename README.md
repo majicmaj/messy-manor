@@ -11,6 +11,7 @@ The rules, bots and drawing are written in [Blood](https://blood-lang.org) 0.0.2
 - **Host a game with friends** gives you a link, such as `messymanor.hobbyhood.app/ABCD`. Up to 12 people can join, and the lobby shows every free place. Friends who open the link join straight away. If an evening is underway and no bot can give up a seat, they wait at the door and come in when it ends.
 - **Add bots or play without them.** A new room has 3 bots. Use the − and + beside the robot to choose from none to 11. Friends join alongside the bots. A game needs 4 players, so an empty seat waits for a friend or a bot.
 - **A friend who arrives late** takes over from a bot.
+- **Only the host can start.** The host is whoever opened the room. If they are gone for two minutes, the next guest takes over.
 - **Names** show under each hat in the lobby. Set yours on the menu, or tap your own portrait. Bots have a robot badge instead.
 - **If you drop out,** the page reconnects by itself. If you closed it, open the link or the site again in the same browser. A bot covers for you meanwhile.
 - **If everybody leaves,** the evening pauses. The room is kept for 12 hours.

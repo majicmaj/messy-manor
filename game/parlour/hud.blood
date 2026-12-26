@@ -20,6 +20,7 @@ pub struct Hud {
     pub peril: str
     pub peril_seconds: u32
     pub seat: u32
+    pub host: Option<u32>
     pub murderer: bool
     pub alive: bool
     pub killer: Option<u32>
@@ -55,6 +56,7 @@ pub fn Hud.of(guest: Guest) -> Hud {
         peril: name_peril(sight),
         peril_seconds: peril_seconds(sight),
         seat: sight.seat,
+        host: guest.host,
         murderer: sight.role == .Murderer,
         alive: sight.alive,
         killer: sight.slain_by,

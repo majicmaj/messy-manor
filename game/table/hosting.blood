@@ -1,0 +1,18 @@
+namespace table
+
+pub fn Table.host_seat(table: Table) -> Option<u32> {
+    if table.host is .Some(guest) && table.seat_of(guest) is .Some(seat) { return .Some(seat) }
+    for seat in 0..table.pilots.len().to_u32() {
+        if table.pilots[seat].holder is .Guest(_) { return .Some(seat) }
+    }
+    .None
+}
+
+pub fn Table.keep_a_host(mut table: Table) {
+    let seat = table.host_seat() ?? return
+    if table.pilots[seat].holder is .Guest(guest) { table.host = .Some(guest) }
+}
+
+pub fn Table.may_begin(table: Table, seat: u32) -> bool {
+    table.host_seat() == .Some(seat) && table.count(.Nobody) == 0
+}

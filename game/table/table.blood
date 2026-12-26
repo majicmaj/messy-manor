@@ -16,12 +16,13 @@ pub struct Table {
     pub game: mystery.Match
     pub pilots: Vec<Pilot>
     pub bots_awake: bool
+    pub host: Option<u64>
     priv wanted_bots: Option<u32>
 }
 
 pub fn Table.around(move game: mystery.Match, seed: u64) -> Table {
     let pilots = [Pilot { butler: Butler.new(seed + seat) } for seat in 0..game.people.len()]
-    Table { game, pilots, bots_awake: true, wanted_bots: .None }
+    Table { game, pilots, bots_awake: true, host: .None, wanted_bots: .None }
 }
 
 pub fn Table.take_order(mut table: Table, seat: u32, order: Order) {
@@ -31,6 +32,7 @@ pub fn Table.take_order(mut table: Table, seat: u32, order: Order) {
 }
 
 pub fn Table.advance(mut table: Table) {
+    table.keep_a_host()
     for seat in 0..table.pilots.len().to_u32() {
         table.pilots[seat].grow_quiet()
         if table.pilots[seat].is_present() {
@@ -58,7 +60,7 @@ priv fn Table.follow_human(mut table: Table, seat: u32) {
 priv fn Table.act(mut table: Table, seat: u32, intent: mystery.Intent) {
     match intent.deed {
         .InviteBots(bots) => table.wanted_bots = .Some(bots),
-        .Begin if table.count(.Nobody) > 0 => {},
+        .Begin if !table.may_begin(seat) => {},
         _ => table.game.act(seat, intent),
     }
 }
@@ -79,5 +81,6 @@ pub fn Table.report_for(table: Table, seat: u32) -> Report {
     let company = [pilot.company() for pilot in table.pilots]
     let sight = table.game.view_for(seat)
     sight.people.retain { person => company[person.seat] != .Nobody }
-    Report { acknowledged: table.pilots[seat].acknowledged, company, names: table.names(), sight }
+    let acknowledged = table.pilots[seat].acknowledged
+    Report { acknowledged, company, names: table.names(), host: table.host_seat(), sight }
 }

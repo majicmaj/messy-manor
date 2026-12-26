@@ -18,6 +18,7 @@
 
 .place {
   display: grid;
+  align-content: start;
   gap: 5px;
   min-width: 0;
 }
@@ -119,6 +120,18 @@
 
 .party .wide {
   width: auto;
+}
+
+.awaited {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+}
+
+.awaited .picture {
+  width: 54px;
+  height: 54px;
 }
 
 .party .round {

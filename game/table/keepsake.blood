@@ -5,6 +5,7 @@ priv struct Keepsake {
     pub game: mystery.Keepsake
     pub holders: Vec<Holder>
     pub names: Vec<str>
+    pub host: Option<u64>
 }
 
 pub fn Table.keep(mut table: Table) -> Vec<u8> {
@@ -12,6 +13,7 @@ pub fn Table.keep(mut table: Table) -> Vec<u8> {
         game: table.game.keep(),
         holders: [pilot.holder for pilot in table.pilots],
         names: [pilot.name.clone() for pilot in table.pilots],
+        host: table.host,
     }
     let bytes: Vec<u8> = []
     keepsake.pack(mut bytes.items)
@@ -31,6 +33,7 @@ pub fn Table.resume(bytes: [u8]) -> Table fails { std.Malformed, bind.TooLarge }
     let game = (move keepsake.game).resume()
     let seed = game.random.next()
     let table = Table.around(move game, seed)
+    table.host = keepsake.host
     for seat in 0..people {
         table.pilots[seat].holder = holders[seat]
         table.pilots[seat].name = names[seat].clone()

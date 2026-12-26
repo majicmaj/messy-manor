@@ -8,7 +8,10 @@ import { MOST_PEOPLE, partyRow } from "./party-row.ts";
 import { Picture, picture, pictureButton } from "./pictures.ts";
 import type { Party } from "./visiting.ts";
 
-export type Gathering = Pick<Hud, "screen" | "headline" | "news" | "seat" | "murderer" | "people" | "can_vote"> & {
+export type Gathering = Pick<
+  Hud,
+  "screen" | "headline" | "news" | "seat" | "host" | "murderer" | "people" | "can_vote"
+> & {
   aimedAt: number | null;
 };
 
@@ -116,10 +119,11 @@ function tileClass(person: HudPerson, { screen, seat }: Gathering, isAimedAt: bo
   return ["tile", ...states.filter(Boolean)].join(" ");
 }
 
-function gatheringFooter({ screen, can_vote, people }: Gathering, { perform }: GatheringTools): Child[] {
+function gatheringFooter(gathering: Gathering, { perform }: GatheringTools): Child[] {
+  const { screen, can_vote } = gathering;
   if (screen === "meeting") {
     const skip = { name: "Accuse nobody", className: "wide", isEnabled: can_vote, press: () => perform(Deed.Abstain) };
     return [element("div", "progress clock"), pictureButton("Skip", skip)];
   }
-  return [partyRow(people, perform)];
+  return [partyRow(gathering, perform)];
 }

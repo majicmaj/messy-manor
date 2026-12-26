@@ -67,7 +67,7 @@ export class HudView {
   }
 
   private showGathering(hud: Hud): void {
-    const { screen, headline, news, seat, murderer, people, can_vote } = hud;
+    const { screen, headline, news, seat, host, murderer, people, can_vote } = hud;
     const { aimedAt, party, perform } = this;
     const aim = (target: number): void => {
       this.aimedAt = target;
@@ -78,7 +78,7 @@ export class HudView {
     this.gathering.show(
       screen === "roaming" || screen === "verdict"
         ? null
-        : { screen, headline, news, seat, murderer, people, can_vote, aimedAt },
+        : { screen, headline, news, seat, host, murderer, people, can_vote, aimedAt },
       (content) => buildGathering(content, { party, perform, aim, rename: () => this.nameCard.open() }),
     );
   }

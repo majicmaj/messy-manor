@@ -83,3 +83,25 @@ test "bots can be changed after an evening ends" {
     table.invite_bots(1)
     assert table.game.phase == .Lobby && table.game.people.len() == 5
 }
+
+test "only the host can begin the evening" {
+    let table = friends_with(3, 3)
+    table.take_order(1, Order { sequence: 1, intent: mystery.Intent { deed: .Begin } })
+    table.advance()
+    assert table.game.phase == .Lobby && table.report_for(1).host == .Some(0)
+    table.press_begin()
+    assert table.game.phase == .Roaming
+}
+
+test "a host who steps out keeps the part until they are forgotten" {
+    let table = friends_with(3, 3)
+    table.advance()
+    table.release_seat(0)
+    for _ in 2..FORGETFULNESS { table.advance() }
+    assert table.host_seat() == .Some(0)
+    let bytes = table.keep()
+    assert Table.resume(bytes)?.host == .Some(0)
+    for _ in 0..3 { table.advance() }
+    let heir = table.host_seat() ?? 99
+    assert table.seat_of(0) is .None && table.pilots[heir].holder is .Guest(_)
+}

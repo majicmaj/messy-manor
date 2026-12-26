@@ -20,6 +20,7 @@ priv fn Scribe.write_house(mut scribe: Scribe, hud: Hud) {
     scribe.word("peril", hud.peril)
     scribe.count("peril_seconds", hud.peril_seconds)
     scribe.count("seat", hud.seat)
+    scribe.seat("host", hud.host)
     scribe.truth("murderer", hud.murderer)
     scribe.truth("alive", hud.alive)
     scribe.seat("killer", hud.killer)

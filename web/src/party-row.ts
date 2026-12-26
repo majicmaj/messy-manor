@@ -1,12 +1,12 @@
 import { element, type Child } from "./dom.ts";
-import type { HudPerson } from "./hud-model.ts";
+import type { Hud } from "./hud-model.ts";
 import type { Perform } from "./hud-sections.ts";
 import { Deed } from "./deeds.ts";
 import { Picture, picture, pictureButton } from "./pictures.ts";
 
 export const MOST_PEOPLE = 12;
 
-export function partyRow(people: HudPerson[], perform: Perform): Child {
+export function partyRow({ people, seat, host }: Pick<Hud, "people" | "seat" | "host">, perform: Perform): Child {
   const bots = people.filter(({ company }) => company === "bot").length;
   const emptySeats = people.filter(({ company }) => company === "nobody").length;
   const hasSpace = people.length - emptySeats < MOST_PEOPLE;
@@ -20,11 +20,13 @@ export function partyRow(people: HudPerson[], perform: Perform): Child {
     change("−", "Fewer bots", -1, bots > 0),
     count,
     change("+", "More bots", 1, hasSpace),
-    pictureButton("Play", {
-      name: "Begin the evening",
-      className: "primary wide",
-      isEnabled: emptySeats === 0,
-      press: () => perform(Deed.Begin),
-    }),
+    host === null || host === seat
+      ? pictureButton("Play", {
+          name: "Begin the evening",
+          className: "primary wide",
+          isEnabled: emptySeats === 0,
+          press: () => perform(Deed.Begin),
+        })
+      : element("div", "awaited", picture(host), element("i", "spinner")),
   );
 }

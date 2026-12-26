@@ -21,6 +21,7 @@ export interface Hud {
   peril: "" | "dark" | "fire";
   peril_seconds: number;
   seat: number;
+  host: number | null;
   murderer: boolean;
   alive: boolean;
   killer: number | null;
