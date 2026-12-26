@@ -90,4 +90,35 @@ export const night = {
       loud: 0.16,
     },
   ],
+  wail: [
+    {
+      layers: [
+        prop("moan", { semis: 8, length: 1.9, wobble: [6, 1.2], rise: 0.05, fall: 0.7 }),
+        note("flute", "D5", {
+          length: 1.8,
+          bend: [
+            [0, 0],
+            [0.35, 9],
+            [0.8, 8],
+            [1.7, -7],
+          ],
+          wobble: [7, 1.2],
+          gain: 0.7,
+          rise: 0.05,
+          fall: 0.6,
+        }),
+        prop("bowedCymbal", { gain: 0.35, length: 1.6, fall: 0.6 }),
+      ],
+      echo: 0.6,
+      loud: 0.24,
+    },
+    {
+      layers: [
+        prop("shriek", { semis: -3, length: 1.3, wobble: [7, 1], fall: 0.6 }),
+        prop("moan", { semis: 3, at: 0.1, gain: 0.7, length: 1.8, wobble: [5, 1], fall: 0.6 }),
+      ],
+      echo: 0.6,
+      loud: 0.24,
+    },
+  ],
 };

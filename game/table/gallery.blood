@@ -3,10 +3,10 @@ namespace table
 const SEED: u64 = 7
 const YOU: u32 = 0
 
-pub const GALLERY: [str; 22] = [
+pub const GALLERY: [str; 23] = [
     "lobby", "friends", "short-handed", "roaming", "full-house", "murderer", "hiding", "corpse", "blackout",
     "fire", "hearth", "shut-in", "dusk", "meeting", "verdict", "garden", "household-wins", "murderers-win", "ghost",
-    "haunting", "ambush", "crowded-verdict",
+    "haunting", "wailing", "ambush", "crowded-verdict",
 ]
 
 pub fn stage_scene(name: str) -> Option<Table> {
@@ -38,7 +38,7 @@ priv fn compose_household(name: str) -> Option<Scene> {
         "full-house" => .Some(Scene.party(SEED, house.MOST_PEOPLE)),
         "blackout" => .Some(calm.lights_out()),
         "fire" => .Some(calm.stand_off(YOU, .Stove, -2, 0).burning()),
-        "shut-in" => .Some(calm.stand_off(YOU, .Bell, 0, -3).lit().shut_doors()),
+        "shut-in" => .Some(calm.stand_off(YOU, .Bell, -2, -3).lit().shut_doors()),
         "dusk" => .Some(calm.stand_off(YOU, .Sink, -3, 1)),
         "hearth" => .Some(calm.stand_off(YOU, .Fireplace, -2, 0).glowing()),
         "garden" => .Some(calm.stand_off(YOU, .Lawn, 3, 0)),
@@ -55,7 +55,8 @@ priv fn compose_intrigue(name: str) -> Option<Scene> {
         "hiding" => .Some(calm.cast_murderer(YOU).stand(YOU, .LibraryPanel).busy(YOU)),
         "corpse" => .Some(calm.stand_off(YOU, .Sink, 0, 2).stand(3, .Sink).kill(3)),
         "ghost" => .Some(calm.stand(YOU, .Sink).kill(YOU)),
-        "haunting" => .Some(calm.stand_off(YOU, .Bell, 0, -3).lit().shut_doors().kill(YOU)),
+        "haunting" => .Some(calm.stand_off(YOU, .Bell, -2, -3).lit().shut_doors().kill(YOU)),
+        "wailing" => .Some(calm.lit().stand_off(YOU, .Bell, 0, 0).kill(YOU)),
         "murderers-win" => .Some(calm.over(.Murderers)),
         _ => .None,
     }

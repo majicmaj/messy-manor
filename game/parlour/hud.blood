@@ -39,6 +39,8 @@ pub struct Hud {
     pub can_strike: bool
     pub strike_seconds: u32
     pub can_sabotage: bool
+    pub can_wail: bool
+    pub wails: u32
     pub can_vote: bool
     pub time_left: u32
     pub people: Vec<HudPerson>
@@ -70,8 +72,10 @@ pub fn Hud.of(guest: Guest) -> Hud {
         falls: guest.falls.len().to_u32(),
         can_report: sight.reportable is .Some(_),
         can_strike: sight.strike_target is .Some(_),
-        strike_seconds: seconds_in(sight.strike_rest),
+        strike_seconds: seconds_in(sight.strike_rest + sight.wail_rest),
         can_sabotage: sight.can_sabotage,
+        can_wail: sight.can_wail,
+        wails: sight.wails.len().to_u32(),
         can_vote: sight.phase is .Meeting { .. } && sight.alive && !sight.roster[sight.seat].voted,
         time_left: time_left(sight),
         people: [describe_person(guest, seat) for seat in 0..sight.roster.len().to_u32()],

@@ -14,9 +14,13 @@ pub const HEDGE_COLOR: u32 = 0x1f8a45
 
 const FLOORBOARDS: u32 = 0x8a5a36
 const CELLAR_STONE: u32 = 0x8a8478
+const GARDEN_STONE: u32 = 0xa8a490
+const KITCHEN_TILE: u32 = 0xa89878
+const WASHROOM_TILE: u32 = 0x9cb0ac
 const LAWN: u32 = 0x4f9440
 const BURGUNDY: u32 = 0x9c2036
 const BOTTLE_GREEN: u32 = 0x1f6a48
+const NURSERY_BLUE: u32 = 0x3a5a8c
 
 @derive(Copy)
 pub struct Flooring {
@@ -28,16 +32,39 @@ pub fn flooring_of(room: house.Room) -> Flooring {
     match room {
         .Garden => Flooring { color: LAWN, pattern: easel.TURF },
         .Cellar => Flooring { color: CELLAR_STONE, pattern: easel.FLAGSTONES },
+        .Conservatory => Flooring { color: GARDEN_STONE, pattern: easel.FLAGSTONES },
+        .Kitchen => Flooring { color: KITCHEN_TILE, pattern: easel.CHECKS },
+        .Laundry | .Bathroom => Flooring { color: WASHROOM_TILE, pattern: easel.CHECKS },
         _ => Flooring { color: FLOORBOARDS, pattern: easel.PLANKS },
     }
 }
 
-pub fn carpet_of(room: house.Room) -> Option<u32> {
-    match room {
-        .Hall | .Foyer | .Bedroom | .DiningRoom => .Some(BURGUNDY),
-        .Library | .DrawingRoom => .Some(BOTTLE_GREEN),
-        _ => .None,
+@derive(Copy)
+pub struct Carpet {
+    pub room: house.Room
+    pub down: f32 = 0.5
+    pub width: f32
+    pub height: f32
+    pub color: u32 = BURGUNDY
+}
+
+const CARPETS: [Carpet; 9] = [
+    Carpet { room: .Hall, width: 1.0, height: 1.0 },
+    Carpet { room: .Foyer, width: 0.62, height: 0.58 },
+    Carpet { room: .Bedroom, down: 0.31, width: 0.7, height: 0.46 },
+    Carpet { room: .DiningRoom, down: 0.55, width: 0.62, height: 0.56 },
+    Carpet { room: .Gallery, down: 0.52, width: 0.36, height: 0.62 },
+    Carpet { room: .Library, down: 0.4, width: 0.66, height: 0.4, color: BOTTLE_GREEN },
+    Carpet { room: .DrawingRoom, down: 0.42, width: 0.66, height: 0.46, color: BOTTLE_GREEN },
+    Carpet { room: .Nursery, down: 0.51, width: 0.56, height: 0.38, color: NURSERY_BLUE },
+    Carpet { room: .Bathroom, down: 0.3, width: 0.36, height: 0.2, color: NURSERY_BLUE },
+]
+
+pub fn carpet_of(room: house.Room) -> Option<Carpet> {
+    for carpet in CARPETS {
+        if carpet.room == room { return .Some(carpet) }
     }
+    .None
 }
 
 pub fn name_floor(room: house.Room) -> str {

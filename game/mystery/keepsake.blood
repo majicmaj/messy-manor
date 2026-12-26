@@ -59,6 +59,7 @@ pub fn Keepsake.resume(move keepsake: Keepsake) -> Match {
         bell_ready_at: keepsake.bell_ready_at,
         openings: move keepsake.openings,
         dark_lamps: keepsake.dark_lamps,
+        wails: [],
     }
     game.house.set_doors(keepsake.closed_doors)
     game.free_the_walled_in()

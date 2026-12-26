@@ -1,0 +1,72 @@
+namespace mystery
+
+const FOOTING: i32 = 48
+
+@derive(Copy, Eq, Show, bind.Pack)
+pub struct Wail {
+    pub at: house.Point
+    pub sounded_at: u32
+}
+
+pub fn Match.wail_rest(game: Match, person: Person) -> u32 {
+    if person.alive { 0 } else { person.wail_ready_at.saturating_sub(game.tick) }
+}
+
+pub fn Match.is_frightened(game: Match, person: Person) -> bool { game.tick < person.frightened_until }
+
+priv fn Match.can_be_scared(game: Match, person: Person, at: house.Point) -> bool {
+    person.alive && person.hiding is .None && person.at.is_within(at, WAIL_REACH)
+}
+
+pub fn Match.can_wail(game: Match, seat: u32) -> bool {
+    let ghost = game.people[seat]
+    if game.phase != .Roaming || ghost.alive || game.wail_rest(ghost) > 0 { return false }
+    for person in game.people {
+        if game.can_be_scared(person, ghost.at) { return true }
+    }
+    false
+}
+
+pub fn Match.wails_heard_by(game: Match, person: Person) -> Vec<Wail> {
+    [wail for wail in game.wails if !person.alive || person.at.is_within(wail.at, WAIL_HEARD)]
+}
+
+pub fn Match.wail(mut game: Match, seat: u32) {
+    if !game.can_wail(seat) { return }
+    let at = game.people[seat].at
+    game.people[seat].wail_ready_at = game.tick + rules_for(game.people.len()).wail_rest()
+    game.wails.push(Wail { at, sounded_at: game.tick })
+    for other in 0..game.people.len() {
+        if game.can_be_scared(game.people[other], at) { game.frighten(other, at) }
+    }
+}
+
+priv fn Match.frighten(mut game: Match, seat: u64, threat: house.Point) {
+    game.people[seat].doing = .None
+    game.people[seat].frightened_until = game.tick + FRIGHT_LENGTH
+    game.people[seat].flight = game.house.flight_from(game.people[seat].at, threat, FLIGHT_TILES)
+}
+
+pub fn Match.advance_frights(mut game: Match) {
+    let tick = game.tick
+    game.wails.retain { wail => tick < wail.sounded_at + WAIL_LENGTH }
+    for seat in 0..game.people.len() {
+        if game.is_frightened(game.people[seat]) { game.flee(seat) }
+    }
+}
+
+priv fn Match.flee(mut game: Match, seat: u64) {
+    let steps = game.people[seat].flight.len()
+    if steps == 0 { return }
+    let refuge = game.people[seat].flight[steps - 1]
+    game.people[seat].at = game.house.run(game.people[seat].at, refuge)
+    if game.people[seat].at.is_within(refuge, FOOTING) { game.people[seat].flight.truncate(steps - 1) }
+}
+
+pub fn Match.hush(mut game: Match) {
+    game.wails.clear()
+    for person in mut game.people {
+        person.frightened_until = 0
+        person.flight.clear()
+    }
+}

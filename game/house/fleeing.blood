@@ -1,0 +1,65 @@
+namespace house
+
+const RUNNING_PERCENT: i32 = 150
+const UNSEEN: u32 = 65535
+
+pub fn House.run(house: House, from: Point, toward: Point) -> Point {
+    let distance = from.distance(toward)
+    if distance == 0 { return from }
+    let pace = std.num.min(distance, STRIDE * RUNNING_PERCENT / 100)
+    let sideways = house.slide(from, (toward.x - from.x) * pace / distance, 0)
+    house.slide(sideways, 0, (toward.y - from.y) * pace / distance)
+}
+
+priv struct Search {
+    pub came_from: Vec<u32>
+    pub frontier: Vec<u32>
+    pub depths: Vec<u32>
+}
+
+pub fn House.flight_from(house: House, from: Point, threat: Point, tiles: u32) -> Vec<Point> {
+    let start = from.row() * house.columns + from.column()
+    let nearest_dared = std.num.max(from.distance(threat) - TILE, 0)
+    let search = Search { came_from: [UNSEEN for _ in 0..house.tiles.len()], frontier: [start], depths: [0] }
+    search.came_from[start] = start
+    let refuge = start
+    let safety = from.distance(threat)
+    let visited: u64 = 0
+    while visited < search.frontier.len() {
+        let tile = search.frontier[visited]
+        let danger = house.center_of(tile).distance(threat)
+        if danger > safety {
+            safety = danger
+            refuge = tile
+        }
+        if search.depths[visited] < tiles { house.look_beyond(mut search, visited, threat, nearest_dared) }
+        visited += 1
+    }
+    house.retrace(search, refuge, start)
+}
+
+priv fn House.center_of(house: House, tile: u32) -> Point {
+    Point.tile_center(tile % house.columns, tile / house.columns)
+}
+
+priv fn House.look_beyond(house: House, mut search: Search, visited: u64, threat: Point, nearest_dared: i32) {
+    let tile = search.frontier[visited]
+    for neighbor in neighbors(tile, house.columns) {
+        let is_open = search.came_from[neighbor] == UNSEEN && !house.tiles[neighbor].is_solid()
+        if is_open && house.center_of(neighbor).distance(threat) >= nearest_dared {
+            search.came_from[neighbor] = tile
+            search.frontier.push(neighbor)
+            search.depths.push(search.depths[visited] + 1)
+        }
+    }
+}
+
+priv fn House.retrace(house: House, search: Search, refuge: u32, start: u32) -> Vec<Point> {
+    let steps: Vec<Point> = []
+    let tile = refuge
+    while tile != start {
+        steps.push(house.center_of(tile))
+        tile = search.came_from[tile]
+    }
+    steps
+}

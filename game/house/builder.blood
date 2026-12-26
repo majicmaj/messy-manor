@@ -85,7 +85,7 @@ priv fn House.furnish(mut house: House) {
     for sign in FIXTURE_SIGNS {
         for area in house.areas.clone() {
             if area.room == sign.room {
-                let at = area.spot(sign.across, sign.down)
+                let at = area.perch(Perch { from: sign.from, x: sign.x, y: sign.y })
                 house.fixtures.push(FixtureSpot { fixture: sign.fixture, room: sign.room, at })
             }
         }

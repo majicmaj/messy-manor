@@ -2,9 +2,11 @@ namespace parlour
 
 const PERSON_SIZE: f32 = 1.2
 const STRIDE: f32 = 5.0
+const SHIVER: f32 = 70.0
 
 pub fn paint_person(mut canvas: easel.Canvas, silhouette: Silhouette, presence: f32, age: f32) {
-    let spot = silhouette.spot.moved(0.0, -0.18)
+    let shiver = if silhouette.frightened { std.f32.sin(age * SHIVER) * 0.06 } else { 0.0 }
+    let spot = silhouette.spot.moved(shiver, -0.18)
     let lean = std.f32.sin((spot.x + spot.y) * STRIDE) * 0.09
     let shade = easel.Paint.hex(INK_COLOR).faded(presence * 0.4)
     let center = silhouette.spot.moved(0.0, 0.42)

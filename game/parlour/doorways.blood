@@ -1,0 +1,61 @@
+namespace parlour
+
+const DOOR_COLOR: u32 = 0xc87a34
+const LEAF_DEPTH: f32 = 0.7
+const OPEN_LEAF: f32 = 0.2
+const SLAM_PER_SECOND: f32 = 9.0
+
+pub fn Guest.swing_doors(mut guest: Guest, seconds: f32) {
+    let doors = guest.manor.doors.len()
+    if guest.leaves.len() != doors { guest.leaves = [OPEN_LEAF for _ in 0..doors] }
+    for door in 0..doors {
+        let length = leaf_length(guest.sight, door.to_u32())
+        guest.leaves[door] = std.f32.min(length, guest.leaves[door] + seconds * SLAM_PER_SECOND)
+    }
+}
+
+priv fn leaf_length(sight: mystery.View, door: u32) -> f32 {
+    if sight.closed_doors & (1u32 << door) == 0 { return OPEN_LEAF }
+    for opening in sight.openings {
+        if opening.door == door {
+            let left = opening.ready_at.saturating_sub(sight.tick).to_f32() / mystery.DOOR_CREAK.to_f32()
+            return OPEN_LEAF + (1.0 - OPEN_LEAF) * left
+        }
+    }
+    1.0
+}
+
+pub fn paint_doors(mut canvas: easel.Canvas, guest: Guest, eye: easel.Spot) {
+    for door in 0..guest.leaves.len() {
+        let doorway = guest.manor.doors[door]
+        if spot_of(doorway.center()).distance(eye) < PAINTED_REACH {
+            paint_door(mut canvas, doorway, guest.leaves[door])
+        }
+    }
+}
+
+priv fn paint_door(mut canvas: easel.Canvas, doorway: house.Area, length: f32) {
+    let center = spot_of(doorway.center())
+    for side in [-1.0f32, 1.0] {
+        let shift = side * (1.0 - length / 2.0)
+        let knob = side * (1.0 - length + 0.2)
+        if doorway.is_upright() {
+            paint_leaf(mut canvas, center.moved(0.0, shift), LEAF_DEPTH, length)
+            if length > 0.5 { paint_knob(mut canvas, center.moved(0.0, knob)) }
+        } else {
+            paint_leaf(mut canvas, center.moved(shift, 0.0), length, LEAF_DEPTH)
+            if length > 0.5 { paint_knob(mut canvas, center.moved(knob, 0.0)) }
+        }
+    }
+}
+
+priv fn paint_leaf(mut canvas: easel.Canvas, center: easel.Spot, width: f32, height: f32) {
+    let paint = easel.Paint.hex(DOOR_COLOR)
+    canvas.stroke(easel.Stroke { center, width, height, paint, ink: easel.THICK_OUTLINE, roundness: 0.05 })
+}
+
+priv fn paint_knob(mut canvas: easel.Canvas, center: easel.Spot) {
+    canvas.stroke(easel.Stroke {
+        center, width: 0.2, height: 0.2, paint: easel.Paint.hex(GOAL_COLOR), ink: 0.05, roundness: 0.1,
+    })
+}

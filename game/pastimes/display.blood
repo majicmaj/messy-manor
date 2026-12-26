@@ -159,7 +159,10 @@ priv fn paint_shadow(mut canvas: easel.Canvas, item: Item, color: u32, spread: f
 
 priv fn shapes_of(look: Look) -> Vec<Shape> {
     let found: Vec<Shape> = []
-    for shapes in [SHAPES[..], PROPS[..], FITTINGS[..], COSTUMES[..], ICONS[..], WASHING[..], PLANT_SHAPES[..]] {
+    let sheets = [
+        SHAPES[..], PROPS[..], FITTINGS[..], COSTUMES[..], ICONS[..], WASHING[..], PLANT_SHAPES[..], FURNISHINGS[..],
+    ]
+    for shapes in sheets {
         for shape in shapes {
             if shape.look == look { found.push(shape) }
         }

@@ -51,6 +51,9 @@ pub struct Person {
     pub bell_used: bool = false
     pub strike_ready_at: u32 = 0
     pub haunt_ready_at: u32 = 0
+    pub wail_ready_at: u32 = 0
+    pub frightened_until: u32 = 0
+    pub flight: Vec<house.Point> = []
 }
 
 pub fn Person.is_living_murderer(person: Person) -> bool { person.alive && person.role == .Murderer }

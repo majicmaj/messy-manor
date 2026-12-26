@@ -36,6 +36,7 @@ priv fn aim(from: easel.Spot, to: easel.Spot) -> easel.Spot {
 
 pub fn Guest.glance_of(guest: Guest, person: Silhouette) -> Glance {
     let around = guest.look_around(person)
+    if person.frightened { return Glance { gaze: around, mood: .Shocked } }
     if !person.alive { return Glance { gaze: around, mood: .Calm } }
     let body_search = Search { from: person.spot, reach: ALARMING_DISTANCE }
     for body in guest.sight.bodies { body_search.consider(spot_of(body.at)) }

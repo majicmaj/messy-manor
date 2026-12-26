@@ -6,6 +6,7 @@ pub struct Sighting {
     pub at: house.Point
     pub alive: bool
     pub tool: Option<house.Fixture>
+    pub frightened: bool
 }
 
 @derive(Copy, Eq, Show, bind.Pack)
@@ -42,6 +43,10 @@ pub struct View {
     pub strike_target: Option<u32>
     pub strike_rest: u32
     pub can_sabotage: bool
+    pub frightened: bool
+    pub wails: Vec<Wail>
+    pub can_wail: bool
+    pub wail_rest: u32
     pub reportable: Option<u32>
     pub people: Vec<Sighting>
     pub bodies: Vec<Body>
@@ -75,6 +80,10 @@ pub fn Match.view_for(game: Match, seat: u32) -> View {
         strike_target: if roaming { game.strike_target(seat) } else { .None },
         strike_rest: game.strike_rest(person),
         can_sabotage: roaming && game.can_sabotage(seat),
+        frightened: game.is_frightened(person),
+        wails: game.wails_heard_by(person),
+        can_wail: game.can_wail(seat),
+        wail_rest: game.wail_rest(person),
         reportable: if roaming { game.reportable_body(seat) } else { .None },
         people: game.visible_people(seat),
         bodies: [body for body in game.bodies if game.notices(seat, body.at)],
@@ -100,7 +109,10 @@ priv fn Match.visible_people(game: Match, seat: u32) -> Vec<Sighting> {
         let person = game.people[other]
         let perceptible = (person.alive && person.hiding is .None) || !game.people[seat].alive
         if other != seat && perceptible && game.notices(seat, person.at) {
-            people.push(Sighting { seat: other, at: person.at, alive: person.alive, tool: person.rounds() })
+            let Person { at, alive, .. } = person
+            people.push(Sighting {
+                seat: other, at, alive, tool: person.rounds(), frightened: game.is_frightened(person),
+            })
         }
     }
     people

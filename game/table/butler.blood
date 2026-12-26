@@ -48,6 +48,7 @@ pub fn Butler.is_waiting(mut butler: Butler) -> bool {
 }
 
 priv fn Butler.roam(mut butler: Butler, manor: house.House, sight: mystery.View) -> mystery.Intent {
+    if butler.heckles(sight) { return mystery.Intent { deed: .Wail } }
     if butler.urgent_deed(sight) is .Some(deed) { return mystery.Intent { deed } }
     if sight.nearest_litter(manor) is .Some(litter) {
         return mystery.Intent { push: house.amble_toward(sight.at, litter) }

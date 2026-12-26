@@ -32,6 +32,8 @@ pub fn rules_for(people: u64) -> PartyRules {
 
 pub fn PartyRules.strike_rest(rules: PartyRules) -> u32 { rules.strike_seconds * TICKS_PER_SECOND }
 
+pub fn PartyRules.wail_rest(rules: PartyRules) -> u32 { rules.strike_rest() * 2 }
+
 pub const ARM_REACH: i32 = 360
 pub const STRIKE_REACH: i32 = 400
 pub const REPORT_REACH: i32 = 900
@@ -40,10 +42,16 @@ pub const GHOST_SIGHT: i32 = 25_600
 pub const DARK_SIGHT: i32 = 700
 pub const DIM_SIGHT: i32 = 1250
 
-pub const DOOR_REACH: i32 = 640
+pub const DOOR_REACH: i32 = 292
 pub const LAMP_REACH: i32 = 480
-pub const DOOR_CREAK: u32 = TICKS_PER_SECOND
+pub const DOOR_CREAK: u32 = 3 * TICKS_PER_SECOND / 2
 pub const HAUNT_REST: u32 = 6 * TICKS_PER_SECOND
+
+pub const WAIL_REACH: i32 = 1024
+pub const WAIL_HEARD: i32 = 2300
+pub const WAIL_LENGTH: u32 = TICKS_PER_SECOND
+pub const FRIGHT_LENGTH: u32 = 5 * TICKS_PER_SECOND / 2
+pub const FLIGHT_TILES: u32 = 18
 
 pub const QUICKEST_CHORE: u32 = 45
 pub const REPAIR_SECONDS: u32 = 4

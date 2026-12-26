@@ -15,6 +15,7 @@ const calmHud = {
   closed_doors: 0,
   dark_lamps: 0,
   falls: 0,
+  wails: 0,
   people: [{ voted: false }],
 };
 const calmWork = { eyeX: 5, eyeY: 5, done: 0, isHolding: false, gauge: 0, heat: 0 };
@@ -39,6 +40,7 @@ test("the evening announces itself", () => {
 
 test("the house is heard only where the player stands", () => {
   hears(moment(), moment({ falls: 1 }), ["strike"]);
+  hears(moment(), moment({ wails: 1 }), ["wail"]);
   hears(moment(), moment({ peril: "dark" }), ["lights-out"]);
   hears(moment({ peril: "dark" }), moment(), ["lights-on"]);
   hears(moment({ opportunity: "door" }), moment({ closed_doors: 4 }), ["door"]);

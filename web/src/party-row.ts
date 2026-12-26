@@ -1,7 +1,7 @@
 import { element, type Child } from "./dom.ts";
 import type { HudPerson } from "./hud-model.ts";
 import type { Perform } from "./hud-sections.ts";
-import { Deed } from "./manor.ts";
+import { Deed } from "./deeds.ts";
 import { Picture, picture, pictureButton } from "./pictures.ts";
 
 const MOST_PEOPLE = 12;

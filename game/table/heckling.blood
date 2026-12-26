@@ -1,0 +1,24 @@
+namespace table
+
+const HECKLING_WHIM: u64 = 12
+const TOO_CLOSE: i32 = 2 * mystery.STRIKE_REACH
+const RANGE: i32 = mystery.WAIL_REACH * 3 / 4
+
+pub fn Butler.heckles(mut butler: Butler, sight: mystery.View) -> bool {
+    if !sight.can_wail || sight.role == .Murderer { return false }
+    for person in sight.people {
+        let is_menace = person.alive && sight.roster[person.seat].known_murderer
+        if is_menace && person.at.is_within(sight.at, RANGE) && is_menacing(sight, person) {
+            return butler.has_whim(HECKLING_WHIM)
+        }
+    }
+    false
+}
+
+priv fn is_menacing(sight: mystery.View, murderer: mystery.Sighting) -> bool {
+    for person in sight.people {
+        let is_other = person.alive && person.seat != murderer.seat
+        if is_other && person.at.is_within(murderer.at, TOO_CLOSE) { return true }
+    }
+    false
+}

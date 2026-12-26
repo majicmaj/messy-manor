@@ -1,6 +1,6 @@
 import { element, type Child } from "./dom.ts";
 import type { Hud } from "./hud-model.ts";
-import { Deed, type DeedCode } from "./manor.ts";
+import { Deed, type DeedCode } from "./deeds.ts";
 import { Picture, picture, pictureButton } from "./pictures.ts";
 import type { Party } from "./visiting.ts";
 
@@ -10,7 +10,7 @@ export type Part = Pick<Hud, "seat" | "murderer" | "alive">;
 type Status = Pick<Hud, "chores_done" | "chores_total" | "peril" | "busy">;
 type Abilities = Pick<
   Hud,
-  "murderer" | "alive" | "opportunity" | "can_report" | "can_strike" | "can_sabotage" | "hiding"
+  "murderer" | "alive" | "opportunity" | "can_report" | "can_strike" | "can_sabotage" | "hiding" | "can_wail"
 >;
 
 const opportunityPictures = {
@@ -65,7 +65,18 @@ export function buildActions(abilities: Abilities | null, perform: Perform): Chi
       press: () => perform(Deed.Report),
     }),
     ...(murderer && alive ? schemeButtons(abilities, perform) : []),
+    ...(alive ? [] : [wailButton(abilities, perform)]),
   ];
+}
+
+function wailButton({ can_wail }: Abilities, perform: Perform): Child {
+  return pictureButton(picture(Picture.Spectre), {
+    name: "Wail",
+    key: "H",
+    className: "strike",
+    isEnabled: can_wail,
+    press: () => perform(Deed.Wail),
+  });
 }
 
 function schemeButtons({ can_strike, can_sabotage, hiding }: Abilities, perform: Perform): Child[] {

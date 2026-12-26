@@ -1,0 +1,22 @@
+namespace house
+
+@derive(Copy, Eq, Show)
+pub enum Flank { Left, Middle, Right }
+
+@derive(Copy)
+pub struct Perch {
+    pub from: Flank
+    pub x: i16
+    pub y: i16
+}
+
+pub fn Area.perch(area: Area, perch: Perch) -> Point {
+    let width = area.width.to_i32()
+    let x = perch.x.to_i32() * TILE / 100
+    let across = match perch.from {
+        .Left => x,
+        .Middle => width * HALF_TILE + x,
+        .Right => width * TILE - x,
+    }
+    Point { x: area.column.to_i32() * TILE + across, y: area.row.to_i32() * TILE + perch.y.to_i32() * TILE / 100 }
+}

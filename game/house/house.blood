@@ -50,9 +50,3 @@ pub fn Area.center(area: Area) -> Point {
     let y = (area.row * 2 + area.height).to_i32() * HALF_TILE
     Point { x, y }
 }
-
-pub fn Area.spot(area: Area, across: u32, down: u32) -> Point {
-    let column = std.num.clamp(area.width * across / 100, 1, area.width - 2)
-    let row = std.num.min(area.height * down / 100, area.height - 2)
-    Point.tile_center(area.column + column, area.row + row)
-}

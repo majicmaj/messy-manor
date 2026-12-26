@@ -4,7 +4,8 @@
 - Say it with a picture. Room names on the open map are the only words drawn in the house. The page uses one word at most. Guest names show only in the lobby.
 - Never stack see-through discs. Mark a place with a gold rim, and use `Canvas.glow` for light.
 - Give a thick outline only to things the player can use now.
-- Keep the house quiet. The backdrop is muted in `web/src/renderer.ts`, and only people and usable things get full colour. Every room is plain boards from `flooring_of`, and a few have a carpet from `carpet_of`, both in `game/parlour/theme.blood`. Never give a room its own bright floor or wall. People get a white rim and one colour from head to hat. Usable things get a gold rim.
+- Keep the house quiet. The backdrop is muted in `web/src/renderer.ts`, and only people and usable things get full colour. Every room has plain boards, muted tiles or stone from `flooring_of`, and a few have a carpet from `carpet_of`, both in `game/parlour/theme.blood`. Never give a room its own bright floor or wall. People get a white rim and one colour from head to hat. Usable things get a gold rim.
+- Furnish a room as somebody would live in it. Put a chore where its real thing would stand: the sink beside the stove, the mirror over the basin. Keep the middle of doorways and the tile around a lamp clear, and look at the smallest and largest houses.
 - Make every mini-game work with a thumb. Things move with the finger from wherever it lands, targets are forgiving, and the hand shows the first move.
 - Set every mini-game in its room, behind a veil that keeps it dull. Its backdrop and props are rows in `game/pastimes/settings.blood`. Finished things sparkle and stay in sight for a moment before the board closes.
 - Write no comments. Rename or split until the code explains itself.
@@ -23,5 +24,5 @@
 - Sounds are CC0 recordings mixed by recipes in `tools/foley/scores`, two takes each. `node tools/foley.mjs CUE...` rebuilds them into `web/foley`. Only use CC0 sources, listed in `tools/foley/props.mjs`. Hear them at `/sounds` or with `node tools/sounds.mjs`. The game plays take A of each. `web/src/sounds/hearing.ts` decides what is heard, and `web/src/sounds/band.ts` plays it. Both load after the game opens, so they stay out of the first download.
 - People come and go by dissolving into dots. Set `Canvas.veil` for that, never a lower alpha. Fire is one `Canvas.flame` stroke, drawn by the shader from `Canvas.clock`.
 - Write shapes and furniture in whole hundredths, so the art tables stay small.
-- When a `Deed` changes, change `apps/browser/exports.blood` and `web/src/manor.ts` together.
+- When a `Deed` changes, change `apps/browser/exports.blood` and `web/src/deeds.ts` together.
 - Look up Blood syntax with `blood guide <topic>`. It is pre-alpha and changes often.

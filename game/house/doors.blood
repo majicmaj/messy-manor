@@ -36,6 +36,13 @@ pub fn Area.holds(area: Area, at: Point, margin: i32) -> bool {
     across && (at.y - center.y).abs() < area.height.to_i32() * HALF_TILE + margin
 }
 
+pub fn Area.distance_to(doorway: Area, at: Point) -> i32 {
+    let center = doorway.center()
+    let x = (at.x - center.x).abs() - doorway.width.to_i32() * HALF_TILE
+    let y = (at.y - center.y).abs() - doorway.height.to_i32() * HALF_TILE
+    Point { x: 0, y: 0 }.distance(Point { x: std.num.max(x, 0), y: std.num.max(y, 0) })
+}
+
 pub fn Area.is_upright(area: Area) -> bool { area.height > area.width }
 
 pub fn Area.doorstep_toward(area: Area, from: Point) -> Point {

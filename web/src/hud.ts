@@ -57,12 +57,12 @@ export class HudView {
 
   private showRoaming(hud: Hud): void {
     const { screen, chores_done, chores_total, peril, busy, murderer, alive, opportunity } = hud;
-    const { can_report, can_strike, can_sabotage, hiding } = hud;
+    const { can_report, can_strike, can_sabotage, can_wail, hiding } = hud;
     const isRoaming = screen === "roaming";
     this.status.show(isRoaming ? { chores_done, chores_total, peril, busy } : null, (content) =>
       buildStatus(content, this.party),
     );
-    const abilities = { murderer, alive, opportunity, can_report, can_strike, can_sabotage, hiding };
+    const abilities = { murderer, alive, opportunity, can_report, can_strike, can_sabotage, can_wail, hiding };
     this.actions.show(isRoaming && !busy ? abilities : null, (content) => buildActions(content, this.perform));
   }
 

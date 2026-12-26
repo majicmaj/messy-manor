@@ -40,6 +40,8 @@ export interface Hud {
   can_strike: boolean;
   strike_seconds: number;
   can_sabotage: boolean;
+  can_wail: boolean;
+  wails: number;
   can_vote: boolean;
   time_left: number;
   people: HudPerson[];

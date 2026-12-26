@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { Deed, Manor } from "../web/src/manor.ts";
+import { Deed } from "../web/src/deeds.ts";
+import { Manor } from "../web/src/manor.ts";
 import { projectRoot } from "../tools/toolchain.mjs";
 
 const MEMORY_BUDGET_BYTES = 16 * 1024 * 1024;

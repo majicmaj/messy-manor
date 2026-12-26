@@ -1,0 +1,16 @@
+namespace mystery
+
+pub fn Match.draw_chores(mut game: Match) -> Vec<Chore> {
+    let deck = errands_in(game.house)
+    game.random.shuffle(mut deck)
+    let chores = std.num.min(rules_for(game.people.len()).chores, deck.len())
+    [Chore { errand: deck[index] } for index in 0..chores]
+}
+
+pub fn Match.draw_murderers(mut game: Match) {
+    let seats: Vec<u64> = [seat for seat in 0..game.people.len()]
+    game.random.shuffle(mut seats)
+    for index in 0..rules_for(seats.len()).murderers {
+        game.people[seats[index]].role = .Murderer
+    }
+}

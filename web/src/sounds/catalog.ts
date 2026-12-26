@@ -22,6 +22,7 @@ export const groups = {
     "lights-out",
     "lights-on",
     "ghost",
+    "wail",
     "win-household",
     "win-murderer",
     "round-start",

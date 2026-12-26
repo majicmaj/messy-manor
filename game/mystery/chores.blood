@@ -14,7 +14,7 @@ pub enum Opportunity {
 @derive(Copy)
 priv struct Nearest {
     pub opportunity: Opportunity = .Nothing
-    pub distance: i32 = DOOR_REACH
+    pub distance: i32 = LAMP_REACH
 }
 
 priv fn Nearest.consider(mut nearest: Nearest, opportunity: Opportunity, distance: i32) {
@@ -65,7 +65,7 @@ priv fn Match.consider_doors(game: Match, person: Person, mut nearest: Nearest) 
     for door in 0..game.house.doors.len().to_u32() {
         if game.can_reach_door(person, door) {
             let opportunity: Opportunity = if game.is_opening(door) { .Nothing } else { .SwingDoor(door) }
-            nearest.consider(opportunity, person.at.distance(game.house.doors[door].center()))
+            nearest.consider(opportunity, game.house.doors[door].distance_to(person.at))
         }
     }
 }

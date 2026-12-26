@@ -21,7 +21,7 @@ pub fn paint_people(mut canvas: easel.Canvas, guest: Guest, eye: easel.Spot) {
             paint_accomplice_mark(mut canvas, person)
         }
     }
-    canvas.veil = 0.0
+    paint_wails(mut canvas, guest.sight)
     paint_puffs(mut canvas, guest.puffs)
     paint_bursts(mut canvas, guest.sight.bodies, guest.falls)
 }

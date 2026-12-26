@@ -38,6 +38,7 @@ pub enum Deed {
     InviteBots { bots: u32 }
     ToggleDoor { door: u32 }
     ToggleLamp { lamp: u32 }
+    Wail
 }
 
 @derive(Copy, Eq, Show, bind.Pack)
@@ -63,6 +64,7 @@ pub struct Match {
     pub bell_ready_at: u32
     pub openings: Vec<Opening>
     pub dark_lamps: u32
+    pub wails: Vec<Wail>
 }
 
 pub fn Match.gather(seed: u64, seats: u32) -> Match {
@@ -83,6 +85,7 @@ pub fn Match.gather(seed: u64, seats: u32) -> Match {
         bell_ready_at: 0,
         openings: [],
         dark_lamps: 0,
+        wails: [],
     }
     game.invite(seats)
     game
@@ -120,23 +123,9 @@ pub fn Match.begin(mut game: Match) {
     game.gather_in_foyer()
 }
 
-priv fn Match.draw_chores(mut game: Match) -> Vec<Chore> {
-    let deck = errands_in(game.house)
-    game.random.shuffle(mut deck)
-    let chores = std.num.min(rules_for(game.people.len()).chores, deck.len())
-    [Chore { errand: deck[index] } for index in 0..chores]
-}
-
-priv fn Match.draw_murderers(mut game: Match) {
-    let seats: Vec<u64> = [seat for seat in 0..game.people.len()]
-    game.random.shuffle(mut seats)
-    for index in 0..rules_for(seats.len()).murderers {
-        game.people[seats[index]].role = .Murderer
-    }
-}
-
 pub fn Match.gather_in_foyer(mut game: Match) {
     let bell = game.house.spot_of(.Bell).at
+    game.hush()
     for seat in 0..game.people.len() {
         let column = (seat % 4).to_i32() * 2 - 3
         let row = (seat / 4).to_i32() * 2 - 2
@@ -147,6 +136,7 @@ pub fn Match.gather_in_foyer(mut game: Match) {
 }
 
 pub fn Match.act(mut game: Match, seat: u32, intent: Intent) {
+    if game.phase == .Roaming && game.is_frightened(game.people[seat]) { return }
     if game.phase.allows_walking() { game.walk(seat, intent.push) }
     match game.phase {
         .Lobby | .Over(_) => if intent.deed == .Begin { game.begin() },
@@ -176,6 +166,7 @@ priv fn Match.act_while_roaming(mut game: Match, seat: u32, deed: Deed) {
         .CutLights => game.cut_lights(seat),
         .StartFire => game.start_fire(seat),
         .Crawl => game.crawl(seat),
+        .Wail => game.wail(seat),
         _ => game.toggle(seat, deed),
     }
 }
@@ -191,6 +182,7 @@ pub fn Match.advance(mut game: Match) {
         .Roaming => {
             game.advance_fire()
             game.advance_doors()
+            game.advance_frights()
         },
         .Meeting { ends_at, .. } => if game.tick >= ends_at { game.close_ballot() },
         .Verdict { ends_at, .. } => if game.tick >= ends_at { game.resume_after_verdict() },

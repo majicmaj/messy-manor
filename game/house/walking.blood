@@ -1,7 +1,7 @@
 namespace house
 
 pub const BODY_RADIUS: i32 = 80
-pub const STRIDE: i32 = 34
+pub const STRIDE: i32 = 41
 pub const FULL_PUSH: i32 = 100
 
 @derive(Copy, Eq, Show, bind.Pack)
@@ -42,7 +42,7 @@ pub fn House.drift(house: House, from: Point, push: Push) -> Point {
     }
 }
 
-priv fn House.slide(house: House, from: Point, x: i32, y: i32) -> Point {
+pub fn House.slide(house: House, from: Point, x: i32, y: i32) -> Point {
     let whole = from.moved(x, y)
     if house.can_stand(whole) { return whole }
     let quarter = from.moved(x / 4, y / 4)

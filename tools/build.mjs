@@ -29,6 +29,7 @@ const slimming = [
   "--strip-debug",
   "--strip-producers",
   "--low-memory-unused",
+  "--traps-never-happen",
   "--one-caller-inline-max-function-size=0",
   "--flatten",
   "--rereloop",

@@ -1,0 +1,28 @@
+namespace parlour
+
+const WISPS: u32 = 18
+const WISP_COLOR: u32 = 0xdff0ff
+const APPARITION_SIZE: f32 = 2.4
+
+pub fn paint_wails(mut canvas: easel.Canvas, sight: mystery.View) {
+    for wail in sight.wails {
+        let age = sight.tick.saturating_sub(wail.sounded_at).to_f32() / mystery.WAIL_LENGTH.to_f32()
+        paint_wail(mut canvas, spot_of(wail.at), std.f32.min(age, 1.0))
+    }
+    canvas.veil = 0.0
+}
+
+priv fn paint_wail(mut canvas: easel.Canvas, at: easel.Spot, age: f32) {
+    let reach = mystery.WAIL_REACH.to_f32() / house.TILE.to_f32()
+    let share = 1.0 - (1.0 - age) * (1.0 - age)
+    let paint = easel.Paint.hex(WISP_COLOR)
+    canvas.glow(at, reach * 2.0, paint.faded(0.6 * (1.0 - age)))
+    canvas.veil = age * age * 0.95
+    for wisp in 0..WISPS {
+        let turn = wisp.to_f32() * 0.349 + share
+        let center = pastimes.on_circle(at, reach * (0.15 + share * 0.85), turn)
+        canvas.stroke(easel.Stroke { center, width: 0.24, height: 0.9, paint, roundness: 0.12, turn, ink: 0.08 })
+    }
+    let size = APPARITION_SIZE * (0.6 + share * 0.6)
+    pastimes.paint_ornament(mut canvas, .Spectre, at.moved(0.0, -share), size, 0.0, WISP_COLOR)
+}

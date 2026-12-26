@@ -34,6 +34,7 @@ Open http://localhost:8080. One browser holds one seat, so use a private window 
 | F              | Cut the lights (murderer)                              |
 | G              | Start a kitchen fire (murderer)                        |
 | C              | Crawl to the next panel (murderer, while hidden)       |
+| H              | Wail (ghost)                                           |
 
 Play chores with the mouse or a finger. On a phone, drag anywhere to walk and tap the buttons.
 
@@ -54,7 +55,7 @@ On Linux, install Clang 19 or later with lld, then set `BLOOD_CC` and `BLOOD_WAS
 - **Murderers** win when they equal the guests in number, or when the fire burns the manor down.
 - **Chores** are short mini-games. They cover much of the screen, so somebody can creep up on you.
 - **The fireplace is an alibi.** Only a real guest can light it, and anyone who sees the glow knows that.
-- **Doors** slam shut at once but take a second to open. Close one behind you to slow whoever is chasing you. Nobody can see or strike through a closed door.
+- **Doors** slam shut at once but take a second and a half to creak open, and you must stand beside one to work it. Close one behind you to slow whoever is chasing you. Nobody can see or strike through a closed door.
 - **Lamps** start dark in every room except the Foyer. Guests see about half as far in a dark room, and cannot see far into one. Anybody can switch a lamp on or off. Murderers see just as well in the dark.
 - **Thick outlines** mark the things you can use now. Everything else has a thin outline and muted colours.
 - **Cut lights** shrinks what the guests can see until somebody mends the fuse box.
@@ -63,22 +64,22 @@ On Linux, install Clang 19 or later with lld, then set `BLOOD_CC` and `BLOOD_WAS
 - **Murderous bots** work through a chore list of their own and spend as long on each chore as a guest would. Their chores never fill the bar.
 - **A murder** plays a two-second scene for the victim, who learns who did it. Anybody who sees it gets a burst and a flying hat. Nobody else is told.
 - **Meetings** show where and when you last saw each person. Only your own sightings appear. Once voting ends, everyone sees who voted for whom.
-- **Ghosts** see everything, including who holds the knife, and drift through walls. Only other ghosts can see them. They finish their chores, mend the fuse and beat out fires. They can also work doors and lamps, even from inside a wall, to get in the way of a murderer, but must rest 6 seconds after each. They cannot ring the bell.
+- **Ghosts** see everything, including who holds the knife, and drift through walls. Only other ghosts can see them. They finish their chores, mend the fuse and beat out fires. They can also work doors and lamps, even from inside a wall, to get in the way of a murderer, but must rest 6 seconds after each. They cannot ring the bell. Their **wail** scares everybody nearby, murderers too: for two and a half seconds the living drop what they are doing and run away half as fast again as they can walk. A ghost can wail once in twice the time a murderer waits between kills.
 - **The lawn** runs along the back of the house, with doors from the bottom row of rooms. It is open, so people can see you from afar.
 - **The house grows with the party,** from 6 rooms to 14, so everyone has about the same space. Each size always gets the same plan.
 
 ## Commands
 
-| Command                           | Purpose                                                                     |
-| --------------------------------- | --------------------------------------------------------------------------- |
-| `pnpm dev`                        | Build and serve the game. `PORT` changes the port.                          |
-| `pnpm ship`                       | Check the current commit and put it live                                    |
-| `pnpm check`                      | Run every check. Add `style`, `rules`, `balance` or `play` to run one part. |
-| `pnpm format`                     | Format TypeScript, CSS and Markdown                                         |
-| `pnpm run stage SCENE [TICKS]`    | Draw a scene as text in the terminal                                        |
-| `pnpm run stage tournament 500 8` | Play 500 evenings with 8 bots and print the balance                         |
-| `pnpm shoot desktop roaming`      | Save a screenshot of a scene to `build/shots`                               |
-| `pnpm measure`                    | Measure load time, frame cost and room cost                                 |
+| Command                           | Purpose                                                                  |
+| --------------------------------- | ------------------------------------------------------------------------ |
+| `pnpm dev`                        | Build and serve the game. `PORT` changes the port.                       |
+| `pnpm ship`                       | Check the current commit and put it live                                 |
+| `pnpm check`                      | Run every check. Add `style`, `rules`, `balance` or `play` for one part. |
+| `pnpm format`                     | Format TypeScript, CSS and Markdown                                      |
+| `pnpm run stage SCENE [TICKS]`    | Draw a scene as text in the terminal                                     |
+| `pnpm run stage tournament 500 8` | Play 500 evenings with 8 bots and print the balance                      |
+| `pnpm shoot desktop roaming`      | Save a screenshot of a scene to `build/shots`                            |
+| `pnpm measure`                    | Measure load time, frame cost and room cost                              |
 
 ## Going live
 
@@ -128,20 +129,21 @@ Packages under `game` hold no capabilities, so they cannot reach the network, fi
 
 - **Balance:** `game/mystery/tuning.blood`, with one row for each party size
 - **Floor plans:** `game/house/plan.blood`, with one line for each party size and one letter for each room
-- **Furniture:** `game/house/fixtures.blood`
+- **Where usable things stand:** `game/house/fixtures.blood`, measured from a side wall or the middle of the room (`perches.blood`), so a row works in a room of any width
 - **Chores:** a row in `STEPS` in `game/mystery/errands.blood`, plus a row in `game/pastimes/plans.blood`
 - **The comic style itself:** `web/src/stroke-shaders.ts`. It draws the ink outlines, shading, wood, marble, carpet and wallpaper on the GPU, so new art is only a few numbers and nothing is downloaded as a picture
 - **Icons and portraits in the interface:** `game/parlour/pictures.blood`, drawn once at the start from the same art
 - **The hand that shows how a mini-game works:** `game/pastimes/coaching.blood`
 - **Mini-game art:** `game/pastimes/shapes.blood`, a table of rounded shapes for each object. `fittings.blood` holds the furniture and `costumes.blood` the people and their hats
 - **Murder, alarm, verdict and ending scenes:** `web/src/drama-scenes.ts`. `web/src/drama.ts` decides when each one plays. The burst and flying hat are in `game/parlour/falls.blood`
-- **Doors, lamps and dark rooms:** `game/parlour/household.blood`. Their rules are in `game/mystery/household.blood`
+- **Doors, lamps and dark rooms:** `game/parlour/doorways.blood` and `household.blood`. Their rules are in `game/mystery/household.blood`
 - **Floors, rugs and colours in the house:** `game/parlour/theme.blood`, with one row for each room
 - **Chores done on foot:** mowing and vacuuming are rows in `game/house/trails.blood`. Everybody can see who is pushing the mower
 - **What stands behind a mini-game:** `game/pastimes/settings.blood`, one wall and surface for each chore plus a list of props. `props.blood` holds the shapes
 - **What the pictures on the wall show:** `game/pastimes/photos.blood`, a few rows for each pose. The guests in them come from the evening being played
 - **What each chore looks like in the house:** `game/parlour/furniture.blood`, arranged from the same art as the mini-games
-- **Plants, beds, trees and other ornaments:** `game/parlour/ornaments.blood`
+- **Beds, sofas, plants and other ornaments:** `game/parlour/ornaments.blood`, with one row for each piece, placed the same way. Their shapes are in `game/pastimes/furnishings.blood`
+- **Wails:** `game/mystery/haunting.blood` holds the rules, `game/house/fleeing.blood` picks where people run, and `game/parlour/wailing.blood` draws the ghost
 - **Colours and type in the interface:** the variables at the top of `web/base.css`
 - **Walls and windows:** `game/parlour/masonry.blood`
 - **People and what is drawn when:** `game/parlour/cast.blood`, `painter.blood` and `backdrop.blood`

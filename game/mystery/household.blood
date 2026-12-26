@@ -26,7 +26,7 @@ priv fn Match.tire(mut game: Match, seat: u32) {
 pub fn Match.can_reach_door(game: Match, person: Person, door: u32) -> bool {
     if door >= game.house.doors.len() || !game.has_free_hands(person) { return false }
     let doorway = game.house.doors[door]
-    if !person.at.is_within(doorway.center(), DOOR_REACH) { return false }
+    if doorway.distance_to(person.at) > DOOR_REACH { return false }
     let is_unblocked = !person.alive || game.house.has_clear_sight(person.at, doorway.doorstep_toward(person.at))
     is_unblocked && game.is_doorway_clear(doorway)
 }

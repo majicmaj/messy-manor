@@ -1,4 +1,4 @@
-import { Deed, type DeedCode, type Intent } from "./manor.ts";
+import { Deed, type DeedCode, type Intent } from "./deeds.ts";
 
 const FULL_PUSH = 100;
 const STICK_RADIUS = 56;
@@ -22,6 +22,7 @@ const DEED_KEYS: Record<string, DeedCode> = {
   KeyF: Deed.CutLights,
   KeyG: Deed.StartFire,
   KeyC: Deed.Crawl,
+  KeyH: Deed.Wail,
   Escape: Deed.Leave,
 };
 

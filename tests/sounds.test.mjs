@@ -8,7 +8,7 @@ const recordings = new URL("../web/foley/", import.meta.url);
 const largestRecording = 70_000;
 
 test("every cue has two different recipes and nothing is left over", () => {
-  assert.equal(cues.length, 47);
+  assert.equal(cues.length, 48);
   assert.deepEqual(Object.keys(scores).toSorted(), [...cues].toSorted());
   for (const [cue, takes] of Object.entries(scores)) {
     assert.equal(takes.length, 2, cue);

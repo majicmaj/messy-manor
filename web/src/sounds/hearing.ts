@@ -78,6 +78,7 @@ function houseCues(before: Hud, now: Hud): (Cue | false)[] {
   const isNear = (thing: Hud["opportunity"]): boolean => [before.opportunity, now.opportunity].includes(thing);
   return [
     now.falls > before.falls && "strike",
+    now.wails > before.wails && "wail",
     now.closed_doors !== before.closed_doors && isNear("door") && "door",
     now.dark_lamps !== before.dark_lamps && isNear("lamp") && "switch-flip",
     now.steps_done > before.steps_done && "chore-done",

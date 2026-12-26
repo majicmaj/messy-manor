@@ -1,0 +1,88 @@
+namespace mystery
+
+priv fn beside_a_ghost() -> (Match, u32, u32) {
+    let game = started(2)
+    let murderer = murderer_of(game)
+    let ghost = guest_of(game)
+    let bell = game.house.spot_of(.Bell).at
+    for person in mut game.people { person.at = game.house.spot_of(.Sink).at }
+    game.people[ghost].alive = false
+    game.people[ghost].at = bell
+    game.people[murderer].at = bell.moved(house.TILE, 0)
+    (game, ghost, murderer)
+}
+
+test "a wail sends the murderer running faster than anybody walks" {
+    let (game, ghost, murderer) = beside_a_ghost()
+    let from = game.people[murderer].at
+    let strike = Intent { deed: .Strike }
+    game.act(ghost, Intent { deed: .Wail })
+    let furthest: i32 = 0
+    for _ in 0..40 {
+        let before = game.people[murderer].at
+        game.act(murderer, Intent { push: house.Push { x: -100 }, ..strike })
+        game.advance()
+        furthest = std.num.max(furthest, before.distance(game.people[murderer].at))
+    }
+    assert furthest > house.STRIDE * 4 / 3 && furthest <= house.STRIDE * 3 / 2
+    let ghost_at = game.people[ghost].at
+    assert game.people[murderer].at.distance(ghost_at) > from.distance(ghost_at) + 2 * house.TILE
+    assert game.strike_target(murderer) is .None
+}
+
+test "a wail scares everyone near and nobody far, then rests for two kills" {
+    let (game, ghost, murderer) = beside_a_ghost()
+    game.act(ghost, Intent { deed: .Wail })
+    for seat in 0..game.people.len().to_u32() {
+        assert game.is_frightened(game.people[seat]) == (seat == murderer)
+    }
+    assert game.wail_rest(game.people[ghost]) == rules_for(game.people.len()).strike_rest() * 2
+    assert !game.can_wail(ghost) && game.view_for(murderer).wails.len() == 1
+    for _ in 0..FRIGHT_LENGTH { game.advance() }
+    assert !game.is_frightened(game.people[murderer]) && game.wails.is_empty()
+}
+
+test "the living cannot wail" {
+    let (game, _, murderer) = beside_a_ghost()
+    game.act(murderer, Intent { deed: .Wail })
+    assert game.wails.is_empty()
+}
+
+test "nobody runs into a wall however they are scared" (seed: u64) {
+    let (game, ghost, murderer) = beside_a_ghost()
+    let random = std.rand.seeded(seed)
+    let spot = game.house.fixtures[random.below(game.house.fixtures.len())].at
+    game.people[murderer].at = spot
+    game.people[ghost].at = spot.moved(random.below(900).to_i32() - 450, random.below(900).to_i32() - 450)
+    game.act(ghost, Intent { deed: .Wail })
+    for _ in 0..FRIGHT_LENGTH {
+        game.advance()
+        assert game.house.can_stand(game.people[murderer].at)
+    }
+}
+
+test "a door is worked from beside it and not from across the room" {
+    let game = started(2)
+    let guest = guest_of(game)
+    let center = game.house.doors[0].center()
+    for person in mut game.people { person.at = game.house.spot_of(.Bell).at }
+    for (rows, is_near) in [(1i32, true), (2, false)] {
+        game.people[guest].at = center.moved(0, -rows * house.TILE - 100)
+        assert game.can_reach_door(game.people[guest], 0) == is_near
+    }
+}
+
+test "whoever stands before a door gets the door and not the lamp beside it" {
+    let game = started(2)
+    let guest = guest_of(game)
+    for person in mut game.people { person.at = game.house.spot_of(.Bell).at }
+    game.people[guest].chores.clear()
+    for door in 0..game.house.doors.len().to_u32() {
+        let doorway = game.house.doors[door]
+        for side in [-house.TILE, house.TILE] {
+            let across = if doorway.is_upright() { (side, 0i32) } else { (0i32, side) }
+            game.people[guest].at = doorway.center().moved(across.0, across.1)
+            assert game.opportunity(guest) == .SwingDoor(door)
+        }
+    }
+}

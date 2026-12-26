@@ -13,6 +13,7 @@ pub enum Look {
     Hen, Bubble, Plank, Can, Cabinet, Lid, Snapshot,
     Vacuum, Kettle, TeaBag, Jug, Sugar, Trousers, Dress, Towel, Bloomers,
     Planter, Daisy, Cactus, Flytrap, Tulip, Bonsai, Router,
+    Armchair, Stairs, Toilet, Cupboard, Sideboard, Crate, Fountain, Bust, Globe, Nightstand, Bench,
     CaptainCap, Bonnet, ClericHat, Boater, Topee, Tiara,
 }
 

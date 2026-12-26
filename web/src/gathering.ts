@@ -3,7 +3,7 @@ import { hasWon } from "./drama.ts";
 import type { Hud, HudPerson, Screen } from "./hud-model.ts";
 import { leaveButton, type Perform } from "./hud-sections.ts";
 import { invitation } from "./inviting.ts";
-import { Deed } from "./manor.ts";
+import { Deed } from "./deeds.ts";
 import { partyRow } from "./party-row.ts";
 import { Picture, picture, pictureButton } from "./pictures.ts";
 import type { Party } from "./visiting.ts";

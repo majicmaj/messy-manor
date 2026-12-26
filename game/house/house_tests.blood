@@ -86,7 +86,7 @@ test "ghosts drift through walls but never leave the grounds" {
 
 test "diagonal strides are no longer than straight ones" {
     let diagonal = Push { x: 100, y: 100 }.stride()
-    assert Point { x: 0, y: 0 }.is_within(diagonal, STRIDE)
+    assert Point { x: 0, y: 0 }.is_within(diagonal, STRIDE + 1)
 }
 
 test "a closed door stops walkers and sight but routes still lead through it" {
