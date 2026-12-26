@@ -1,4 +1,6 @@
+import type { Screen } from "../hud-model.ts";
 import type { Manor } from "../manor.ts";
+import { Parade } from "../parade.ts";
 import { cues, type Cue } from "./catalog.ts";
 import { cuesBetween, loopsDuring, noteSpeed, stepCue, type Moment } from "./hearing.ts";
 import { SoundBox, type Stop } from "./index.ts";
@@ -25,6 +27,7 @@ class Band {
   private readonly loops = new Map<Cue, Stop>();
   private readonly manor: Manor;
   private readonly mute: MuteButton;
+  private readonly parade: Parade;
   private before: Moment | null = null;
   private walked = 0;
   private progressedAt = -Infinity;
@@ -33,6 +36,7 @@ class Band {
   constructor(manor: Manor, overlay: HTMLElement) {
     this.manor = manor;
     this.mute = new MuteButton(overlay);
+    this.parade = new Parade(overlay);
     if (navigator.userActivation?.hasBeenActive) this.open();
     for (const gesture of ["pointerup", "keydown", "click"]) addEventListener(gesture, () => this.open(), true);
     addEventListener("click", ({ target }) => {
@@ -45,7 +49,7 @@ class Band {
     requestAnimationFrame(this.listen);
     const { hud } = this.manor;
     if (!hud) return;
-    if (hud !== this.before?.hud) this.mute.makeRoom(hud.screen === "meeting");
+    if (hud !== this.before?.hud) this.lookAround(hud.screen);
     const now = { hud, work: this.manor.fingerwork() };
     const before = this.before ?? now;
     this.before = now;
@@ -55,6 +59,11 @@ class Band {
     if (before.hud.alive && !hud.alive) this.playLater("ghost", ghostDelayMilliseconds);
     this.hum(loopsDuring(now, time - this.progressedAt < lingerMilliseconds));
   };
+
+  private lookAround(screen: Screen): void {
+    this.mute.makeRoom(screen === "meeting");
+    this.parade.follow(screen);
+  }
 
   private open(): void {
     this.box.unlock();

@@ -1,5 +1,6 @@
 import { element, type Child } from "./dom.ts";
 import { hasWon } from "./drama.ts";
+import { guestName } from "./guest-book.ts";
 import type { Hud, HudPerson, Screen } from "./hud-model.ts";
 import { leaveButton, type Perform } from "./hud-sections.ts";
 import { invitation } from "./inviting.ts";
@@ -10,17 +11,16 @@ import type { Party } from "./visiting.ts";
 
 export type Gathering = Pick<
   Hud,
-  "screen" | "headline" | "news" | "seat" | "host" | "murderer" | "people" | "can_vote"
-> & {
-  aimedAt: number | null;
-};
+  "screen" | "headline" | "news" | "seat" | "host" | "murderer" | "people" | "can_vote" | "accuses"
+>;
 
 export interface GatheringTools {
   party: Party | null;
   perform: Perform;
-  aim: (seat: number) => void;
   rename: () => void;
 }
+
+const colorNames = "Red Green Blue Purple Yellow Teal Orange White Pink Sky Brown Lime".split(" ");
 
 export function buildGathering(gathering: Gathering | null, tools: GatheringTools): Child[] {
   if (!gathering) return [];
@@ -71,7 +71,7 @@ function openPlaces({ screen, people }: Gathering): Child[] {
 
 function personTile(person: HudPerson, gathering: Gathering, tools: GatheringTools): HTMLElement {
   const { seat, dead } = person;
-  const isAimedAt = gathering.aimedAt === seat;
+  const isAimedAt = gathering.accuses === seat;
   const isBot = isBotIn(gathering.screen, person);
   const tile = pictureButton(picture(seat, dead ? "dead" : ""), {
     name: `${isBot ? "Bot" : "Guest"} ${seat + 1}`,
@@ -81,11 +81,13 @@ function personTile(person: HudPerson, gathering: Gathering, tools: GatheringToo
   });
   tile.append(...tileMarks(person, isAimedAt));
   if (isBot) tile.append(picture(Picture.Robot, "mark"));
-  return gathering.screen === "lobby" ? namedPlace(tile, person, canRename(person, gathering, tools)) : tile;
+  return element("div", "place", tile, element("span", "name", nameOf(person, gathering, tools)));
 }
 
-function namedPlace(tile: HTMLElement, { name }: HudPerson, isYours: boolean): HTMLElement {
-  return element("div", "place", tile, element("span", "name", name || (isYours ? "Name?" : "")));
+function nameOf(person: HudPerson, gathering: Gathering, tools: GatheringTools): string {
+  if (person.name) return person.name;
+  if (gathering.screen === "lobby") return canRename(person, gathering, tools) ? "Name?" : "";
+  return (person.seat === gathering.seat && guestName()) || colorNames[person.seat] || "";
 }
 
 function canRename({ seat }: HudPerson, gathering: Gathering, { party }: GatheringTools): boolean {
@@ -96,10 +98,9 @@ function canAccuse({ seat, dead }: HudPerson, gathering: Gathering): boolean {
   return gathering.can_vote && !dead && seat !== gathering.seat;
 }
 
-function pressTile({ seat }: HudPerson, { screen, aimedAt }: Gathering, tools: GatheringTools): void {
+function pressTile({ seat }: HudPerson, { screen }: Gathering, tools: GatheringTools): void {
   if (screen === "lobby") tools.rename();
-  else if (aimedAt === seat) tools.perform(Deed.Accuse, seat);
-  else tools.aim(seat);
+  else tools.perform(Deed.Accuse, seat);
 }
 
 function isBotIn(screen: Screen, { company }: HudPerson): boolean {
@@ -120,10 +121,12 @@ function tileClass(person: HudPerson, { screen, seat }: Gathering, isAimedAt: bo
 }
 
 function gatheringFooter(gathering: Gathering, { perform }: GatheringTools): Child[] {
-  const { screen, can_vote } = gathering;
+  const { screen, can_vote, people, seat, accuses } = gathering;
   if (screen === "meeting") {
-    const skip = { name: "Accuse nobody", className: "wide", isEnabled: can_vote, press: () => perform(Deed.Abstain) };
-    return [element("div", "progress clock"), pictureButton("Skip", skip)];
+    const hasSkipped = people[seat]?.voted && accuses === null;
+    const className = hasSkipped ? "wide aimed" : "wide";
+    const skip = { name: "Accuse nobody", className, isEnabled: can_vote, press: () => perform(Deed.Abstain) };
+    return [element("div", "progress clock"), pictureButton(hasSkipped ? "✓ Skip" : "Skip", skip)];
   }
   return [partyRow(gathering, perform)];
 }

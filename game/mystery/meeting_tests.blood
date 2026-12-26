@@ -1,0 +1,51 @@
+namespace mystery
+
+priv fn Match.everyone_accuses(mut game: Match, suspects: [u32]) {
+    game.call_meeting(0, .Bell)
+    for seat in 0..USUAL_PEOPLE {
+        game.act(seat, Intent { deed: .Accuse(suspects[seat.to_u64() % suspects.len()]) })
+    }
+}
+
+priv fn Match.wait(mut game: Match, ticks: u32) { for _ in 0..ticks { game.advance() } }
+
+test "banishing the murderer wins the match for the household" {
+    let game = started(5)
+    let murderer = murderer_of(game)
+    game.everyone_accuses([murderer])
+    game.wait(SECOND_THOUGHTS)
+    assert game.phase is .Verdict { banished: .Some(_), .. }
+    game.wait(VERDICT_LENGTH)
+    assert game.phase == .Over(.Household)
+}
+
+test "a tied vote banishes nobody" {
+    let game = started(6)
+    game.everyone_accuses([0u32, 1])
+    game.wait(SECOND_THOUGHTS)
+    assert game.phase is .Verdict { banished: .None, .. }
+}
+
+test "a voter can change their mind until the meeting closes" {
+    let game = started(6)
+    game.call_meeting(0, .Bell)
+    game.act(2, Intent { deed: .Accuse(3) })
+    game.act(2, Intent {})
+    assert game.view_for(2).accuses == .Some(3) && game.votes_against(3) == 1
+    game.act(2, Intent { deed: .Accuse(4) })
+    assert game.votes_against(3) == 0 && game.votes_against(4) == 1
+    game.act(2, Intent { deed: .Abstain })
+    assert game.votes_against(4) == 0 && game.view_for(2).roster[2].voted
+}
+
+test "the last vote leaves a moment for second thoughts and no longer" {
+    let game = started(6)
+    game.everyone_accuses([1u32])
+    game.wait(SECOND_THOUGHTS / 2)
+    assert game.phase is .Meeting { .. }
+    game.act(0, Intent { deed: .Accuse(2) })
+    game.wait(SECOND_THOUGHTS / 2)
+    assert game.phase is .Verdict { .. }
+    game.act(0, Intent { deed: .Accuse(3) })
+    assert game.votes_against(2) == 1
+}

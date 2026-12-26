@@ -39,7 +39,7 @@ pub fn Table.count(table: Table, company: Company) -> u32 {
 }
 
 pub fn Table.names(table: Table) -> Vec<str> {
-    if !table.is_between_games() { return [] }
+    if table.game.phase == .Roaming { return [] }
     [if pilot.holder is .Guest(_) { pilot.name.clone() } else { "" } for pilot in table.pilots]
 }
 

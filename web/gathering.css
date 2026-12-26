@@ -60,8 +60,10 @@
   filter: brightness(0);
 }
 
-.people .aimed {
+.gathering .aimed {
+  outline: 4px solid white;
   background: var(--blood);
+  color: white;
 }
 
 .people .mark {

@@ -44,6 +44,7 @@ export interface Hud {
   can_wail: boolean;
   wails: number;
   can_vote: boolean;
+  accuses: number | null;
   time_left: number;
   people: HudPerson[];
 }

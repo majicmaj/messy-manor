@@ -43,6 +43,7 @@ priv fn Scribe.write_house(mut scribe: Scribe, hud: Hud) {
     scribe.truth("can_wail", hud.can_wail)
     scribe.count("wails", hud.wails)
     scribe.truth("can_vote", hud.can_vote)
+    scribe.seat("accuses", hud.accuses)
     scribe.count("time_left", hud.time_left)
 }
 

@@ -5,7 +5,7 @@ const LONGEST_VOTE_THOUGHT: u64 = 420
 const SWAYED_PERCENT: u64 = 65
 
 pub fn Butler.deliberate(mut butler: Butler, sight: mystery.View) -> mystery.Deed {
-    if !sight.alive { return .Idle }
+    if !sight.alive || sight.roster[sight.seat].voted { return .Idle }
     if !butler.has_pondered { butler.ponder() }
     if butler.is_waiting() { return .Idle }
     if butler.suspect is .Some(seat) && !sight.roster[seat].known_dead { return .Accuse(seat) }

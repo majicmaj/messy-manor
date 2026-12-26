@@ -35,14 +35,21 @@ pub fn Match.call_meeting(mut game: Match, caller: u32, alarm: Alarm) {
 
 pub fn Match.cast_ballot(mut game: Match, seat: u32, deed: Deed) {
     let voter = game.people[seat]
-    if !voter.alive || voter.ballot != .Undecided { return }
+    if !voter.alive { return }
     let ballot: Ballot = match deed {
-        .Accuse(suspect) => if game.can_be_accused(suspect) { .Accused(suspect) } else { .Undecided },
+        .Accuse(suspect) if game.can_be_accused(suspect) => .Accused(suspect),
         .Abstain => .Abstained,
-        _ => .Undecided,
+        _ => voter.ballot,
     }
+    if ballot == voter.ballot { return }
     game.people[seat].ballot = ballot
-    if game.everyone_voted() { game.close_ballot() }
+    if game.everyone_voted() { game.leave_time_for_second_thoughts() }
+}
+
+priv fn Match.leave_time_for_second_thoughts(mut game: Match) {
+    let .Meeting { ends_at, caller, alarm } = game.phase else { return }
+    let sooner = std.num.min(ends_at, game.tick + SECOND_THOUGHTS)
+    game.phase = .Meeting { ends_at: sooner, caller, alarm }
 }
 
 priv fn Match.can_be_accused(game: Match, seat: u32) -> bool {

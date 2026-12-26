@@ -135,23 +135,6 @@ test "every party size can be dealt" {
     }
 }
 
-test "banishing the murderer wins the match for the household" {
-    let game = started(5)
-    let murderer = murderer_of(game)
-    game.call_meeting(guest_of(game), .Bell)
-    for seat in 0..USUAL_PEOPLE { game.act(seat, Intent { deed: .Accuse(murderer) }) }
-    assert game.phase is .Verdict { banished: .Some(_), .. }
-    for _ in 0..VERDICT_LENGTH { game.advance() }
-    assert game.phase == .Over(.Household)
-}
-
-test "a tied vote banishes nobody" {
-    let game = started(6)
-    game.call_meeting(0, .Bell)
-    for seat in 0..USUAL_PEOPLE { game.act(seat, Intent { deed: .Accuse(seat % 2) }) }
-    assert game.phase is .Verdict { banished: .None, .. }
-}
-
 test "a guest view never reveals the murderer" (seed: u64) {
     let game = started(seed)
     let sight = game.view_for(guest_of(game))

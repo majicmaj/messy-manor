@@ -48,6 +48,7 @@ pub struct View {
     pub can_wail: bool
     pub wail_rest: u32
     pub reportable: Option<u32>
+    pub accuses: Option<u32>
     pub people: Vec<Sighting>
     pub bodies: Vec<Body>
     pub roster: Vec<RosterEntry>
@@ -85,6 +86,7 @@ pub fn Match.view_for(game: Match, seat: u32) -> View {
         can_wail: game.can_wail(seat),
         wail_rest: game.wail_rest(person),
         reportable: if roaming { game.reportable_body(seat) } else { .None },
+        accuses: person.ballot.suspect(),
         people: game.visible_people(seat),
         bodies: [body for body in game.bodies if game.notices(seat, body.at)],
         roster: [game.roster_entry(person, other) for other in 0..game.people.len().to_u32()],

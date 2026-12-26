@@ -64,6 +64,7 @@ On Linux, install Clang 19 or later with lld, then set `BLOOD_CC` and `BLOOD_WAS
 - **Loose panels** form one loop through the house. A murderer behind a panel is hidden but cannot strike.
 - **Murderous bots** work through a chore list of their own and spend as long on each chore as a guest would. Their chores never fill the bar.
 - **A murder** plays a two-second scene for the victim, who learns who did it. Anybody who sees it gets a burst and a flying hat. Nobody else is told.
+- **Votes** take one tap and can be changed until the meeting closes, four seconds after the last person votes.
 - **Meetings** show where and when you last saw each person. Only your own sightings appear. Once voting ends, everyone sees who voted for whom.
 - **Ghosts** see everything, including who holds the knife, and drift through walls. Only other ghosts can see them. They finish their chores, mend the fuse and beat out fires. They can also work doors and lamps, even from inside a wall, to get in the way of a murderer, but must rest 6 seconds after each. They cannot ring the bell. Their **wail** scares everybody nearby, murderers too: for two and a half seconds the living drop what they are doing and run away half as fast again as they can walk. A ghost can wail once in twice the time a murderer waits between kills.
 - **The lawn** runs along the back of the house, with doors from the bottom row of rooms. It is open, so people can see you from afar.

@@ -1,7 +1,7 @@
 # Working on Messy Manor
 
 - Run `pnpm check` before you finish. Run `pnpm check rules` while you work on Blood code.
-- Say it with a picture. Room names on the open map are the only words drawn in the house. The page uses one word at most. Guest names show only in the lobby.
+- Say it with a picture. Room names on the open map are the only words drawn in the house. The page uses one word at most. Guest names show only in the lobby and in meetings, where anyone unnamed goes by their colour.
 - Never stack see-through discs. Mark a place with a gold rim, and use `Canvas.glow` for light.
 - Give a thick outline only to things the player can use now.
 - Keep the house quiet. The backdrop is muted in `web/src/renderer.ts`, and only people and usable things get full colour. Every room has plain boards, muted tiles or stone from `flooring_of`, and a few have a carpet from `carpet_of`, both in `game/parlour/theme.blood`. Never give a room its own bright floor or wall. People get a white rim and one colour from head to hat. Usable things get a gold rim.
