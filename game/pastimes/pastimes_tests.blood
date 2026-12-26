@@ -120,6 +120,22 @@ test "a picture turns by its corner as far as the finger goes round" {
     assert !board.items[0].done && board.items[0].turn.abs() < tilt.abs()
 }
 
+test "a picture turned all the way round counts as upright" {
+    for direction in [-1.0f32, 1.0] {
+        let board = Board.set(.Photos, 1)
+        let pivot = board.items[0].at
+        board.items[0].turn = direction * STARTING_TILT
+        let hand = handle_of(board.items[0])
+        board.press(hand)
+        for _ in 0..200 {
+            let arm = easel.Spot { x: hand.x - pivot.x, y: hand.y - pivot.y }.turned(direction * 0.05)
+            hand = pivot.moved(arm.x, arm.y)
+            if !board.items[0].done { board.press(hand) }
+        }
+        assert board.items[0].done && board.items[0].turn == 0.0
+    }
+}
+
 test "the album shows three different guests of this evening" {
     let board = Board.set(.Photos, 1)
     board.invite(3, 4)

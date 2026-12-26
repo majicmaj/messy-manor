@@ -1,5 +1,6 @@
 namespace pastimes
 
+const HALF_CIRCLE: f32 = 3.14159
 const LEVEL_ENOUGH: f32 = 0.07
 const STIFFNESS: f32 = 0.15
 const SWIPE_LENGTH: f32 = 1.9
@@ -39,14 +40,20 @@ pub fn Board.welcomes(board: Board, place: u64, held: u64) -> bool {
 pub fn Board.level(mut board: Board, grip: Grip) {
     let .Some(held) = board.held else { return }
     let item = board.items[held]
-    if board.is_down && grip.was_down { item.turn += turn_between(item.at, grip.from, board.hand) }
+    let swept = if board.is_down && grip.was_down { turn_between(item.at, grip.from, board.hand) } else { 0.0 }
+    item.turn = within_a_circle(item.turn + swept)
     item.done = item.turn.abs() < LEVEL_ENOUGH
-    item.amount = item.turn.abs() / STARTING_TILT
+    item.amount = std.f32.min(item.turn.abs() / STARTING_TILT, 1.0)
     if item.done {
         item.turn = 0.0
         board.held = .None
     }
     board.items[held] = item
+}
+
+priv fn within_a_circle(turn: f32) -> f32 {
+    if turn > HALF_CIRCLE { return turn - 2.0 * HALF_CIRCLE }
+    if turn < -HALF_CIRCLE { turn + 2.0 * HALF_CIRCLE } else { turn }
 }
 
 priv fn turn_between(pivot: easel.Spot, from: easel.Spot, to: easel.Spot) -> f32 {

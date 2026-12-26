@@ -8,6 +8,7 @@ import { findInvitation, showNotice, type Invitation } from "./menu.ts";
 import { refreshWhenRested } from "./refreshing.ts";
 import { Renderer } from "./renderer.ts";
 import { enterRoom, partyFor } from "./visiting.ts";
+import { forbidZooming } from "./zooming.ts";
 
 declare const SOUND_FILE: string;
 
@@ -51,6 +52,7 @@ async function strikeUpBand(manor: Manor, overlay: HTMLElement): Promise<void> {
   band.playAlong(manor, overlay);
 }
 
+forbidZooming();
 const overlay = requireElement("overlay", HTMLDivElement);
 openManor(overlay).catch((problem: unknown) => {
   console.error(problem);
