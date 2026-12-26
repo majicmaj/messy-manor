@@ -63,7 +63,7 @@ priv fn Board.paint_active(board: Board, mut canvas: easel.Canvas, item: Item) {
         .Wipe { .. } => if !item.done { paint_item(mut canvas, item, item.amount) },
         .Brew => paint_ingredient(mut canvas, item),
         .Tap(regrows) => paint_tappable(mut canvas, item, regrows),
-        .Swipe => {},
+        .Swipe | .Reboot | .Chime | .Echo => {},
         .Turn => paint_turnable(mut canvas, item),
         .Pour => paint_growing(mut canvas, item),
         .Spark => paint_kindling(mut canvas, item),
@@ -119,7 +119,7 @@ priv fn Board.paint_tool(board: Board, mut canvas: easel.Canvas, look: Look) {
     if is_burning { paint_look(mut canvas, .Flame, board.hand.moved(0.0, -0.7), 0.3 + board.heat * 0.5) }
 }
 
-priv fn paint_look(mut canvas: easel.Canvas, look: Look, at: easel.Spot, size: f32) {
+pub fn paint_look(mut canvas: easel.Canvas, look: Look, at: easel.Spot, size: f32) {
     paint_item(mut canvas, Item { look, at, start: at, home: at, size }, 1.0)
 }
 

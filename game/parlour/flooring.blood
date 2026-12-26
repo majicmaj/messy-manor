@@ -2,6 +2,7 @@ namespace parlour
 
 const RUG_TRIM: f32 = 0.3
 const RUG_INK: f32 = 0.03
+const RUG_FRINGE: u32 = 0xb08a4c
 const WALL_SHADE: f32 = 0.24
 
 @derive(Copy)
@@ -28,10 +29,10 @@ pub fn Patch.paint(patch: Patch, mut canvas: easel.Canvas, color: u32, label: f3
 }
 
 pub fn paint_floor(mut canvas: easel.Canvas, area: house.Area) {
-    let style = room_paint(area.room)
+    let floor = flooring_of(area.room)
     let patch = patch_of(area)
-    patch.paint(mut canvas, style.floor, style.pattern)
-    if style.rug is .Some(color) { lay_rug(mut canvas, area, color) }
+    patch.paint(mut canvas, floor.color, floor.pattern)
+    if carpet_of(area.room) is .Some(color) { lay_rug(mut canvas, area, color) }
     let center = patch.center.moved(0.0, (WALL_SHADE - patch.height) / 2.0)
     let paint = easel.Paint.hex(INK_COLOR).faded(0.35)
     if area.height > 1 { canvas.stroke(easel.Stroke { center, width: patch.width, height: WALL_SHADE, paint }) }
@@ -44,8 +45,10 @@ priv fn lay_rug(mut canvas: easel.Canvas, area: house.Area, color: u32) {
     let rug = if is_runner { patch.inset(RUG_TRIM) } else {
         Patch { center: patch.center, width: patch.width * 0.62, height: patch.height * 0.58 }
     }
-    let gold = easel.Paint.hex(GOAL_COLOR)
+    let fringe = easel.Paint.hex(RUG_FRINGE)
     let Patch { center, width, height } = rug
-    canvas.stroke(easel.Stroke { center, width, height, paint: gold, ink: RUG_INK, roundness: 0.1 })
-    rug.inset(0.12).paint(mut canvas, color, easel.WEAVE)
+    canvas.stroke(easel.Stroke { center, width, height, paint: fringe, ink: RUG_INK, roundness: 0.1 })
+    rug.inset(0.12).paint(mut canvas, color, easel.PLAIN)
+    rug.inset(0.4).paint(mut canvas, RUG_FRINGE, easel.PLAIN)
+    rug.inset(0.46).paint(mut canvas, color, easel.PLAIN)
 }

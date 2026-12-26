@@ -51,13 +51,16 @@ pub struct Board {
     pub gauge: f32
     pub struck: f32
     pub idle: u32
+    pub beat: u32
+    pub tune: [u32; 4]
+    pub heard: u32
 }
 
 pub fn Board.set(fixture: house.Fixture, seed: u32) -> Board {
     let plan = plan_of(fixture)
     let random = std.rand.seeded(seed.to_u64())
     let holder = BOARD_PLANS[plan].holder
-    Board {
+    let board = Board {
         fixture,
         host: 0,
         is_deep: holder == .Some(.Basket) || holder == .Some(.Chest),
@@ -75,7 +78,12 @@ pub fn Board.set(fixture: house.Fixture, seed: u32) -> Board {
         gauge: 0.0,
         struck: 0.0,
         idle: HINT_AFTER,
+        beat: 0,
+        tune: compose_tune(mut random),
+        heard: 0,
     }
+    board.arrange(mut random)
+    board
 }
 
 pub fn Board.invite(mut board: Board, host: u32, guests: u32) {

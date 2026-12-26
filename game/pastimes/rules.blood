@@ -13,6 +13,9 @@ pub enum Rule {
     Catch
     Spark
     Brew
+    Reboot
+    Chime
+    Echo
 }
 
 @derive(Copy)
@@ -41,12 +44,14 @@ priv fn Board.respond(mut board: Board, grip: Grip) {
         .Spark => board.strike_match(grip),
         .Brew => board.lift(grip),
         .Pour => board.lift_can(grip),
+        .Reboot | .Chime | .Echo => board.answer(grip),
         .Catch => {},
     }
 }
 
 pub fn Board.tick(mut board: Board) {
     board.idle += 1
+    board.beat += 1
     board.gauge += (board.progress() - board.gauge) * GAUGE_EASE
     for item in mut board.items {
         if item.done { item.age += TICK }
@@ -58,6 +63,7 @@ pub fn Board.tick(mut board: Board) {
         .Brew => board.steep(),
         .Spark => board.burn(),
         .Swipe => board.spring_back(),
+        .Reboot | .Chime | .Echo => board.bide(),
         .Carry | .Wipe { .. } | .Turn => {},
     }
 }

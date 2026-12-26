@@ -15,7 +15,7 @@ priv struct Setting {
     pub edge: f32 = HALF_HEIGHT
 }
 
-const SETTINGS: [Setting; 23] = [
+const SETTINGS: [Setting; 26] = [
     Setting { fixture: .SortingTable, wall: 0x8cb4d0, paper: easel.CHECKS, surface: 0xb08050, edge: 1.3 },
     Setting { fixture: .Dryer, wall: 0x8cb4d0, paper: easel.CHECKS, surface: 0x6c84a4, grain: easel.CHECKS, edge: 4.2 },
     Setting { fixture: .Sink, wall: 0x58a8c8, paper: easel.PLAIN },
@@ -23,6 +23,9 @@ const SETTINGS: [Setting; 23] = [
         fixture: .HenHouse, wall: 0x8a5a34, paper: easel.PLANKS, surface: 0xd8b860, grain: easel.TURF, edge: 3.0,
     },
     Setting { fixture: .Kettle, wall: 0xf0c860, paper: easel.CHECKS, surface: 0xa86c34, edge: 3.6 },
+    Setting { fixture: .Router, wall: 0x54301c, paper: easel.PLANKS, surface: 0x8a5430, edge: 1.9 },
+    Setting { fixture: .GrandClock, wall: 0x2f7a5a, paper: easel.WEAVE, surface: 0x7a5030, edge: 4.6 },
+    Setting { fixture: .Piano, wall: 0x2f5a48, paper: easel.WEAVE, surface: 0x7a4424, edge: 5.0 },
     Setting { fixture: .Bookshelf, wall: 0x54301c, paper: easel.PLANKS, surface: 0x8a5430, edge: 3.4 },
     Setting {
         fixture: .LogPile, wall: 0x98907c, paper: easel.FLAGSTONES, surface: 0x4c8c44, grain: easel.TURF, edge: 0.9,
@@ -57,7 +60,7 @@ priv struct Dressing {
     pub tint: u32 = 0xffde2e
 }
 
-const DRESSINGS: [Dressing; 50] = [
+const DRESSINGS: [Dressing; 52] = [
     Dressing { fixture: .SortingTable, look: .Plank, x: 0, y: -460, size: 100 },
     Dressing { fixture: .SortingTable, look: .Bottle, x: -360, y: -530, size: 45 },
     Dressing { fixture: .SortingTable, look: .Basket, x: 320, y: -520, size: 50, tint: 0xfff4dc },
@@ -106,6 +109,8 @@ const DRESSINGS: [Dressing; 50] = [
     Dressing { fixture: .Kettle, look: .Window, x: 0, y: -500, size: 180, tint: 0xb8e8ff },
     Dressing { fixture: .Armour, look: .Window, x: -390, y: -430, size: 180, tint: 0x4a6cff },
     Dressing { fixture: .Armour, look: .Window, x: 390, y: -430, size: 180, tint: 0x4a6cff },
+    Dressing { fixture: .Piano, look: .Candles, x: -420, y: -310, size: 120 },
+    Dressing { fixture: .Piano, look: .Candles, x: 420, y: -310, size: 120 },
     Dressing { fixture: .FuseBox, look: .Cabinet, x: 0, y: 10, size: 100 },
     Dressing { fixture: .FishTank, look: .Candles, x: 360, y: -440, size: 120 },
 ]

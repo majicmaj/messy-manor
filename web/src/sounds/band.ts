@@ -1,6 +1,6 @@
 import type { Manor } from "../manor.ts";
 import { cues, type Cue } from "./catalog.ts";
-import { cuesBetween, loopsDuring, stepCue, type Moment } from "./hearing.ts";
+import { cuesBetween, loopsDuring, noteSpeed, stepCue, type Moment } from "./hearing.ts";
 import { SoundBox, type Stop } from "./index.ts";
 import { MuteButton } from "./mute.ts";
 
@@ -51,7 +51,7 @@ class Band {
     this.before = now;
     if (now.work.gauge > before.work.gauge + 0.0005) this.progressedAt = time;
     this.tread(before, now);
-    for (const cue of cuesBetween(before, now)) this.cueUp(cue);
+    for (const cue of cuesBetween(before, now)) this.cueUp(cue, now);
     if (before.hud.alive && !hud.alive) this.playLater("ghost", ghostDelayMilliseconds);
     this.hum(loopsDuring(now, time - this.progressedAt < lingerMilliseconds));
   };
@@ -67,16 +67,17 @@ class Band {
     for (const cue of cues) await this.box.prepare(cue).catch(() => null);
   }
 
-  private play(cue: Cue): void {
-    if (this.isOpen && !this.mute.isQuiet) this.box.play(cue, { volume: volumes[cue] ?? 1 });
+  private play(cue: Cue, speed?: number): void {
+    if (this.isOpen && !this.mute.isQuiet) this.box.play(cue, { volume: volumes[cue] ?? 1, speed });
   }
 
   private playLater(cue: Cue, delay: number): void {
     setTimeout(() => this.play(cue), delay);
   }
 
-  private cueUp(cue: Cue): void {
+  private cueUp(cue: Cue, { work }: Moment): void {
     if (cue === "ejected") this.playLater(cue, exitDelayMilliseconds);
+    else if (cue === "piano-note") this.play(cue, noteSpeed(work));
     else this.play(cue);
   }
 

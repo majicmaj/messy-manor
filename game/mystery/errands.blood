@@ -4,6 +4,7 @@ namespace mystery
 pub enum Errand {
     Washing, Dishes, Eggs, Lawn, Books, Hearth, Photos, Wine,
     Ducks, Mirror, Fish, Folding, Plants, Toys, Table, Armour, Trunks, Carpet, Tea,
+    Signal, Chimes, Recital,
 }
 
 @derive(Copy)
@@ -13,7 +14,7 @@ pub struct Step {
     pub seconds: u32
 }
 
-pub const STEPS: [Step; 22] = [
+pub const STEPS: [Step; 25] = [
     Step { errand: .Washing, fixture: .SortingTable, seconds: 7 },
     Step { errand: .Washing, fixture: .Dryer, seconds: 6 },
     Step { errand: .Dishes, fixture: .Sink, seconds: 6 },
@@ -36,6 +37,9 @@ pub const STEPS: [Step; 22] = [
     Step { errand: .Trunks, fixture: .Trunk, seconds: 6 },
     Step { errand: .Carpet, fixture: .Vacuum, seconds: 8 },
     Step { errand: .Tea, fixture: .Kettle, seconds: 6 },
+    Step { errand: .Signal, fixture: .Router, seconds: 6 },
+    Step { errand: .Chimes, fixture: .GrandClock, seconds: 7 },
+    Step { errand: .Recital, fixture: .Piano, seconds: 10 },
 ]
 
 pub fn errands_in(manor: house.House) -> Vec<Errand> {

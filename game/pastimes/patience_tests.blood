@@ -1,0 +1,54 @@
+namespace pastimes
+
+priv fn Board.poke(mut board: Board, at: easel.Spot) {
+    board.touch(Touch { at, is_down: true })
+    board.touch(Touch { at, is_down: false })
+}
+
+priv fn Board.wait(mut board: Board, ticks: u32) {
+    for _ in 0..ticks { board.tick() }
+}
+
+test "a router needs three whole seconds without power" {
+    let board = Board.set(.Router, 1)
+    board.poke(SWITCH_SPOT)
+    board.wait(85)
+    assert board.is_cooling()
+    board.wait(8)
+    assert !board.is_cooling()
+    board.poke(SWITCH_SPOT)
+    assert board.progress() == 1.0
+}
+
+test "switching a router on too soon starts the wait again" {
+    let board = Board.set(.Router, 1)
+    board.poke(SWITCH_SPOT)
+    board.wait(60)
+    board.poke(SWITCH_SPOT)
+    assert board.progress() == 0.0 && board.heat < 0.0
+    board.poke(SWITCH_SPOT)
+    board.wait(60)
+    assert board.is_cooling()
+}
+
+test "a clock only chimes when its hand is on the mark" {
+    let board = Board.set(.GrandClock, 1)
+    assert !board.is_on_mark()
+    board.poke(DIAL)
+    assert board.count_done() == 0 && board.heat < 0.0
+    while !board.is_on_mark() { board.wait(1) }
+    board.poke(DIAL)
+    assert board.count_done() == 1
+}
+
+test "a wrong key plays the tune again without losing a round" {
+    let board = Board.set(.Piano, 1)
+    board.wait(120)
+    for _ in 0..2 { board.poke(board.awaited_key()) }
+    assert board.count_done() == 1 && board.is_performing()
+    board.wait(120)
+    board.poke(key_spot((board.tune[0] + 1) % KEYS))
+    assert board.count_done() == 1 && board.is_performing()
+    board.wait(120)
+    assert !board.is_performing() && board.heat == 0.0
+}

@@ -20,6 +20,8 @@ const finished: Record<string, Cue> = {
   DiningTable: "dish-place",
   Trunk: "heirloom-chime",
   FuseBox: "switch-flip",
+  Router: "switch-flip",
+  GrandClock: "clock-strike",
   Stove: "flame-pat",
   Curtains: "flame-pat",
 };
@@ -45,7 +47,9 @@ const carried = new Set([
 ]);
 const blazing = new Set(["Stove", "Curtains"]);
 const engines: Record<string, Cue> = { Vacuum: "vacuum", Lawn: "mower" };
+const patient = new Set(["Router", "GrandClock", "Piano"]);
 const crawlDistance = 3;
+const keySemitones = [0, 4, 7, 12];
 
 export const pastimeOf = ({ pastime }: Hud): string => pastime.replace("Fixture.", "");
 const voices = ({ people }: Hud): number => people.filter(({ voted }) => voted).length;
@@ -100,6 +104,15 @@ function gripCue(pastime: string, before: Fingerwork, now: Fingerwork): Cue | fa
   return now.isHolding ? "pick-up" : "put-down";
 }
 
+export const noteSpeed = ({ heat }: Fingerwork): number => 2 ** ((keySemitones[heat - 1] ?? 0) / 12);
+
+function patienceCue(pastime: string, before: Fingerwork, now: Fingerwork): Cue | false {
+  if (!patient.has(pastime) || now.heat === before.heat) return false;
+  if (now.heat < 0) return before.heat >= 0 && "wrong";
+  if (now.heat <= 0 || pastime === "GrandClock") return false;
+  return pastime === "Piano" ? "piano-note" : "tap";
+}
+
 function pastimeCues(before: Moment, now: Moment): (Cue | false | undefined)[] {
   const pastime = pastimeOf(now.hud);
   if (pastime === "" || pastime !== pastimeOf(before.hud)) return [];
@@ -108,6 +121,7 @@ function pastimeCues(before: Moment, now: Moment): (Cue | false | undefined)[] {
     now.work.done < before.work.done && "wrong",
     pastime === "Fireplace" && before.work.heat <= 0 && now.work.heat > 0 && "match-strike",
     gripCue(pastime, before.work, now.work),
+    patienceCue(pastime, before.work, now.work),
   ];
 }
 
@@ -131,6 +145,7 @@ export function loopsDuring({ hud, work }: Moment, isProgressing: boolean): Cue[
   const loops: (Cue | false | undefined)[] = [
     engines[pastime],
     isProgressing && steady[pastime],
+    pastime === "GrandClock" && "clock-tick",
     hud.peril === "fire" && "fire-alarm",
     pastime === "Fireplace" && work.done > 0 && "fire-crackle",
   ];

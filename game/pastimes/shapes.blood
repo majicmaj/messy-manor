@@ -12,7 +12,7 @@ pub enum Look {
     Visitor, Fallen, SunHat, PeakedCap, Bowler, Turban, TopHat, Bow,
     Hen, Bubble, Plank, Can, Cabinet, Lid, Snapshot,
     Vacuum, Kettle, TeaBag, Jug, Sugar, Trousers, Dress, Towel, Bloomers,
-    Planter, Daisy, Cactus, Flytrap, Tulip, Bonsai,
+    Planter, Daisy, Cactus, Flytrap, Tulip, Bonsai, Router,
     CaptainCap, Bonnet, ClericHat, Boater, Topee, Tiara,
 }
 

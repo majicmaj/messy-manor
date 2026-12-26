@@ -1,0 +1,106 @@
+namespace pastimes
+
+const KEYS: u32 = 4
+const KEY_TINTS: [u32; 4] = [0xf5402f, 0xffb01f, 0x35a4ff, 0x4cb83c]
+const KEY_WIDTH: f32 = 2.3
+const KEY_MIDDLE: f32 = 1.9
+const FIRST_ROUND: u64 = 2
+const BREATH: u32 = 22
+const NOTE_TICKS: u32 = 15
+const RINGING_TICKS: u32 = 11
+const PRESS_SECONDS: f32 = 0.3
+
+pub fn compose_tune(mut random: std.rand.Rng) -> [u32; 4] {
+    let tune: [u32; 4] = [random.below(4).to_u32(), 0, 0, 0]
+    for note in 1..4 { tune[note] = (tune[note - 1] + 1 + random.below(3).to_u32()) % KEYS }
+    tune
+}
+
+pub fn Board.open_score(mut board: Board) {
+    for round in 0..board.items.len() {
+        board.items[round].at = easel.Spot { x: round.to_f32() * 2.2 - 2.2, y: -3.1 }
+    }
+}
+
+priv fn Board.round_length(board: Board) -> u32 {
+    let .Some(round) = board.next_item() else { return 0 }
+    (round + FIRST_ROUND).to_u32()
+}
+
+pub fn Board.is_performing(board: Board) -> bool {
+    let length = board.round_length()
+    length > 0 && (board.heat < 0.0 || board.beat < BREATH + length * NOTE_TICKS)
+}
+
+pub fn Board.perform(mut board: Board) {
+    if board.heat < 0.0 {
+        board.shake_off()
+        board.beat = 0
+        return
+    }
+    board.struck = std.f32.max(board.struck - TICK, 0.0)
+    if board.is_performing() && board.beat >= BREATH {
+        let elapsed = board.beat - BREATH
+        let note = board.tune[(elapsed / NOTE_TICKS).to_u64()]
+        board.heat = if elapsed % NOTE_TICKS < RINGING_TICKS { (note + 1).to_f32() } else { 0.0 }
+    } else if board.struck == 0.0 {
+        board.heat = 0.0
+    }
+}
+
+pub fn Board.press_key(mut board: Board, grip: Grip) {
+    if grip.was_down || !board.is_down || board.is_performing() { return }
+    let .Some(round) = board.next_item() else { return }
+    let key = std.f32.clamp((board.hand.x + KEY_WIDTH * 2.0) / KEY_WIDTH, 0.0, 3.0).to_u32()
+    let is_right = key == board.tune[board.heard.to_u64()]
+    board.heard = if is_right { board.heard + 1 } else { 0 }
+    let length = board.round_length()
+    board.items[round].amount = 1.0 - board.heard.to_f32() / length.to_f32()
+    if !is_right {
+        board.stumble()
+        return
+    }
+    board.heat = (key + 1).to_f32()
+    board.struck = PRESS_SECONDS
+    if board.heard < length { return }
+    board.items[round].done = true
+    board.heard = 0
+    board.beat = 0
+}
+
+priv fn key_spot(key: u32) -> easel.Spot {
+    easel.Spot { x: (key.to_f32() - 1.5) * KEY_WIDTH, y: KEY_MIDDLE }
+}
+
+pub fn Board.awaited_key(board: Board) -> easel.Spot { key_spot(board.tune[board.heard.to_u64()]).moved(0.0, 1.5) }
+
+pub fn Board.paint_piano(board: Board, mut canvas: easel.Canvas) {
+    canvas.stroke(block(easel.Spot { x: 0.0, y: 1.7 }, 10.0, 7.0, 0x4a2414))
+    canvas.stroke(block(easel.Spot { x: 0.0, y: -3.2 }, 6.6, 2.6, 0xfff4dc))
+    board.paint_score(mut canvas)
+    for key in 0..KEYS { board.paint_key(mut canvas, key) }
+    for gap in 0..KEYS - 1 {
+        let at = key_spot(gap).moved(KEY_WIDTH / 2.0, -1.5)
+        canvas.stroke(block(at, 1.0, 2.6, 0x1a151c))
+    }
+}
+
+priv fn Board.paint_score(board: Board, mut canvas: easel.Canvas) {
+    let length = board.round_length()
+    for note in 0..length {
+        let across = (note.to_f32() - (length - 1).to_f32() / 2.0) * 1.4
+        let color = if note < board.heard { KEY_TINTS[board.tune[note.to_u64()].to_u64()] } else { 0xc8b8a0 }
+        let at = easel.Spot { x: across, y: -3.2 }
+        canvas.disc(at, 1.1, easel.Paint.hex(INK_COLOR))
+        canvas.disc(at, 0.85, easel.Paint.hex(color))
+    }
+}
+
+priv fn Board.paint_key(board: Board, mut canvas: easel.Canvas, key: u32) {
+    let is_ringing = board.heat == (key + 1).to_f32()
+    let tint = KEY_TINTS[key.to_u64()]
+    let resting: u32 = if board.is_performing() { 0xcfc4b0 } else { 0xfff8ea }
+    let at = key_spot(key).moved(board.wobble(), if is_ringing { 0.2 } else { 0.0 })
+    canvas.stroke(block(at, KEY_WIDTH - 0.15, 5.8, if is_ringing { tint } else { resting }))
+    canvas.disc(at.moved(0.0, 1.8), 1.5, easel.Paint.hex(if is_ringing { 0xffffff } else { tint }))
+}

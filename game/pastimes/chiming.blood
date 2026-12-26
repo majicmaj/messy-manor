@@ -1,0 +1,75 @@
+namespace pastimes
+
+const DIAL: easel.Spot = easel.Spot { x: 0.0, y: -1.3 }
+const SWEEP_PER_TICK: f32 = 0.07
+const MARK_RADIUS: f32 = 2.75
+const MARK_SPREAD: f32 = 0.38
+const CLOSE_ENOUGH: f32 = 0.88
+const WALNUT: u32 = 0x8a3f1c
+
+pub fn Board.mark_hours(mut board: Board, mut random: std.rand.Rng) {
+    let turn: f32 = 0.0
+    for item in mut board.items {
+        turn += random.range_f32(2.0, 3.8)
+        item.turn = turn
+        item.at = on_circle(DIAL, MARK_RADIUS, turn)
+    }
+}
+
+priv fn Board.sweep(board: Board) -> f32 { board.beat.to_f32() * SWEEP_PER_TICK }
+
+pub fn Board.is_on_mark(board: Board) -> bool {
+    let .Some(next) = board.next_item() else { return false }
+    std.f32.cos(board.sweep() - board.items[next].turn) > CLOSE_ENOUGH
+}
+
+pub fn Board.strike_hour(mut board: Board, grip: Grip) {
+    if grip.was_down || !board.is_down || board.heat < 0.0 { return }
+    let .Some(next) = board.next_item() else { return }
+    if board.is_on_mark() {
+        board.items[next].done = true
+        board.items[next].amount = 0.0
+    } else {
+        board.stumble()
+    }
+}
+
+pub fn Board.paint_clock(board: Board, mut canvas: easel.Canvas) {
+    canvas.stroke(block(easel.Spot { x: 0.0, y: 0.2 }, 8.6, 10.4, WALNUT))
+    canvas.stroke(block(easel.Spot { x: 0.0, y: 4.0 }, 5.0, 2.2, 0x3a1c14))
+    let swing = std.f32.sin(board.beat.to_f32() * 0.105)
+    let bob = easel.Spot { x: swing * 1.6, y: 4.2 - swing.abs() * 0.2 }
+    canvas.disc(bob, 1.3, easel.Paint.hex(INK_COLOR))
+    canvas.disc(bob, 1.05, easel.Paint.hex(0xe8a63c))
+    canvas.disc(DIAL, 7.7, easel.Paint.hex(INK_COLOR))
+    canvas.disc(DIAL, 7.4, easel.Paint.hex(0xe8a63c))
+    canvas.disc(DIAL, 6.6, easel.Paint.hex(0xfff4dc))
+    for hour in 0..12u32 {
+        canvas.disc(on_circle(DIAL, MARK_RADIUS, hour.to_f32() * 0.5236), 0.3, easel.Paint.hex(INK_COLOR))
+    }
+    board.paint_marks(mut canvas)
+    board.paint_clock_hand(mut canvas)
+}
+
+priv fn Board.paint_marks(board: Board, mut canvas: easel.Canvas) {
+    for item in board.items {
+        let arc = Arc { center: DIAL, radius: MARK_RADIUS, middle: item.turn, spread: MARK_SPREAD, width: 0.9 }
+        if item.done { arc.paint(mut canvas, SIGNAL_GREEN) }
+    }
+    let .Some(next) = board.next_item() else { return }
+    let width: f32 = if board.is_on_mark() { 1.3 } else { 1.0 }
+    let middle = board.items[next].turn
+    Arc { center: DIAL, radius: MARK_RADIUS, middle, spread: MARK_SPREAD, width }.paint(mut canvas, GLOW_COLOR)
+}
+
+priv fn Board.paint_clock_hand(board: Board, mut canvas: easel.Canvas) {
+    let turn = board.sweep() + board.wobble()
+    let color = if board.heat < 0.0 { SIGNAL_RED } else { HOLLOW_COLOR }
+    let hand = block(on_circle(DIAL, 1.3, turn), 3.4, 0.42, color)
+    canvas.stroke(easel.Stroke { turn, ..hand })
+    canvas.disc(DIAL, 0.9, easel.Paint.hex(INK_COLOR))
+}
+
+pub fn block(center: easel.Spot, width: f32, height: f32, color: u32) -> easel.Stroke {
+    easel.Stroke { center, width, height, paint: easel.Paint.hex(color), roundness: 0.18, ink: 0.1 }
+}

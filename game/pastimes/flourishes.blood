@@ -37,6 +37,9 @@ pub fn Board.paint_centerpiece(board: Board, mut canvas: easel.Canvas) {
         .Armour => board.paint_lurker(mut canvas),
         .Wardrobe => board.paint_cloth(mut canvas),
         .Kettle => board.paint_cup(mut canvas),
+        .Router => board.paint_router(mut canvas),
+        .GrandClock => board.paint_clock(mut canvas),
+        .Piano => board.paint_piano(mut canvas),
         _ => {},
     }
 }

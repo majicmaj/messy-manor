@@ -23,9 +23,15 @@ priv fn Board.play_next(mut board: Board) {
         .Swipe => board.drag(CENTER, easel.Spot { x: 2.0, y: 0.0 }.turned(item.turn)),
         .Catch => board.press(item.at),
         .Tap(_) => board.hold(item.at, 0),
+        .Reboot | .Chime | .Echo => board.play_patiently(item.at),
         .Pour => board.water(item.at, 60),
         .Spark => board.light(item.at),
     }
+}
+
+priv fn Board.play_patiently(mut board: Board, at: easel.Spot) {
+    let is_early = board.is_busy() || board.rule == .Chime && !board.is_on_mark()
+    if !is_early { board.hold(if board.rule == .Echo { board.awaited_key() } else { at }, 0) }
 }
 
 priv fn Board.hold(mut board: Board, at: easel.Spot, ticks: u32) {

@@ -1,0 +1,37 @@
+namespace pastimes
+
+const SEGMENTS: u32 = 9
+const ARC_INK: f32 = 0.16
+
+@derive(Copy)
+pub struct Arc {
+    pub center: easel.Spot
+    pub radius: f32
+    pub middle: f32
+    pub spread: f32
+    pub width: f32
+}
+
+pub fn Arc.paint(arc: Arc, mut canvas: easel.Canvas, color: u32) {
+    arc.trace(mut canvas, easel.Paint.hex(INK_COLOR), ARC_INK)
+    arc.trace(mut canvas, easel.Paint.hex(color), 0.0)
+}
+
+priv fn Arc.trace(arc: Arc, mut canvas: easel.Canvas, paint: easel.Paint, margin: f32) {
+    let step = arc.spread * 2.0 / (SEGMENTS - 1).to_f32()
+    for segment in 0..SEGMENTS {
+        let turn = arc.middle - arc.spread + segment.to_f32() * step
+        canvas.stroke(easel.Stroke {
+            center: on_circle(arc.center, arc.radius, turn),
+            width: arc.width + margin * 2.0,
+            height: (arc.radius + arc.width / 2.0) * step * 1.04 + margin * 2.0,
+            paint,
+            turn,
+        })
+    }
+}
+
+pub fn on_circle(center: easel.Spot, radius: f32, turn: f32) -> easel.Spot {
+    let offset = easel.Spot { x: radius, y: 0.0 }.turned(turn)
+    center.moved(offset.x, offset.y)
+}

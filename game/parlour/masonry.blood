@@ -2,8 +2,8 @@ namespace parlour
 
 const FACE_HEIGHT: f32 = 0.78
 const EDGE_WIDTH: f32 = 0.08
-const FITTING_GAP: f32 = 1.7
-const FITTINGS_PER_ROUND: u32 = 3
+const FITTING_GAP: f32 = 3.4
+const PORTRAIT_MOUNT: u32 = 0xc8b088
 const MOONLIGHT: u32 = 0x4a6cff
 const LAMPLIGHT: u32 = 0xffc02e
 
@@ -40,9 +40,12 @@ priv fn face_patch(face: house.Area) -> Patch {
 
 priv fn paint_face(mut canvas: easel.Canvas, face: house.Area) {
     let is_outdoors = face.room == .Garden
-    let pattern = if is_outdoors { easel.FLAGSTONES } else { easel.WALLPAPER }
     let patch = face_patch(face)
-    patch.paint(mut canvas, room_paint(face.room).wall, pattern)
+    if is_outdoors {
+        patch.paint(mut canvas, STONE_COLOR, easel.FLAGSTONES)
+    } else {
+        patch.paint(mut canvas, PANELLING_COLOR, easel.WALLPAPER)
+    }
     let top = patch.center.y - FACE_HEIGHT / 2.0
     let start = easel.Spot { x: patch.center.x - patch.width / 2.0, y: top }
     paint_edge(mut canvas, start, start.moved(patch.width, 0.0))
@@ -62,10 +65,10 @@ priv fn hang_fittings(mut canvas: easel.Canvas, face: house.Area) {
     for index in 0..count {
         let across = (index.to_f32() + 0.5) / count.to_f32() - 0.5
         let at = center.moved(across * face.width.to_f32(), -0.06)
-        match (index + face.column) % FITTINGS_PER_ROUND {
-            0 => pastimes.paint_ornament(mut canvas, .Window, at, 0.8, 0.0, light),
-            1 => pastimes.paint_ornament(mut canvas, .Sconce, at, 0.9, 0.0, light),
-            _ => pastimes.paint_ornament(mut canvas, .Photo, at, 0.2, 0.0, room_paint(face.room).floor),
+        if (index + face.column) % 2 == 0 {
+            pastimes.paint_ornament(mut canvas, .Window, at, 0.8, 0.0, light)
+        } else {
+            pastimes.paint_ornament(mut canvas, .Photo, at, 0.2, 0.0, PORTRAIT_MOUNT)
         }
     }
 }

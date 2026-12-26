@@ -11,7 +11,7 @@ priv struct Piece {
     pub tint: u32 = 0xfff4dc
 }
 
-const PIECES: [Piece; 71] = [
+const PIECES: [Piece; 75] = [
     Piece { fixture: .Bell, look: .Bell, size: 100 },
     Piece { fixture: .Photos, look: .Photo, x: -62, y: 2, size: 24, turn: -16, tint: 0x6a80b0 },
     Piece { fixture: .Photos, look: .Photo, x: 15, y: -8, size: 24, turn: 20, tint: 0xff4f7b },
@@ -48,6 +48,10 @@ const PIECES: [Piece; 71] = [
     Piece { fixture: .Kettle, look: .Table, size: 70 },
     Piece { fixture: .Kettle, look: .Kettle, x: -20, y: -30, size: 45 },
     Piece { fixture: .Kettle, look: .TeaBag, x: 50, y: -10, size: 40 },
+    Piece { fixture: .Router, look: .Table, size: 60 },
+    Piece { fixture: .Router, look: .Router, y: -28, size: 85 },
+    Piece { fixture: .GrandClock, look: .Clock, size: 85 },
+    Piece { fixture: .Piano, look: .Piano, size: 80 },
     Piece { fixture: .HenHouse, look: .Coop, size: 100 },
     Piece { fixture: .HenHouse, look: .Egg, x: -60, y: 72, size: 30, turn: 30 },
     Piece { fixture: .HenHouse, look: .Egg, x: 62, y: 74, size: 30, turn: -20 },

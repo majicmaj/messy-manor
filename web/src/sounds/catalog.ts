@@ -47,6 +47,9 @@ export const groups = {
     "log-drop",
     "toy-block",
     "heirloom-chime",
+    "piano-note",
+    "clock-strike",
+    "clock-tick",
   ],
   Interface: ["tap"],
 } as const;
@@ -63,4 +66,5 @@ export const loopSeconds: Partial<Record<Cue, number>> = {
   "water-pour": 2,
   "kettle-pour": 2,
   "fire-crackle": 3,
+  "clock-tick": 1.8,
 };

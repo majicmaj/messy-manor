@@ -23,7 +23,7 @@ pub struct BoardPlan {
 const DUSTING: Rule = .Wipe { reach: 1.4, effort: 1.6 }
 const SCRUBBING: Rule = .Wipe { reach: 1.6, effort: 5.0 }
 
-pub const BOARD_PLANS: [BoardPlan; 23] = [
+pub const BOARD_PLANS: [BoardPlan; 26] = [
     BoardPlan {
         fixture: .SortingTable, rule: .Carry, look: .Shirt, count: 6, layout: .Heap,
         goal: .Bins, holder: .Some(.Basket),
@@ -38,6 +38,9 @@ pub const BOARD_PLANS: [BoardPlan; 23] = [
     },
     BoardPlan { fixture: .HenHouse, rule: .Catch, look: .Egg, count: 6, layout: .Rain, tool: .Some(.Basket) },
     BoardPlan { fixture: .Kettle, rule: .Brew, look: .TeaBag, count: 4, layout: .Row },
+    BoardPlan { fixture: .Router, rule: .Reboot, look: .Switch, count: 2, layout: .Center },
+    BoardPlan { fixture: .GrandClock, rule: .Chime, look: .Clock, count: 3, layout: .Center },
+    BoardPlan { fixture: .Piano, rule: .Echo, look: .Piano, count: 3, layout: .Center },
     BoardPlan {
         fixture: .Bookshelf, rule: .Carry, look: .Book, count: 5, layout: .Row,
         goal: .Ranks, size: 1.35,

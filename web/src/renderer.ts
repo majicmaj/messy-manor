@@ -6,7 +6,7 @@ import { FLOATS_PER_STROKE, StrokeLayer } from "./stroke-layer.ts";
 import { linkProgram, locateUniforms, requireContext, type Uniforms } from "./webgl.ts";
 
 const SHARPEST_PIXEL_RATIO = 2;
-const QUIET_VIVIDNESS = 0.36;
+const QUIET_VIVIDNESS = 0.42;
 const EVERYWHERE = 1e6;
 const PICTURE_PIXELS = 160;
 const PICTURES_ACROSS = 8;

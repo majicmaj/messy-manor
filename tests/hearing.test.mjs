@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cuesBetween, loopsDuring, stepCue } from "../web/src/sounds/hearing.ts";
+import { cuesBetween, loopsDuring, noteSpeed, stepCue } from "../web/src/sounds/hearing.ts";
 
 const calmHud = {
   screen: "roaming",
@@ -70,4 +70,18 @@ test("engines run while they are held and feet follow the floor", () => {
   assert.equal(stepCue(moment({ pastime: "Fixture.Sink" }).hud), null);
   assert.deepEqual(loopsDuring(moment({ peril: "fire" }), false), ["fire-alarm"]);
   assert.deepEqual(loopsDuring(moment({ peril: "fire", screen: "meeting" }), false), []);
+});
+
+test("the router, the clock and the piano answer in kind", () => {
+  const router = { pastime: "Fixture.Router" };
+  hears(moment(router), moment(router, { done: 1 }), ["switch-flip"]);
+  hears(moment(router, { done: 1, heat: 1 }), moment(router, { done: 1, heat: 2 }), ["tap"]);
+  hears(moment(router, { done: 1, heat: 2 }), moment(router, { heat: -1 }), ["wrong"]);
+  const clock = { pastime: "Fixture.GrandClock" };
+  hears(moment(clock), moment(clock, { heat: -1 }), ["wrong"]);
+  hears(moment(clock, { heat: -1 }), moment(clock, { heat: -0.5 }), []);
+  assert.deepEqual(loopsDuring(moment(clock), false), ["clock-tick"]);
+  const piano = { pastime: "Fixture.Piano" };
+  hears(moment(piano, { heat: 1 }), moment(piano, { heat: 3 }), ["piano-note"]);
+  assert.equal(noteSpeed(moment(piano, { heat: 4 }).work), 2);
 });

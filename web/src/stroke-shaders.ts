@@ -39,9 +39,10 @@ float checks(vec2 at) {
   return mix(1.08, 0.82, odd) * (1.0 - 0.3 * max(line(at.x, 0.025), line(at.y, 0.025)));
 }
 float planks(vec2 at) {
-  vec2 plank = vec2(at.x * 0.28 + floor(at.y) * 0.37, at.y);
-  float seam = max(line(plank.y, 0.05), line(plank.x, 0.014));
-  return (0.88 + 0.24 * grain(floor(plank))) * (1.0 - 0.45 * seam);
+  at.y *= 2.0;
+  vec2 plank = vec2(at.x * 0.17 + floor(at.y) * 0.37, at.y);
+  float seam = max(line(plank.y, 0.04), line(plank.x, 0.005));
+  return (0.93 + 0.14 * grain(floor(plank))) * (1.0 - 0.3 * seam);
 }
 float weave(vec2 at) {
   vec2 motif = abs(fract(at * 1.1) - 0.5);
@@ -60,9 +61,8 @@ float turf(vec2 at) {
   return mix(0.96, 1.08, mod(floor(at.x * 0.5), 2.0)) - 0.24 * tuft;
 }
 vec3 papered(vec3 tone, float height) {
-  if (height > 0.3) return vec3(0.46, 0.22, 0.12) * (1.0 - 0.45 * line(place.x * 1.5, 0.06));
-  if (height > 0.12) return vec3(0.74, 0.42, 0.2);
-  return tone * mix(0.86, 1.1, step(0.5, fract(place.x * 1.5)));
+  if (height > 0.3) return vec3(0.46, 0.22, 0.12) * (1.0 - 0.3 * line(place.x * 0.75, 0.03));
+  return tone * (1.0 - 0.25 * line(place.x * 0.75, 0.03));
 }
 vec3 patterned(vec3 tone, int pattern) {
   if (pattern == 1) return tone * planks(place);
@@ -90,7 +90,7 @@ uniform float vividness;
 uniform sampler2D atlas;
 out vec4 color;
 const vec3 INK = vec3(0.06, 0.03, 0.09);
-const vec3 QUIET = vec3(0.62, 0.58, 0.7);
+const vec3 QUIET = vec3(0.68, 0.6, 0.54);
 const vec3 SHADE = vec3(0.7, 0.62, 0.82);
 ${patternSource}
 float distanceAt(vec2 point) {

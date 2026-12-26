@@ -2,7 +2,7 @@ import { loopLead, loopSeconds, type Cue, type Take } from "./catalog.ts";
 import { thread, type Reel } from "./reel.ts";
 export { cues, type Cue, type Take } from "./catalog.ts";
 
-type Options = { volume?: number; pan?: number; take?: Take; onEnded?: () => void };
+type Options = { volume?: number; pan?: number; take?: Take; speed?: number | undefined; onEnded?: () => void };
 export type Stop = () => void;
 
 function mixer() {
@@ -60,7 +60,7 @@ export class SoundBox {
     this.stride = 1 - this.stride;
     return 0.93 + this.stride * 0.08 + Math.random() * 0.06;
   }
-  private wire(cue: Cue, pan: number, period: number) {
+  private wire(pan: number, period: number, speed: number) {
     const { context, master } = this.unlock();
     const source = context.createBufferSource();
     const gain = context.createGain();
@@ -69,13 +69,13 @@ export class SoundBox {
     source.loop = period > 0;
     source.loopStart = loopLead;
     source.loopEnd = loopLead + period;
-    source.playbackRate.value = this.speed(cue);
+    source.playbackRate.value = speed;
     source.connect(gain).connect(position).connect(master);
     return { context, source, gain: gain.gain };
   }
   private begin(cue: Cue, options: Options, period: number): Stop {
-    const { volume = 1, pan = 0, take = "A", onEnded } = options;
-    const { context, source, gain } = this.wire(cue, pan, period);
+    const { volume = 1, pan = 0, take = "A", speed = this.speed(cue), onEnded } = options;
+    const { context, source, gain } = this.wire(pan, period, speed);
     const finish = () => onEnded?.();
     let stopped = false;
     source.addEventListener("ended", finish);

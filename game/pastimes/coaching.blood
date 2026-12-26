@@ -5,13 +5,13 @@ const GESTURE_TICKS: u32 = 48
 const FINGERTIP: easel.Spot = easel.Spot { x: 0.18, y: 0.62 }
 
 @derive(Copy)
-priv struct Gesture {
+pub struct Gesture {
     pub from: easel.Spot
     pub to: easel.Spot
 }
 
 pub fn Board.paint_hint(board: Board, mut canvas: easel.Canvas) {
-    if board.idle < HINT_AFTER { return }
+    if board.idle < HINT_AFTER || board.is_busy() { return }
     let .Some(next) = board.next_item() else { return }
     let item = board.items[next]
     let gesture = board.gesture_for(item)
@@ -20,6 +20,8 @@ pub fn Board.paint_hint(board: Board, mut canvas: easel.Canvas) {
     if board.rule is .Carry | .Brew { paint_item(mut canvas, Item { at: tip, ..item }, 0.6) }
     paint_look(mut canvas, .Hand, tip.moved(FINGERTIP.x, FINGERTIP.y), 1.25)
 }
+
+pub fn tap_on(at: easel.Spot) -> Gesture { Gesture { from: at.moved(0.3, 0.7), to: at } }
 
 priv fn Board.gesture_for(board: Board, item: Item) -> Gesture {
     let at = item.at
@@ -32,7 +34,7 @@ priv fn Board.gesture_for(board: Board, item: Item) -> Gesture {
         },
         .Wipe { .. } => Gesture { from: at.moved(-1.0, 0.0), to: at.moved(1.0, 0.0) },
         .Pour => Gesture { from: CAN_REST, to: at.moved(CAN_ABOVE.x, CAN_ABOVE.y) },
-        .Tap(_) => Gesture { from: at.moved(0.3, 0.7), to: at },
+        .Tap(_) | .Reboot | .Chime | .Echo => board.next_tap(item),
         .Catch => Gesture { from: easel.Spot { x: -3.0, y: 4.0 }, to: easel.Spot { x: 3.0, y: 4.0 } },
         .Spark => Gesture { from: easel.Spot { x: -1.2, y: 3.3 }, to: easel.Spot { x: 1.2, y: 3.3 } },
     }

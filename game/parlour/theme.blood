@@ -1,7 +1,8 @@
 namespace parlour
 
-pub const WALL_COLOR: u32 = 0x7a3c1e
-pub const STONE_COLOR: u32 = 0xd8c79c
+pub const WALL_COLOR: u32 = 0x6b4128
+pub const STONE_COLOR: u32 = 0xb8a88c
+pub const PANELLING_COLOR: u32 = 0x7a5236
 pub const LINE_COLOR: u32 = 0x24154a
 pub const GOAL_COLOR: u32 = 0xffde2e
 pub const DANGER_COLOR: u32 = 0xff5a24
@@ -11,42 +12,35 @@ pub const INK_COLOR: u32 = 0x0f0817
 pub const WOODS_COLOR: u32 = 0x17595a
 pub const HEDGE_COLOR: u32 = 0x1f8a45
 
+const FLOORBOARDS: u32 = 0x8a5a36
+const CELLAR_STONE: u32 = 0x8a8478
+const LAWN: u32 = 0x4f9440
+const BURGUNDY: u32 = 0x9c2036
+const BOTTLE_GREEN: u32 = 0x1f6a48
+
 @derive(Copy)
-pub struct RoomPaint {
-    pub room: house.Room
-    pub floor: u32
+pub struct Flooring {
+    pub color: u32
     pub pattern: f32
-    pub wall: u32
-    pub rug: Option<u32> = .None
 }
 
-pub const ROOM_PAINTS: [RoomPaint; 15] = [
-    RoomPaint { room: .Hall, floor: 0xa8683a, pattern: easel.PLANKS, wall: 0xb02a3c, rug: .Some(0xc4203a) },
-    RoomPaint { room: .Foyer, floor: 0xcdbb94, pattern: easel.CHECKS, wall: 0x2a8a6a, rug: .Some(0xc4203a) },
-    RoomPaint { room: .Kitchen, floor: 0xe0b04a, pattern: easel.CHECKS, wall: 0x3a9ad0 },
-    RoomPaint { room: .Laundry, floor: 0x5c9ae0, pattern: easel.CHECKS, wall: 0xf0a030 },
-    RoomPaint { room: .Cellar, floor: 0x7a74b0, pattern: easel.FLAGSTONES, wall: 0x4a4484 },
-    RoomPaint { room: .Library, floor: 0xb5622c, pattern: easel.PLANKS, wall: 0x1f7a50, rug: .Some(0x1f8a5a) },
-    RoomPaint { room: .Garden, floor: 0x58b83c, pattern: easel.TURF, wall: STONE_COLOR },
-    RoomPaint { room: .Bathroom, floor: 0x4cc0c0, pattern: easel.CHECKS, wall: 0xf07a94 },
-    RoomPaint { room: .DrawingRoom, floor: 0x7d3cc0, pattern: easel.WEAVE, wall: 0xe0982a, rug: .Some(0xd83a74) },
-    RoomPaint { room: .Bedroom, floor: 0xd04a84, pattern: easel.WEAVE, wall: 0x6a48c0 },
-    RoomPaint { room: .Conservatory, floor: 0x6cc890, pattern: easel.DIAMONDS, wall: 0xf0d050 },
-    RoomPaint { room: .Nursery, floor: 0x4a9cf0, pattern: easel.WEAVE, wall: 0xf08a3c, rug: .Some(0xf5b82a) },
-    RoomPaint { room: .DiningRoom, floor: 0xc8b8a0, pattern: easel.DIAMONDS, wall: 0xa82440, rug: .Some(0xb81c3c) },
-    RoomPaint { room: .Gallery, floor: 0xd08a3c, pattern: easel.PLANKS, wall: 0x2c5cc0, rug: .Some(0x2c62d0) },
-    RoomPaint { room: .Attic, floor: 0x9a6a3c, pattern: easel.PLANKS, wall: 0x6a5a9c },
-]
-
-pub fn room_paint(room: house.Room) -> RoomPaint {
-    for paint in ROOM_PAINTS {
-        if paint.room == room { return paint }
+pub fn flooring_of(room: house.Room) -> Flooring {
+    match room {
+        .Garden => Flooring { color: LAWN, pattern: easel.TURF },
+        .Cellar => Flooring { color: CELLAR_STONE, pattern: easel.FLAGSTONES },
+        _ => Flooring { color: FLOORBOARDS, pattern: easel.PLANKS },
     }
-    ROOM_PAINTS[0]
+}
+
+pub fn carpet_of(room: house.Room) -> Option<u32> {
+    match room {
+        .Hall | .Foyer | .Bedroom | .DiningRoom => .Some(BURGUNDY),
+        .Library | .DrawingRoom => .Some(BOTTLE_GREEN),
+        _ => .None,
+    }
 }
 
 pub fn name_floor(room: house.Room) -> str {
-    let paint = room_paint(room)
-    if paint.pattern == easel.TURF { return "grass" }
-    if paint.pattern == easel.WEAVE || paint.rug is .Some(_) { "carpet" } else { "wood" }
+    if room == .Garden { return "grass" }
+    if carpet_of(room) is .Some(_) { "carpet" } else { "wood" }
 }

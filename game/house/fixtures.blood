@@ -5,7 +5,7 @@ pub enum Fixture {
     Bell, Photos, Sink, CutleryDrawer, Stove, SortingTable, Dryer, FuseBox, WineRack,
     Bookshelf, Fireplace, Curtains, Lawn, HenHouse, LogPile, Bathtub, Mirror, FishTank, Wardrobe, Plants,
     ToyBox, DiningTable, Armour, Trunk, LibraryPanel, CellarPanel, KitchenPanel, DrawingPanel,
-    BedroomPanel, NurseryPanel, Vacuum, Kettle,
+    BedroomPanel, NurseryPanel, Vacuum, Kettle, Router, GrandClock, Piano,
 }
 
 @derive(Copy)
@@ -16,11 +16,14 @@ pub struct FixtureSign {
     pub down: u32
 }
 
-pub const FIXTURE_SIGNS: [FixtureSign; 32] = [
+pub const FIXTURE_SIGNS: [FixtureSign; 35] = [
     FixtureSign { fixture: .Bell, room: .Foyer, across: 50, down: 50 },
     FixtureSign { fixture: .Photos, room: .Foyer, across: 88, down: 12 },
     FixtureSign { fixture: .Curtains, room: .Foyer, across: 10, down: 12 },
     FixtureSign { fixture: .Vacuum, room: .Foyer, across: 32, down: 88 },
+    FixtureSign { fixture: .GrandClock, room: .Foyer, across: 62, down: 12 },
+    FixtureSign { fixture: .Router, room: .Library, across: 68, down: 12 },
+    FixtureSign { fixture: .Piano, room: .DrawingRoom, across: 70, down: 72 },
     FixtureSign { fixture: .Kettle, room: .Kitchen, across: 48, down: 88 },
     FixtureSign { fixture: .Sink, room: .Kitchen, across: 72, down: 12 },
     FixtureSign { fixture: .CutleryDrawer, room: .Kitchen, across: 12, down: 85 },

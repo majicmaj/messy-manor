@@ -1,0 +1,59 @@
+namespace pastimes
+
+const STRIKING_SPOT: easel.Spot = easel.Spot { x: 2.6, y: 3.2 }
+const STUMBLE_RECOVERY: f32 = 1.5
+
+pub fn Board.arrange(mut board: Board, mut random: std.rand.Rng) {
+    match board.rule {
+        .Reboot => board.fit_switch(),
+        .Chime => board.mark_hours(mut random),
+        .Echo => board.open_score(),
+        _ => {},
+    }
+}
+
+pub fn Board.answer(mut board: Board, grip: Grip) {
+    match board.rule {
+        .Reboot => board.flip(grip),
+        .Chime => board.strike_hour(grip),
+        .Echo => board.press_key(grip),
+        _ => {},
+    }
+}
+
+pub fn Board.bide(mut board: Board) {
+    match board.rule {
+        .Reboot => board.cool_down(),
+        .Echo => board.perform(),
+        _ => board.shake_off(),
+    }
+}
+
+pub fn Board.next_tap(board: Board, item: Item) -> Gesture {
+    match board.rule {
+        .Echo => tap_on(board.awaited_key()),
+        .Chime => {
+            let rest = if board.is_on_mark() { STRIKING_SPOT } else { STRIKING_SPOT.moved(0.4, 0.8) }
+            Gesture { from: rest, to: rest }
+        },
+        _ => tap_on(item.at),
+    }
+}
+
+pub fn Board.is_busy(board: Board) -> bool {
+    match board.rule {
+        .Reboot => board.is_cooling(),
+        .Echo => board.is_performing(),
+        _ => false,
+    }
+}
+
+pub fn Board.stumble(mut board: Board) { board.heat = -1.0 }
+
+pub fn Board.shake_off(mut board: Board) {
+    if board.heat < 0.0 { board.heat = std.f32.min(board.heat + STUMBLE_RECOVERY * TICK, 0.0) }
+}
+
+pub fn Board.wobble(board: Board) -> f32 {
+    if board.heat < 0.0 { std.f32.sin(board.heat * 30.0) * 0.15 } else { 0.0 }
+}
