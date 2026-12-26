@@ -3,7 +3,7 @@ import { Farewell } from "../../shared/farewells.ts";
 import compiledTable from "./room.wasm";
 import { closeLine, speak } from "./lines.ts";
 import { Metronome } from "./metronome.ts";
-import { RoomTable } from "./room-table.ts";
+import { RoomTable, Seating } from "./room-table.ts";
 
 const KEEPSAKE = "keepsake";
 const TICKS_BETWEEN_KEEPSAKES = 60;
@@ -58,8 +58,9 @@ export class Room extends DurableObject {
   }
 
   private welcome(guest: bigint, socket: WebSocket): void {
-    if (!this.openTable().seat(guest)) {
-      closeLine(socket, Farewell.HouseFull);
+    const seating = this.openTable().seat(guest);
+    if (seating !== Seating.Seated) {
+      closeLine(socket, seating === Seating.AskedToWait ? Farewell.EveningUnderway : Farewell.HouseFull);
       return;
     }
     const place = { socket, heardAt: Date.now() };

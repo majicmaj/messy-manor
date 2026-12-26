@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { loseYourLife, readTheVerdict, winAndPlayAgain } from "./drama.mjs";
+import { fillTheHouse } from "./crowd.mjs";
 import { hearTheHouse } from "./listening.mjs";
 import { openBrowser, openPage, openServer } from "../tools/stagehand.mjs";
 
@@ -177,6 +178,7 @@ try {
     hearTheHouse,
     arriveDuringADeploy,
     playTogether,
+    fillTheHouse,
   ];
   await Promise.all(evenings.map((play) => play(browser, server.address)));
   server = await surviveARestart(browser, server);

@@ -1,5 +1,9 @@
 namespace room
 
+const TURNED_AWAY: u32 = 0
+const SEATED: u32 = 1
+const ASKED_TO_WAIT: u32 = 2
+
 pub fn root() -> u64 { 0 }
 
 @export("room_open")
@@ -33,8 +37,9 @@ pub fn expects(handle: u64, guest: u64) -> u32 {
 pub fn seat_guest(handle: u64, guest: u64) -> u32 {
     let host = std.hot.box_take<table.Table>(handle)
     let is_seated = host.seat_guest(guest) is .Some(_)
+    let may_wait = !host.is_between_games()
     std.hot.box_put(handle, move host)
-    if is_seated { 1 } else { 0 }
+    if is_seated { SEATED } else if may_wait { ASKED_TO_WAIT } else { TURNED_AWAY }
 }
 
 @export("room_release")

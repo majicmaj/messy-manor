@@ -90,3 +90,16 @@ test "guests can tell friends from bots" {
     assert report.company[1] == .Present
     assert report.company[2] == .Bot
 }
+
+test "a latecomer waits out a full evening and then gets a seat of their own" {
+    let table = Table.open(1)
+    table.invite_bots(0)
+    for guest in 0u64..5 { assert table.seat_guest(guest) == .Some(guest.to_u32()) }
+    table.game.begin()
+    assert table.seat_guest(FIRST) is .None && !table.is_between_games()
+    table.game.phase = .Over(.Household)
+    assert table.seat_guest(FIRST) == .Some(5)
+    for guest in 0u64..6 { let _ = table.seat_guest(SECOND + guest) }
+    assert table.count(.Present) == house.MOST_PEOPLE
+    assert table.seat_guest(THIRD) is .None
+}

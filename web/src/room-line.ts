@@ -5,6 +5,7 @@ declare const EDITION: string;
 
 const SHORTEST_WAIT_MILLISECONDS = 250;
 const LONGEST_WAIT_MILLISECONDS = 4000;
+const DOORSTEP_WAIT_MILLISECONDS = 2000;
 const SILENCE_MILLISECONDS = 5000;
 const WATCH_MILLISECONDS = 1000;
 const finalFarewells: ReadonlySet<number> = new Set([Farewell.SeatedElsewhere, Farewell.HouseFull]);
@@ -13,6 +14,7 @@ export interface LineListeners {
   arrive(): void;
   hear(report: Uint8Array): void;
   drop(): void;
+  wait(): void;
   end(farewell: number): void;
 }
 
@@ -80,6 +82,11 @@ export class RoomLine {
     if (finalFarewells.has(code)) {
       this.hangUp();
       this.listeners.end(code);
+      return;
+    }
+    if (code === Farewell.EveningUnderway) {
+      this.listeners.wait();
+      this.retry = window.setTimeout(() => this.dial(), DOORSTEP_WAIT_MILLISECONDS);
       return;
     }
     this.listeners.drop();

@@ -4,7 +4,7 @@ import type { Perform } from "./hud-sections.ts";
 import { Deed } from "./deeds.ts";
 import { Picture, picture, pictureButton } from "./pictures.ts";
 
-const MOST_PEOPLE = 12;
+export const MOST_PEOPLE = 12;
 
 export function partyRow(people: HudPerson[], perform: Perform): Child {
   const bots = people.filter(({ company }) => company === "bot").length;

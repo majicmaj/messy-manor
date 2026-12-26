@@ -4,7 +4,7 @@ import type { Hud, HudPerson, Screen } from "./hud-model.ts";
 import { leaveButton, type Perform } from "./hud-sections.ts";
 import { invitation } from "./inviting.ts";
 import { Deed } from "./deeds.ts";
-import { partyRow } from "./party-row.ts";
+import { MOST_PEOPLE, partyRow } from "./party-row.ts";
 import { Picture, picture, pictureButton } from "./pictures.ts";
 import type { Party } from "./visiting.ts";
 
@@ -51,7 +51,19 @@ function newsRow({ headline, news }: Gathering): Child {
 }
 
 function peopleGrid(gathering: Gathering, tools: GatheringTools): Child {
-  return element("div", "people", ...gathering.people.map((person) => personTile(person, gathering, tools)));
+  return element(
+    "div",
+    "people",
+    ...gathering.people.map((person) => personTile(person, gathering, tools)),
+    ...openPlaces(gathering),
+  );
+}
+
+function openPlaces({ screen, people }: Gathering): Child[] {
+  if (screen !== "lobby") return [];
+  return Array.from({ length: MOST_PEOPLE - people.length }, (_, index) =>
+    element("div", "place", element("div", "round tile open", picture(people.length + index))),
+  );
 }
 
 function personTile(person: HudPerson, gathering: Gathering, tools: GatheringTools): HTMLElement {

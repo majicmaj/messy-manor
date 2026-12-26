@@ -46,13 +46,13 @@ function joinForm(join: (room: string) => void): HTMLFormElement {
   return form;
 }
 
-export function showNotice(root: HTMLElement, title: string, label: string, target: string): void {
-  root.append(
-    element(
-      "main",
-      "menu card",
-      element("h1", "", title),
-      button(label, "primary", true, () => location.assign(target)),
-    ),
+export function showNotice(root: HTMLElement, title: string, label: string, target: string): HTMLElement {
+  const notice = element(
+    "main",
+    "menu card",
+    element("h1", "", title),
+    button(label, "primary", true, () => location.assign(target)),
   );
+  root.append(notice);
+  return notice;
 }

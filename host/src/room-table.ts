@@ -18,6 +18,8 @@ const BYTE_CAPACITY = 16384;
 const ALIGNMENT = 16;
 const LONGEST_NAME = 12;
 
+export const Seating = { TurnedAway: 0, Seated: 1, AskedToWait: 2 } as const;
+
 export class RoomTable {
   private readonly exports: RoomExports;
   private readonly byteAddress: number;
@@ -42,8 +44,8 @@ export class RoomTable {
     return this.exports.room_expects(this.handle, guest) === 1;
   }
 
-  seat(guest: bigint): boolean {
-    return this.exports.room_seat(this.handle, guest) === 1;
+  seat(guest: bigint): number {
+    return this.exports.room_seat(this.handle, guest);
   }
 
   release(guest: bigint): void {

@@ -37,10 +37,13 @@ export function enterRoom(room: string, manor: Manor, overlay: HTMLElement, bann
   manor.visit();
   const sayConnecting = (isConnecting: boolean): void =>
     banner.show(isConnecting, () => (isConnecting ? [element("i", "spinner")] : []));
+  let notice: HTMLElement | null = null;
   return new Promise((resolve) => {
     const line = new RoomLine(room, {
       arrive: () => {
         rememberRoom(room);
+        notice?.remove();
+        notice = null;
         manor.rejoin();
         sayConnecting(false);
         queueMicrotask(() => {
@@ -49,6 +52,10 @@ export function enterRoom(room: string, manor: Manor, overlay: HTMLElement, bann
         });
       },
       hear: (report) => manor.hear(report),
+      wait: () => {
+        sayConnecting(true);
+        notice ??= showNotice(overlay, "Next game!", "Back", "/");
+      },
       drop: () => sayConnecting(true),
       end: (farewell) => explainFarewell(overlay, farewell),
     });
