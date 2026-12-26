@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { loseYourLife, readTheVerdict, winAndPlayAgain } from "./drama.mjs";
+import { hearTheHouse } from "./listening.mjs";
 import { openBrowser, openPage, openServer } from "../tools/stagehand.mjs";
 
 const viewport = { width: 700, height: 500 };
@@ -174,6 +175,7 @@ try {
     readTheVerdict,
     winAndPlayAgain,
     mendTheFuse,
+    hearTheHouse,
     arriveDuringADeploy,
     playTogether,
   ];

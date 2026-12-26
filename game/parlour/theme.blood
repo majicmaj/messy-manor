@@ -44,3 +44,9 @@ pub fn room_paint(room: house.Room) -> RoomPaint {
     }
     ROOM_PAINTS[0]
 }
+
+pub fn name_floor(room: house.Room) -> str {
+    let paint = room_paint(room)
+    if paint.pattern == easel.TURF { return "grass" }
+    if paint.pattern == easel.WEAVE || paint.rug is .Some(_) { "carpet" } else { "wood" }
+}

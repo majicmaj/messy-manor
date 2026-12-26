@@ -98,6 +98,14 @@ priv fn Board.share_done(board: Board, item: Item) -> f32 {
     std.f32.clamp(if board.rule is .Pour | .Brew { item.amount } else { 1.0 - item.amount }, 0.0, 1.0)
 }
 
+pub fn Board.count_done(board: Board) -> u32 {
+    let done: u32 = 0
+    for item in board.items {
+        if item.done { done += 1 }
+    }
+    done
+}
+
 pub fn Board.progress(board: Board) -> f32 {
     let done: f32 = 0.0
     let total: f32 = 0.0

@@ -44,6 +44,10 @@ export class SoundBox {
     if (context.state !== "running") void context.resume();
     return this.audio;
   }
+  pause(isPaused: boolean) {
+    const context = this.audio?.context;
+    void (isPaused ? context?.suspend() : context?.resume());
+  }
   prepare(cue: Cue, take: Take = "A") {
     const key = cue + take;
     const pending = this.reels.get(key) ?? thread(this.unlock().context, cue, take);

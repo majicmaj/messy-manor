@@ -37,13 +37,23 @@ export interface Frame {
   floats: Float32Array;
 }
 
+export interface Fingerwork {
+  eyeX: number;
+  eyeY: number;
+  done: number;
+  isHolding: boolean;
+  gauge: number;
+  heat: number;
+}
+
 export interface Backdrop {
   floorStrokes: number;
   wallStrokes: number;
   floats: Float32Array;
 }
 
-const HEADER_CAPACITY = 8;
+const HEADER_CAPACITY = 12;
+const FINGERWORK_START = 8;
 const FLOAT_CAPACITY = 65536;
 const BYTE_CAPACITY = 16384;
 const ALIGNMENT = 16;
@@ -58,6 +68,7 @@ export class Manor {
   private readonly floatAddress: number;
   private readonly byteAddress: number;
   private handle = 0n;
+  hud: Hud | null = null;
 
   private constructor(exports: ManorExports) {
     this.exports = exports;
@@ -156,7 +167,15 @@ export class Manor {
 
   freshHud(): Hud | null {
     const length = this.exports.manor_hud(this.handle, this.byteAddress, BYTE_CAPACITY);
-    return length === 0 ? null : (this.json(length) as Hud);
+    if (length === 0) return null;
+    this.hud = this.json(length) as Hud;
+    return this.hud;
+  }
+
+  fingerwork(): Fingerwork {
+    const [eyeX = 0, eyeY = 0] = this.header();
+    const [done = 0, held = 0, gauge = 0, heat = 0] = this.header().subarray(FINGERWORK_START);
+    return { eyeX, eyeY, done, isHolding: held === 1, gauge, heat };
   }
 
   labels(): string[] {

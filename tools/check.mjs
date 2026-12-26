@@ -10,7 +10,7 @@ const steps = {
     run("node_modules/.bin/oxlint", ".");
     run("node_modules/.bin/tsc", "-p", ".");
     run("node_modules/.bin/tsc", "-p", "host");
-    run("node", "--test", "tests/quality.test.mjs", "tests/sounds.test.mjs");
+    run("node", "--test", "tests/quality.test.mjs", "tests/sounds.test.mjs", "tests/hearing.test.mjs");
   },
   rules: () => {
     run("blood", "check", ".");

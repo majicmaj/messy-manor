@@ -30,6 +30,11 @@ export interface Hud {
   chores_done: number;
   chores_total: number;
   steps_done: number;
+  pastime: string;
+  floor: "wood" | "carpet" | "grass";
+  closed_doors: number;
+  dark_lamps: number;
+  falls: number;
   opportunity: "" | "work" | "bell" | "panel" | "door" | "lamp";
   can_report: boolean;
   can_strike: boolean;

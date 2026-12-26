@@ -10,14 +10,17 @@ pub struct Tabletop {
 }
 
 pub fn Tabletop.lay(sight: mystery.View, doing: mystery.Doing) -> Tabletop {
-    let fixture: house.Fixture = match doing.task {
+    let board = pastimes.Board.set(fixture_for(sight, doing), doing.seed)
+    board.invite(sight.seat, sight.roster.len().to_u32())
+    Tabletop { board: move board, seed: doing.seed }
+}
+
+pub fn fixture_for(sight: mystery.View, doing: mystery.Doing) -> house.Fixture {
+    match doing.task {
         .Chore(index) => sight.chores[index].next_fixture() ?? .Bell,
         .Fuse => .FuseBox,
         .Blaze(blaze) => blaze,
     }
-    let board = pastimes.Board.set(fixture, doing.seed)
-    board.invite(sight.seat, sight.roster.len().to_u32())
-    Tabletop { board: move board, seed: doing.seed }
 }
 
 pub fn tabletop_scale(camera: Camera) -> f32 {

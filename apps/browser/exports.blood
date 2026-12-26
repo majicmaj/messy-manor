@@ -85,6 +85,12 @@ pub fn paint(handle: u64, seconds: f32, stride_share: f32, aspect: f32, mut head
     header[5] = session.overlay.stroke_count().to_f32()
     header[6] = session.house_size.to_f32()
     header[7] = session.household.stroke_count().to_f32()
+    if session.tabletop is .Some(tabletop) {
+        header[8] = tabletop.board.count_done().to_f32()
+        header[9] = if tabletop.board.held is .Some(_) { 1.0 } else { 0.0 }
+        header[10] = tabletop.board.gauge
+        header[11] = tabletop.board.heat
+    }
     let household = copy_floats(mut floats, 0, session.household.floats)
     let strokes = copy_floats(mut floats, household, session.world.floats)
     let overlay = copy_floats(mut floats, strokes, session.overlay.floats)

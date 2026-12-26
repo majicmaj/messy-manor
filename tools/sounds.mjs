@@ -29,10 +29,16 @@ async function bundle(entry, folder) {
 }
 const read = (name) => readFileSync(join(projectRoot, "web", name), "utf8");
 
+export async function buildBand(siteFolder) {
+  const band = await bundle("band", foleyFolder());
+  const name = "/band-" + createHash("sha256").update(band).digest("hex").slice(0, 12) + ".js";
+  writeFileSync(join(siteFolder, name), band);
+  console.log("band", gzipSync(band, { level: 9 }).length, "gzipped bytes, fetched after the game opens");
+  return name;
+}
+
 export async function buildSounds(siteFolder) {
   const folder = foleyFolder();
-  const engine = await bundle("index", folder);
-  console.log("SoundBox", gzipSync(engine, { level: 9 }).length, "gzipped bytes");
   const script = await bundle("page", folder);
   const style = await transform(read("base.css") + read("sounds.css"), {
     loader: "css",

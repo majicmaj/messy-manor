@@ -30,6 +30,11 @@ pub struct Hud {
     pub chores_total: u32
     pub steps_done: u32
     pub opportunity: str
+    pub pastime: str
+    pub floor: str
+    pub closed_doors: u32
+    pub dark_lamps: u32
+    pub falls: u32
     pub can_report: bool
     pub can_strike: bool
     pub strike_seconds: u32
@@ -58,6 +63,11 @@ pub fn Hud.of(guest: Guest) -> Hud {
         chores_total: sight.chores.len().to_u32(),
         steps_done: count_steps(sight.chores),
         opportunity: name_opportunity(sight),
+        pastime: name_pastime(sight),
+        floor: name_floor(guest.manor.room_at(sight.at)),
+        closed_doors: sight.closed_doors,
+        dark_lamps: sight.dark_lamps,
+        falls: guest.falls.len().to_u32(),
         can_report: sight.reportable is .Some(_),
         can_strike: sight.strike_target is .Some(_),
         strike_seconds: seconds_in(sight.strike_rest),
@@ -66,6 +76,10 @@ pub fn Hud.of(guest: Guest) -> Hud {
         time_left: time_left(sight),
         people: [describe_person(guest, seat) for seat in 0..sight.roster.len().to_u32()],
     }
+}
+
+priv fn name_pastime(sight: mystery.View) -> str {
+    if sight.doing is .Some(doing) { std.text.show(fixture_for(sight, doing)) } else { "" }
 }
 
 pub fn seconds_in(ticks: u32) -> u32 { (ticks + mystery.TICKS_PER_SECOND - 1) / mystery.TICKS_PER_SECOND }

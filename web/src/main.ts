@@ -8,6 +8,8 @@ import { findInvitation, showNotice, type Invitation } from "./menu.ts";
 import { Renderer } from "./renderer.ts";
 import { enterRoom, partyFor } from "./visiting.ts";
 
+declare const SOUND_FILE: string;
+
 const LARGEST_SEED = 2 ** 31;
 
 function requireElement<Kind extends HTMLElement>(id: string, kind: new () => Kind): Kind {
@@ -40,6 +42,12 @@ async function openManor(overlay: HTMLElement): Promise<void> {
   document.documentElement.style.setProperty("--pictures", `url(${renderer.drawPictures(manor.pictures())})`);
   canvas.addEventListener("webglcontextlost", () => location.reload());
   playEvening({ manor, renderer, controls, hud, line });
+  strikeUpBand(manor, overlay).catch(console.warn);
+}
+
+async function strikeUpBand(manor: Manor, overlay: HTMLElement): Promise<void> {
+  const band = (await import(SOUND_FILE)) as typeof import("./sounds/band.ts");
+  band.playAlong(manor, overlay);
 }
 
 const overlay = requireElement("overlay", HTMLDivElement);
