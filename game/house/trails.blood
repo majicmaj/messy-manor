@@ -1,11 +1,12 @@
 namespace house
 
 const FIXTURE_ROOM: i32 = 290
+const MOST_COLUMNS: u32 = 15
 
 @derive(Copy)
 priv struct Trail {
     pub fixture: Fixture
-    pub columns: u32
+    pub stride: u32
     pub rows: u32
     pub left: u32
     pub right: u32
@@ -14,8 +15,8 @@ priv struct Trail {
 }
 
 const TRAILS: [Trail; 2] = [
-    Trail { fixture: .Lawn, columns: 8, rows: 3, left: 30, right: 64, top: 14, bottom: 89 },
-    Trail { fixture: .Vacuum, columns: 6, rows: 4, left: 21, right: 79, top: 25, bottom: 75 },
+    Trail { fixture: .Lawn, stride: 200, rows: 4, left: 0, right: 100, top: 0, bottom: 100 },
+    Trail { fixture: .Vacuum, stride: 110, rows: 4, left: 21, right: 79, top: 25, bottom: 75 },
 ]
 
 pub fn Fixture.has_trail(fixture: Fixture) -> bool { fixture is .Lawn | .Vacuum }
@@ -25,11 +26,14 @@ pub fn House.trail_spots(house: House, fixture: Fixture) -> Vec<Point> {
 }
 
 pub fn trail_cell(spots: Vec<Point>) -> Point {
-    let Point { x, y } = spots[0]
+    let cell = Point { x: TILE * 8, y: TILE * 8 }
     for spot in spots {
-        if spot.y > y { return Point { x: spots[1].x - x, y: spot.y - y } }
+        let x = (spot.x - spots[0].x).abs()
+        let y = (spot.y - spots[0].y).abs()
+        if x > 0 { cell.x = std.num.min(cell.x, x) }
+        if y > 0 { cell.y = std.num.min(cell.y, y) }
     }
-    Point { x: TILE, y: TILE }
+    cell
 }
 
 pub fn House.scatter_litter(mut house: House) {
@@ -48,18 +52,20 @@ priv fn House.strew(mut house: House, trail: Trail, area: Area) {
 }
 
 priv fn Trail.spots_in(trail: Trail, area: Area) -> Vec<Point> {
-    [trail.place(area, index) for index in 0..trail.columns * trail.rows]
+    let columns = std.num.min(area.width * (trail.right - trail.left) / trail.stride, MOST_COLUMNS)
+    [trail.place(area, columns, index) for index in 0..columns * trail.rows]
 }
 
-priv fn Trail.place(trail: Trail, area: Area, index: u32) -> Point {
-    let column = index % trail.columns
-    let row = index / trail.columns
-    let across = trail.left * 100 + (trail.right - trail.left) * (column * 2 + 1) * 50 / trail.columns
-    let down = trail.top * 100 + (trail.bottom - trail.top) * (row * 2 + 1) * 50 / trail.rows
+priv fn Trail.place(trail: Trail, area: Area, columns: u32, index: u32) -> Point {
     Point {
-        x: area.column.to_i32() * TILE + (area.width * across).to_i32() * TILE / 10_000,
-        y: area.row.to_i32() * TILE + (area.height * down).to_i32() * TILE / 10_000,
+        x: area.column.to_i32() * TILE + middle(area.width, trail.left, trail.right, columns, index % columns),
+        y: area.row.to_i32() * TILE + middle(area.height, trail.top, trail.bottom, trail.rows, index / columns),
     }
+}
+
+priv fn middle(tiles: u32, from: u32, to: u32, count: u32, index: u32) -> i32 {
+    let share = from * count * 2 + (to - from) * (index * 2 + 1)
+    (tiles * share).to_i32() * TILE / (count * 200).to_i32()
 }
 
 priv fn House.is_clear(house: House, spot: Point, fixture: Fixture) -> bool {

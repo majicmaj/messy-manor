@@ -21,5 +21,7 @@
 - Fill the mini-game bar as the player works. Keep `Item.amount` moving and `Board.progress` does the rest.
 - A face shows only what its viewer already knows. Moods come from `Guest.glance_of` in `game/parlour/glances.blood`, and each mood is a row in `game/pastimes/faces.blood`.
 - Sounds are recipes in `web/src/sounds`, two takes each. Hear them at `/sounds` or with `node tools/sounds.mjs`. The game may only play a take the owner approved.
+- People come and go by dissolving into dots. Set `Canvas.veil` for that, never a lower alpha. Fire is one `Canvas.flame` stroke, drawn by the shader from `Canvas.clock`.
+- Write shapes and furniture in whole hundredths, so the art tables stay small.
 - When a `Deed` changes, change `apps/browser/exports.blood` and `web/src/manor.ts` together.
 - Look up Blood syntax with `blood guide <topic>`. It is pre-alpha and changes often.

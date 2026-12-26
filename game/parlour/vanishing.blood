@@ -1,0 +1,42 @@
+namespace parlour
+
+const ARRIVE_PER_SECOND: f32 = 5.0
+const LEAVE_PER_SECOND: f32 = 3.0
+const DOUBT_SECONDS: f32 = 0.25
+const DARK_EDGE: f32 = 0.14
+const MOST_VEIL: f32 = 0.98
+
+pub fn Guest.follow_others(mut guest: Guest, seconds: f32) {
+    let others = [glide_person(guest.silhouettes, person, seconds) for person in guest.sight.people]
+    for person in mut others { person.approach(guest.clearness(person), seconds * ARRIVE_PER_SECOND) }
+    for person in guest.silhouettes.clone() {
+        if !guest.is_lost(person) { continue }
+        let person = person
+        person.unseen += seconds
+        person.stride = easel.Spot { x: 0.0, y: 0.0 }
+        if person.unseen > DOUBT_SECONDS { person.approach(0.0, seconds * LEAVE_PER_SECOND) }
+        if person.presence > 1.0 - MOST_VEIL { others.push(person) }
+    }
+    guest.silhouettes = others
+}
+
+priv fn Guest.is_lost(guest: Guest, person: Silhouette) -> bool {
+    if guest.sight.phase != .Roaming || !guest.sight.alive { return false }
+    for seen in guest.sight.people {
+        if seen.seat == person.seat { return false }
+    }
+    for body in guest.sight.bodies {
+        if body.seat == person.seat { return false }
+    }
+    true
+}
+
+priv fn Guest.clearness(guest: Guest, person: Silhouette) -> f32 {
+    if guest.sight.phase != .Roaming || !guest.sight.alive { return 1.0 }
+    let share = person.spot.distance(guest.you.spot) / guest.lantern
+    std.f32.clamp((1.0 - share) / DARK_EDGE, 1.0 - MOST_VEIL, 1.0)
+}
+
+priv fn Silhouette.approach(mut person: Silhouette, goal: f32, step: f32) {
+    person.presence += std.f32.clamp(goal - person.presence, -step, step)
+}

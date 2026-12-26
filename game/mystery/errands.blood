@@ -18,7 +18,7 @@ pub const STEPS: [Step; 22] = [
     Step { errand: .Washing, fixture: .Dryer, seconds: 6 },
     Step { errand: .Dishes, fixture: .Sink, seconds: 6 },
     Step { errand: .Eggs, fixture: .HenHouse, seconds: 7 },
-    Step { errand: .Lawn, fixture: .Lawn, seconds: 8 },
+    Step { errand: .Lawn, fixture: .Lawn, seconds: 16 },
     Step { errand: .Books, fixture: .Bookshelf, seconds: 7 },
     Step { errand: .Hearth, fixture: .LogPile, seconds: 5 },
     Step { errand: .Hearth, fixture: .Fireplace, seconds: 5 },

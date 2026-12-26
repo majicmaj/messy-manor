@@ -16,7 +16,7 @@ pub fn fresh_puffs(manor: house.House, before: mystery.View, now: mystery.View) 
     for index in 0..std.num.min(before.chores.len(), now.chores.len()) {
         let swept = before.chores[index].left & ~now.chores[index].left
         for spot in 0..spots.len() {
-            if swept & (1u32 << spot.to_u32()) != 0 { puffs.push(Puff { spot: spot_of(spots[spot]) }) }
+            if swept & (1u64 << spot.to_u32()) != 0 { puffs.push(Puff { spot: spot_of(spots[spot]) }) }
         }
     }
     puffs
@@ -48,10 +48,25 @@ priv fn paint_trail(mut canvas: easel.Canvas, manor: house.House, chore: mystery
     let is_fresh = !chore.is_done() && chore.left == 0
     let litter = if is_fresh { spots.clone() } else { chore.litter(spots) }
     paint_swept(mut canvas, spots, litter)
-    let is_lawn = chore.errand == .Lawn
-    let look: pastimes.Look = if is_lawn { .Grass } else { .Dust }
-    let size: f32 = if is_lawn { 0.9 } else { 0.42 }
-    for spot in litter { pastimes.paint_ornament(mut canvas, look, spot_of(spot), size, 0.0, 0) }
+    if chore.errand == .Lawn {
+        let apart = spot_of(house.trail_cell(spots)).x / 4.0
+        paint_litter(mut canvas, litter, .Grass, 0.9, -apart)
+        paint_litter(mut canvas, litter, .Grass, 0.9, apart)
+    } else {
+        paint_litter(mut canvas, litter, .Dust, 0.42, 0.0)
+    }
+}
+
+priv fn paint_litter(
+    mut canvas: easel.Canvas,
+    litter: Vec<house.Point>,
+    look: pastimes.Look,
+    size: f32,
+    apart: f32,
+) {
+    for spot in litter {
+        pastimes.paint_ornament(mut canvas, look, spot_of(spot).moved(apart, apart * 0.3), size, 0.0, 0)
+    }
 }
 
 priv fn paint_swept(mut canvas: easel.Canvas, spots: Vec<house.Point>, litter: Vec<house.Point>) {

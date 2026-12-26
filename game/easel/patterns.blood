@@ -9,3 +9,4 @@ pub const FLAGSTONES: f32 = -6.0
 pub const TURF: f32 = -7.0
 pub const WALLPAPER: f32 = -8.0
 pub const GLOW: f32 = -9.0
+pub const FIRE: f32 = -10.0

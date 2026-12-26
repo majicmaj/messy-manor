@@ -21,12 +21,14 @@ pub struct Stroke {
 pub struct Canvas {
     pub floats: Vec<f32>
     pub outline: f32
+    pub veil: f32
+    pub clock: f32
     priv origin: Spot
     priv scale: f32
 }
 
 pub fn Canvas.new() -> Canvas {
-    Canvas { floats: [], outline: USUAL_OUTLINE, origin: Spot { x: 0.0, y: 0.0 }, scale: 1.0 }
+    Canvas { floats: [], outline: USUAL_OUTLINE, veil: 0.0, clock: 0.0, origin: Spot { x: 0.0, y: 0.0 }, scale: 1.0 }
 }
 
 pub fn Canvas.clear(mut canvas: Canvas) {
@@ -45,11 +47,12 @@ pub fn Canvas.stroke_count(canvas: Canvas) -> u32 { (canvas.floats.len() / FLOAT
 pub fn Canvas.stroke(mut canvas: Canvas, stroke: Stroke) {
     let paint = stroke.paint
     let scale = canvas.scale
+    let label = if stroke.label == PLAIN { stroke.label - canvas.veil } else { stroke.label }
     let floats: [f32; 12] = [
         canvas.origin.x + stroke.center.x * scale, canvas.origin.y + stroke.center.y * scale,
         stroke.width * scale, stroke.height * scale,
         paint.red, paint.green, paint.blue, paint.alpha,
-        stroke.roundness * scale, stroke.label, stroke.turn, stroke.ink * scale,
+        stroke.roundness * scale, label, stroke.turn, stroke.ink * scale,
     ]
     for float in floats { canvas.floats.push(float) }
 }
@@ -60,6 +63,12 @@ pub fn Canvas.disc(mut canvas: Canvas, center: Spot, size: f32, paint: Paint) {
 
 pub fn Canvas.glow(mut canvas: Canvas, center: Spot, size: f32, paint: Paint) {
     canvas.stroke(Stroke { center, width: size, height: size, paint, label: GLOW })
+}
+
+pub fn Canvas.flame(mut canvas: Canvas, center: Spot, size: f32, alpha: f32) {
+    let moment = canvas.clock + center.x + center.y
+    let paint = Paint { red: moment, green: 0.0, blue: 0.0, alpha }
+    canvas.stroke(Stroke { center, width: size * 2.0, height: size * 2.6, paint, label: FIRE })
 }
 
 pub fn Canvas.caption(mut canvas: Canvas, center: Spot, height: f32, paint: Paint, label: u64) {

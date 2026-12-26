@@ -13,7 +13,7 @@ pub fn paint_casebook(mut canvas: easel.Canvas, guest: Guest, camera: Camera) {
     if alarm is .Body { room, .. } { mark_the_scene(mut canvas, guest.manor, frame, room) }
     let began_at = ends_at - mystery.MEETING_LENGTH
     for seat in 0..guest.sight.roster.len().to_u32() {
-        if seat == guest.sight.seat { continue }
+        if seat == guest.sight.seat || guest.sight.roster[seat].known_dead { continue }
         let .Some(sighted) = guest.notebook.recall(seat) else { continue }
         let age = std.num.min(began_at.saturating_sub(sighted.tick), STALE_AFTER).to_f32() / STALE_AFTER.to_f32()
         let size = FRESHEST_SIZE + (STALEST_SIZE - FRESHEST_SIZE) * age

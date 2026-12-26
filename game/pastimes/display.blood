@@ -135,6 +135,10 @@ pub fn paint_ornament(
 }
 
 pub fn paint_item(mut canvas: easel.Canvas, item: Item, alpha: f32) {
+    if item.look == .Flame {
+        canvas.flame(item.at.moved(0.0, item.size * -0.25), item.size, alpha)
+        return
+    }
     let is_solid = alpha == 1.0
     let outline = canvas.outline
     if is_solid && outline > FINE_INK { paint_shadow(mut canvas, item, INK_COLOR, outline) }
@@ -164,13 +168,14 @@ priv fn shapes_of(look: Look) -> Vec<Shape> {
 }
 
 priv fn Item.trace(item: Item, shape: Shape, paint: easel.Paint, spread: f32) -> easel.Stroke {
-    let offset = easel.Spot { x: shape.x * item.size, y: shape.y * item.size }.turned(item.turn)
+    let scale = item.size / 100.0
+    let offset = easel.Spot { x: shape.x.to_f32() * scale, y: shape.y.to_f32() * scale }.turned(item.turn)
     easel.Stroke {
         center: item.at.moved(offset.x, offset.y),
-        width: shape.width * item.size + spread * 2.0,
-        height: shape.height * item.size + spread * 2.0,
+        width: shape.width.to_f32() * scale + spread * 2.0,
+        height: shape.height.to_f32() * scale + spread * 2.0,
         paint,
-        roundness: shape.round * item.size + spread,
+        roundness: shape.round.to_f32() * scale + spread,
         turn: item.turn,
     }
 }

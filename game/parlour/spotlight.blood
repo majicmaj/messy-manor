@@ -1,0 +1,37 @@
+namespace parlour
+
+const SPOTLIGHT_SECONDS: f32 = 2.6
+const RIPPLE_SPEED: f32 = 14.0
+const RIPPLE_SECONDS: f32 = 1.0
+
+pub fn paint_spotlight(mut canvas: easel.Canvas, guest: Guest) {
+    let .Some(doing) = guest.sight.doing else { return }
+    let .Some(fixture) = guest.sight.rounds() else { return }
+    let ticks = guest.sight.tick.saturating_sub(doing.started_at)
+    let age = ticks.to_f32() / mystery.TICKS_PER_SECOND.to_f32()
+    if age > SPOTLIGHT_SECONDS { return }
+    let spots = guest.manor.trail_spots(fixture)
+    let easel.Spot { x, y } = spot_of(house.trail_cell(spots))
+    let start = spot_of(guest.sight.at)
+    for spot in spots {
+        let center = spot_of(spot)
+        let since = age - center.distance(start) / RIPPLE_SPEED
+        let share = std.f32.clamp(since / RIPPLE_SECONDS, 0.0, 1.0)
+        let light = std.f32.sin(share * 3.1416) * 0.75
+        canvas.stroke(easel.Stroke { center, width: x, height: y, paint: easel.Paint.hex(GOAL_COLOR).faded(light) })
+    }
+}
+
+pub fn paint_litter_map(mut canvas: easel.Canvas, guest: Guest) {
+    let .Some(fixture) = guest.sight.rounds() else { return }
+    let spots = guest.manor.trail_spots(fixture)
+    let easel.Spot { x, y } = spot_of(house.trail_cell(spots))
+    for chore in guest.sight.chores {
+        if chore.next_fixture() != .Some(fixture) { continue }
+        for spot in chore.litter(spots) {
+            canvas.stroke(easel.Stroke {
+                center: spot_of(spot), width: x, height: y, paint: easel.Paint.hex(GOAL_COLOR),
+            })
+        }
+    }
+}

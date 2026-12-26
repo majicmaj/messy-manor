@@ -6,6 +6,8 @@ pub struct Spot {
     pub y: f32
 }
 
+pub fn hundredths(count: i16) -> f32 { count.to_f32() / 100.0 }
+
 pub fn Spot.toward(from: Spot, to: Spot, share: f32) -> Spot {
     Spot { x: from.x + (to.x - from.x) * share, y: from.y + (to.y - from.y) * share }
 }

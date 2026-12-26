@@ -19,6 +19,8 @@ pub struct Silhouette {
     pub stillness: f32 = 0.0
     pub gaze: easel.Spot = easel.Spot { x: 0.0, y: 0.0 }
     pub mood: pastimes.Mood = .Calm
+    pub presence: f32 = 0.0
+    pub unseen: f32 = 0.0
 }
 
 pub struct Guest {
@@ -107,7 +109,7 @@ pub fn Guest.glide(mut guest: Guest, seconds: f32) {
     grow_older(mut guest.falls, seconds)
     settle_puffs(mut guest.puffs, seconds)
     guest.you = guest.follow_yourself(seconds)
-    guest.silhouettes = [glide_person(guest.silhouettes, person, seconds) for person in guest.sight.people]
+    guest.follow_others(seconds)
     guest.you.settle(guest.glance_of(guest.you), share)
     for index in 0..guest.silhouettes.len() {
         let glance = guest.glance_of(guest.silhouettes[index])
@@ -125,7 +127,7 @@ priv fn Guest.follow_yourself(guest: Guest, seconds: f32) -> Silhouette {
     you
 }
 
-priv fn glide_person(silhouettes: Vec<Silhouette>, person: mystery.Sighting, seconds: f32) -> Silhouette {
+pub fn glide_person(silhouettes: Vec<Silhouette>, person: mystery.Sighting, seconds: f32) -> Silhouette {
     let target = spot_of(person.at)
     let mystery.Sighting { seat, alive, tool, .. } = person
     let before = previous_silhouette(silhouettes, seat) ?? Silhouette { seat, spot: target, alive, tool }
@@ -133,7 +135,7 @@ priv fn glide_person(silhouettes: Vec<Silhouette>, person: mystery.Sighting, sec
     let share = std.num.min(seconds * GLIDE_PER_SECOND, 1.0)
     let is_near = before.spot.distance(target) <= SNAP_DISTANCE
     let spot = if is_near { before.spot.toward(target, share) } else { target }
-    let next = Silhouette { spot, alive, tool, stride, ..before }
+    let next = Silhouette { spot, alive, tool, stride, unseen: 0.0, ..before }
     next.animate(before, seconds)
     next
 }

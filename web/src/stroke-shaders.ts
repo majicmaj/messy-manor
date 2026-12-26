@@ -105,6 +105,29 @@ vec4 softLight() {
   float share = max(1.0 - length(fromCenter) / halfSize.x, 0.0);
   return vec4(strokePaint.rgb, share * share);
 }
+float noise(vec2 at) {
+  vec2 cell = floor(at);
+  vec2 share = smoothstep(0.0, 1.0, fract(at));
+  vec2 above = mix(vec2(grain(cell), grain(cell + vec2(0, 1))),
+    vec2(grain(cell + vec2(1, 0)), grain(cell + 1.0)), share.x);
+  return mix(above.x, above.y, share.y);
+}
+vec4 flames() {
+  vec2 at = fromCenter / halfSize;
+  float height = 0.5 - 0.5 * at.y;
+  float time = strokePaint.r;
+  float lick = noise(vec2(at.x * 2.4 + time * 0.4, at.y * 1.8 + time * 3.2)) * 0.65
+    + noise(vec2(at.x * 5.0, at.y * 3.6 + time * 5.0)) * 0.35;
+  float across = abs(at.x + (lick - 0.5) * height * 1.1) * (0.95 + height * 1.8);
+  float heat = 1.12 - across - height * 1.05 + (lick - 0.45) * height * 1.7
+    - 16.0 * max(0.12 - height, 0.0) * (0.45 + 2.0 * at.x * at.x);
+  float blur = fwidth(heat);
+  vec4 band = smoothstep(vec4(0.16, 0.34, 0.52, 0.74) - blur, vec4(0.16, 0.34, 0.52, 0.74) + blur, vec4(heat));
+  vec3 tone = mix(INK, vec3(0.93, 0.16, 0.1), band.x);
+  tone = mix(tone, vec3(1.0, 0.46, 0.08), band.y);
+  tone = mix(mix(tone, vec3(1.0, 0.82, 0.16), band.z), vec3(1.0, 0.98, 0.8), band.w);
+  return vec4(tone, smoothstep(-blur, blur, heat));
+}
 vec4 inkedShape() {
   float ink = strokeShape.z;
   float distance = distanceAt(fromCenter);
@@ -118,7 +141,10 @@ vec4 inkedShape() {
   return vec4(mix(INK, tone, 1.0 - smoothstep(-blur, blur, distance)), coverage);
 }
 void main() {
-  vec4 drawn = strokeShape.y >= 0.0 ? lettering() : strokeShape.y < -8.5 ? softLight() : inkedShape();
+  float label = strokeShape.y;
+  vec2 dots = fract(vec2(place.x + place.y, place.x - place.y) * 4.0) - 0.5;
+  if (label < 0.0 && length(dots) < fract(-label) * 0.72) discard;
+  vec4 drawn = label >= 0.0 ? lettering() : label < -9.5 ? flames() : label < -8.5 ? softLight() : inkedShape();
   float lamp = mix(1.0, 0.42, smoothstep(lampReach * 0.4, lampReach * 1.2, length(place - eye)));
   float alpha = strokePaint.a * drawn.a;
   vec3 tone = mix(QUIET * (0.36 + 0.56 * dot(drawn.rgb, vec3(0.3, 0.6, 0.1))), drawn.rgb, vividness);

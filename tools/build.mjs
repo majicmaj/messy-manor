@@ -4,6 +4,7 @@ import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "no
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { buildSounds } from "./sounds.mjs";
+import { squeezedShaders } from "./squeezing.mjs";
 import { projectRoot, runAside } from "./toolchain.mjs";
 
 const DOWNLOAD_BUDGET_BYTES = 100 * 1024;
@@ -20,7 +21,7 @@ const styleSheets = [
 const outputFolder = join(projectRoot, "dist");
 const siteFolder = join(outputFolder, "site");
 const hostFolder = join(outputFolder, "host");
-const bundling = { bundle: true, minify: true, format: "esm", write: false };
+const bundling = { bundle: true, minify: true, format: "esm", write: false, plugins: [squeezedShaders] };
 
 const moduleOptions = ["--target", "wasm32-unknown-unknown", "--emit", "cdylib", "--opt", "z"];
 const features = ["simd", "bulk-memory", "sign-ext", "nontrapping-float-to-int", "mutable-globals"];

@@ -118,7 +118,7 @@ test "every trail can be walked and fits its room" {
     for house in every_house() {
         for fixture in [Fixture.Lawn, .Vacuum] {
             let spots = house.trail_spots(fixture)
-            assert spots.len() >= 12 && spots.len() < 32
+            assert spots.len() >= 12 && spots.len() < 64
             for spot in spots { assert house.can_stand(spot) && house.room_at(spot) == house.spot_of(fixture).room }
         }
     }
@@ -142,5 +142,14 @@ priv fn has_tidy_patches(spots: Vec<Point>) -> bool {
 test "swept patches meet without overlapping in every house" {
     for house in every_house() {
         for fixture in [Fixture.Lawn, .Vacuum] { assert has_tidy_patches(house.trail_spots(fixture)) }
+    }
+}
+
+test "the mower has the whole lawn to cover" {
+    for house in every_house() {
+        let spots = house.trail_spots(.Lawn)
+        let cell = trail_cell(spots)
+        let mown = spots.len().to_i32() * cell.x * cell.y
+        assert mown * 100 >= (house.columns - 2).to_i32() * LAWN_HEIGHT.to_i32() * TILE * TILE * 88
     }
 }

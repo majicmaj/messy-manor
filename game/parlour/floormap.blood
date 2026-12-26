@@ -56,6 +56,7 @@ pub fn paint_map(mut canvas: easel.Canvas, guest: Guest, camera: Camera, is_open
     let frame = frame_map(guest.manor, camera, is_open)
     canvas.frame(frame.corner, frame.scale)
     paint_plan(mut canvas, guest.manor, is_open)
+    paint_litter_map(mut canvas, guest)
     let mark: f32 = if is_open { 1.1 } else { 2.0 }
     for fixture in guest.manor.fixtures {
         if marker_color(guest.sight, fixture.fixture) is .Some(color) {

@@ -13,7 +13,7 @@ pub enum Role { Guest, Murderer }
 pub struct Chore {
     pub errand: Errand
     pub steps_done: u32 = 0
-    pub left: u32 = 0
+    pub left: u64 = 0
 }
 
 pub fn Chore.is_done(chore: Chore) -> bool { chore.steps_done >= chore.errand.step_count() }

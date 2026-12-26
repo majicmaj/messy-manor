@@ -1,0 +1,57 @@
+namespace parlour
+
+priv fn guest_beside(seat: u32) -> Guest {
+    let guest = Guest.new()
+    let .Some(host) = table.stage_scene("roaming") else { return guest }
+    host.game.people[seat].at = host.game.people[0].at.moved(house.TILE, 0)
+    guest.hear(host.report_for(0))
+    guest.wait(1.0)
+    guest
+}
+
+priv fn Guest.wait(mut guest: Guest, seconds: f32) {
+    for _ in 0..(seconds * 30.0).to_u32() { guest.glide(1.0 / 30.0) }
+}
+
+priv fn Guest.presence_of(guest: Guest, seat: u32) -> f32 {
+    for person in guest.silhouettes {
+        if person.seat == seat { return person.presence }
+    }
+    0.0
+}
+
+test "somebody who slips out of sight fades instead of blinking" {
+    let guest = guest_beside(4)
+    assert guest.presence_of(4) == 1.0
+    guest.sight.people.clear()
+    guest.wait(0.1)
+    assert guest.presence_of(4) == 1.0
+    guest.wait(0.3)
+    assert guest.presence_of(4) > 0.0 && guest.presence_of(4) < 1.0
+    guest.wait(1.0)
+    assert guest.presence_of(4) == 0.0
+}
+
+test "a victim does not linger over the body" {
+    let guest = guest_beside(4)
+    guest.sight.people.clear()
+    guest.sight.bodies.push(mystery.Body { seat: 4, at: guest.sight.at })
+    guest.wait(0.1)
+    assert guest.presence_of(4) == 0.0
+}
+
+test "the dead leave the casebook map" {
+    let .Some(host) = table.stage_scene("roaming") else { assert false; return }
+    host.game.people[4].at = host.game.people[0].at
+    let guest = Guest.new()
+    guest.hear(host.report_for(0))
+    host.game.call_meeting(0, .Bell)
+    guest.hear(host.report_for(0))
+    let camera = Camera.over(guest.eye(1.0), 1.6)
+    let before = easel.Canvas.new()
+    paint_casebook(mut before, guest, camera)
+    for entry in mut guest.sight.roster { entry.known_dead = true }
+    let after = easel.Canvas.new()
+    paint_casebook(mut after, guest, camera)
+    assert after.stroke_count() < before.stroke_count()
+}

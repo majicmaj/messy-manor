@@ -7,16 +7,21 @@ pub fn paint_people(mut canvas: easel.Canvas, guest: Guest, eye: easel.Spot) {
     paint_goals(mut canvas, guest.manor, guest.sight)
     paint_fires(mut canvas, guest.manor, guest.sight)
     paint_bodies(mut canvas, guest.sight.bodies, guest.falls)
-    let yourself = Silhouette { spot: eye, ..guest.you }
+    let yourself = Silhouette { spot: eye, presence: 1.0, ..guest.you }
     let everyone: Vec<Silhouette> = [yourself]
     for person in guest.silhouettes { step_into_line(mut everyone, person) }
     for person in everyone {
         let presence = if person.seat == yourself.seat { presence_of(guest.sight) } else { 1.0 }
+        canvas.veil = 1.0 - person.presence
         paint_person(mut canvas, person, presence, guest.sight.tick.to_f32() / mystery.TICKS_PER_SECOND.to_f32())
     }
     for person in guest.silhouettes {
-        if guest.sight.roster[person.seat].known_murderer { paint_accomplice_mark(mut canvas, person) }
+        if guest.sight.roster[person.seat].known_murderer {
+            canvas.veil = 1.0 - person.presence
+            paint_accomplice_mark(mut canvas, person)
+        }
     }
+    canvas.veil = 0.0
     paint_puffs(mut canvas, guest.puffs)
     paint_bursts(mut canvas, guest.sight.bodies, guest.falls)
 }

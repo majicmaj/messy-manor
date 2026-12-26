@@ -51,63 +51,63 @@ const SETTINGS: [Setting; 23] = [
 priv struct Dressing {
     pub fixture: house.Fixture
     pub look: Look
-    pub x: f32
-    pub y: f32
-    pub size: f32
+    pub x: i16
+    pub y: i16
+    pub size: i16
     pub tint: u32 = 0xffde2e
 }
 
 const DRESSINGS: [Dressing; 50] = [
-    Dressing { fixture: .SortingTable, look: .Plank, x: 0.0, y: -4.6, size: 1.0 },
-    Dressing { fixture: .SortingTable, look: .Bottle, x: -3.6, y: -5.3, size: 0.45 },
-    Dressing { fixture: .SortingTable, look: .Basket, x: 3.2, y: -5.2, size: 0.5, tint: 0xfff4dc },
-    Dressing { fixture: .Sink, look: .Bubble, x: -4.0, y: -4.4, size: 1.5 },
-    Dressing { fixture: .Sink, look: .Bubble, x: -3.0, y: -5.2, size: 1.0 },
-    Dressing { fixture: .Sink, look: .Bubble, x: 4.0, y: -3.9, size: 1.1 },
-    Dressing { fixture: .Sink, look: .Bubble, x: 4.2, y: 4.2, size: 1.6 },
-    Dressing { fixture: .Sink, look: .Bubble, x: 3.2, y: 4.9, size: 1.0 },
-    Dressing { fixture: .Sink, look: .Bubble, x: -4.2, y: 4.6, size: 1.2 },
-    Dressing { fixture: .HenHouse, look: .Plank, x: 0.0, y: -3.7, size: 1.0 },
-    Dressing { fixture: .HenHouse, look: .Hen, x: -3.0, y: -4.6, size: 1.05 },
-    Dressing { fixture: .HenHouse, look: .Hen, x: 0.0, y: -4.6, size: 1.05 },
-    Dressing { fixture: .HenHouse, look: .Hen, x: 3.0, y: -4.6, size: 1.05 },
-    Dressing { fixture: .Bookshelf, look: .Plank, x: 0.0, y: -0.3, size: 1.0 },
-    Dressing { fixture: .Bookshelf, look: .Plank, x: 0.0, y: 3.5, size: 1.0 },
-    Dressing { fixture: .Fireplace, look: .Clock, x: 0.0, y: -4.7, size: 1.0 },
-    Dressing { fixture: .Fireplace, look: .Candles, x: -3.4, y: -4.2, size: 1.3 },
-    Dressing { fixture: .Fireplace, look: .Candles, x: 3.4, y: -4.2, size: 1.3 },
-    Dressing { fixture: .Photos, look: .Sconce, x: -1.4, y: -4.3, size: 3.2 },
-    Dressing { fixture: .Photos, look: .Sconce, x: 1.4, y: -4.3, size: 3.2 },
-    Dressing { fixture: .Bathtub, look: .Plank, x: 0.0, y: -0.3, size: 1.0 },
-    Dressing { fixture: .Stove, look: .Hob, x: 0.0, y: 0.2, size: 1.08 },
-    Dressing { fixture: .WineRack, look: .Plank, x: 0.0, y: -1.15, size: 1.0 },
-    Dressing { fixture: .WineRack, look: .Plank, x: 0.0, y: 1.45, size: 1.0 },
-    Dressing { fixture: .WineRack, look: .Plank, x: 0.0, y: 4.05, size: 1.0 },
-    Dressing { fixture: .Bathtub, look: .Bubble, x: -4.1, y: 0.9, size: 1.6 },
-    Dressing { fixture: .Bathtub, look: .Bubble, x: -3.0, y: 0.6, size: 1.0 },
-    Dressing { fixture: .Bathtub, look: .Bubble, x: 3.9, y: 0.7, size: 1.3 },
-    Dressing { fixture: .Bathtub, look: .Window, x: 0.0, y: -4.3, size: 2.6, tint: 0xb8e8ff },
-    Dressing { fixture: .Mirror, look: .Bottle, x: -4.0, y: 4.1, size: 0.6 },
-    Dressing { fixture: .Mirror, look: .Duck, x: 3.9, y: 4.2, size: 0.6 },
-    Dressing { fixture: .Plants, look: .Window, x: -2.6, y: -4.5, size: 2.6, tint: 0xb8e8ff },
-    Dressing { fixture: .Plants, look: .Window, x: 2.6, y: -4.5, size: 2.6, tint: 0xb8e8ff },
-    Dressing { fixture: .ToyBox, look: .Lid, x: 0.0, y: 1.6, size: 1.0 },
-    Dressing { fixture: .Trunk, look: .Lid, x: 0.0, y: 1.6, size: 1.0 },
-    Dressing { fixture: .Trunk, look: .Window, x: 0.0, y: -5.0, size: 1.8, tint: 0x4a6cff },
-    Dressing { fixture: .DiningTable, look: .Candles, x: 0.0, y: 0.4, size: 1.5 },
-    Dressing { fixture: .DiningTable, look: .Fork, x: -4.25, y: 2.6, size: 0.7 },
-    Dressing { fixture: .DiningTable, look: .Knife, x: -2.1, y: 2.6, size: 0.7 },
-    Dressing { fixture: .DiningTable, look: .Fork, x: 0.0, y: 2.6, size: 0.7 },
-    Dressing { fixture: .DiningTable, look: .Knife, x: 2.1, y: 2.6, size: 0.7 },
-    Dressing { fixture: .DiningTable, look: .Fork, x: 4.25, y: 2.6, size: 0.7 },
-    Dressing { fixture: .Wardrobe, look: .Lamp, x: -4.0, y: -4.7, size: 1.2 },
-    Dressing { fixture: .Wardrobe, look: .Lamp, x: 4.0, y: -4.7, size: 1.2 },
-    Dressing { fixture: .Kettle, look: .Plank, x: 0.0, y: -1.7, size: 1.0 },
-    Dressing { fixture: .Kettle, look: .Window, x: 0.0, y: -5.0, size: 1.8, tint: 0xb8e8ff },
-    Dressing { fixture: .Armour, look: .Window, x: -3.9, y: -4.3, size: 1.8, tint: 0x4a6cff },
-    Dressing { fixture: .Armour, look: .Window, x: 3.9, y: -4.3, size: 1.8, tint: 0x4a6cff },
-    Dressing { fixture: .FuseBox, look: .Cabinet, x: 0.0, y: 0.1, size: 1.0 },
-    Dressing { fixture: .FishTank, look: .Candles, x: 3.6, y: -4.4, size: 1.2 },
+    Dressing { fixture: .SortingTable, look: .Plank, x: 0, y: -460, size: 100 },
+    Dressing { fixture: .SortingTable, look: .Bottle, x: -360, y: -530, size: 45 },
+    Dressing { fixture: .SortingTable, look: .Basket, x: 320, y: -520, size: 50, tint: 0xfff4dc },
+    Dressing { fixture: .Sink, look: .Bubble, x: -400, y: -440, size: 150 },
+    Dressing { fixture: .Sink, look: .Bubble, x: -300, y: -520, size: 100 },
+    Dressing { fixture: .Sink, look: .Bubble, x: 400, y: -390, size: 110 },
+    Dressing { fixture: .Sink, look: .Bubble, x: 420, y: 420, size: 160 },
+    Dressing { fixture: .Sink, look: .Bubble, x: 320, y: 490, size: 100 },
+    Dressing { fixture: .Sink, look: .Bubble, x: -420, y: 460, size: 120 },
+    Dressing { fixture: .HenHouse, look: .Plank, x: 0, y: -370, size: 100 },
+    Dressing { fixture: .HenHouse, look: .Hen, x: -300, y: -460, size: 105 },
+    Dressing { fixture: .HenHouse, look: .Hen, x: 0, y: -460, size: 105 },
+    Dressing { fixture: .HenHouse, look: .Hen, x: 300, y: -460, size: 105 },
+    Dressing { fixture: .Bookshelf, look: .Plank, x: 0, y: -30, size: 100 },
+    Dressing { fixture: .Bookshelf, look: .Plank, x: 0, y: 350, size: 100 },
+    Dressing { fixture: .Fireplace, look: .Clock, x: 0, y: -470, size: 100 },
+    Dressing { fixture: .Fireplace, look: .Candles, x: -340, y: -420, size: 130 },
+    Dressing { fixture: .Fireplace, look: .Candles, x: 340, y: -420, size: 130 },
+    Dressing { fixture: .Photos, look: .Sconce, x: -140, y: -430, size: 320 },
+    Dressing { fixture: .Photos, look: .Sconce, x: 140, y: -430, size: 320 },
+    Dressing { fixture: .Bathtub, look: .Plank, x: 0, y: -30, size: 100 },
+    Dressing { fixture: .Stove, look: .Hob, x: 0, y: 20, size: 108 },
+    Dressing { fixture: .WineRack, look: .Plank, x: 0, y: -115, size: 100 },
+    Dressing { fixture: .WineRack, look: .Plank, x: 0, y: 145, size: 100 },
+    Dressing { fixture: .WineRack, look: .Plank, x: 0, y: 405, size: 100 },
+    Dressing { fixture: .Bathtub, look: .Bubble, x: -410, y: 90, size: 160 },
+    Dressing { fixture: .Bathtub, look: .Bubble, x: -300, y: 60, size: 100 },
+    Dressing { fixture: .Bathtub, look: .Bubble, x: 390, y: 70, size: 130 },
+    Dressing { fixture: .Bathtub, look: .Window, x: 0, y: -430, size: 260, tint: 0xb8e8ff },
+    Dressing { fixture: .Mirror, look: .Bottle, x: -400, y: 410, size: 60 },
+    Dressing { fixture: .Mirror, look: .Duck, x: 390, y: 420, size: 60 },
+    Dressing { fixture: .Plants, look: .Window, x: -260, y: -450, size: 260, tint: 0xb8e8ff },
+    Dressing { fixture: .Plants, look: .Window, x: 260, y: -450, size: 260, tint: 0xb8e8ff },
+    Dressing { fixture: .ToyBox, look: .Lid, x: 0, y: 160, size: 100 },
+    Dressing { fixture: .Trunk, look: .Lid, x: 0, y: 160, size: 100 },
+    Dressing { fixture: .Trunk, look: .Window, x: 0, y: -500, size: 180, tint: 0x4a6cff },
+    Dressing { fixture: .DiningTable, look: .Candles, x: 0, y: 40, size: 150 },
+    Dressing { fixture: .DiningTable, look: .Fork, x: -425, y: 260, size: 70 },
+    Dressing { fixture: .DiningTable, look: .Knife, x: -210, y: 260, size: 70 },
+    Dressing { fixture: .DiningTable, look: .Fork, x: 0, y: 260, size: 70 },
+    Dressing { fixture: .DiningTable, look: .Knife, x: 210, y: 260, size: 70 },
+    Dressing { fixture: .DiningTable, look: .Fork, x: 425, y: 260, size: 70 },
+    Dressing { fixture: .Wardrobe, look: .Lamp, x: -400, y: -470, size: 120 },
+    Dressing { fixture: .Wardrobe, look: .Lamp, x: 400, y: -470, size: 120 },
+    Dressing { fixture: .Kettle, look: .Plank, x: 0, y: -170, size: 100 },
+    Dressing { fixture: .Kettle, look: .Window, x: 0, y: -500, size: 180, tint: 0xb8e8ff },
+    Dressing { fixture: .Armour, look: .Window, x: -390, y: -430, size: 180, tint: 0x4a6cff },
+    Dressing { fixture: .Armour, look: .Window, x: 390, y: -430, size: 180, tint: 0x4a6cff },
+    Dressing { fixture: .FuseBox, look: .Cabinet, x: 0, y: 10, size: 100 },
+    Dressing { fixture: .FishTank, look: .Candles, x: 360, y: -440, size: 120 },
 ]
 
 pub fn paint_setting(mut canvas: easel.Canvas, fixture: house.Fixture) {
@@ -121,8 +121,8 @@ pub fn paint_setting(mut canvas: easel.Canvas, fixture: house.Fixture) {
     }
     for dressing in DRESSINGS {
         if dressing.fixture != fixture { continue }
-        let at = easel.Spot { x: dressing.x, y: dressing.y }
-        paint_ornament(mut canvas, dressing.look, at, dressing.size, 0.0, dressing.tint)
+        let at = easel.Spot { x: easel.hundredths(dressing.x), y: easel.hundredths(dressing.y) }
+        paint_ornament(mut canvas, dressing.look, at, easel.hundredths(dressing.size), 0.0, dressing.tint)
     }
     canvas.stroke(easel.Stroke {
         center: easel.Spot { x: 0.0, y: 0.0 },
