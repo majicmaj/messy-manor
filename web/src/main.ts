@@ -5,6 +5,7 @@ import { fetchGame } from "./game-file.ts";
 import { HudView } from "./hud.ts";
 import { Manor } from "./manor.ts";
 import { findInvitation, showNotice, type Invitation } from "./menu.ts";
+import { refreshWhenRested } from "./refreshing.ts";
 import { Renderer } from "./renderer.ts";
 import { enterRoom, partyFor } from "./visiting.ts";
 
@@ -40,7 +41,7 @@ async function openManor(overlay: HTMLElement): Promise<void> {
   );
   const renderer = new Renderer(canvas, manor.labels(), () => manor.backdrop());
   document.documentElement.style.setProperty("--pictures", `url(${renderer.drawPictures(manor.pictures())})`);
-  canvas.addEventListener("webglcontextlost", () => location.reload());
+  canvas.addEventListener("webglcontextlost", refreshWhenRested);
   playEvening({ manor, renderer, controls, hud, line });
   strikeUpBand(manor, overlay).catch(console.warn);
 }

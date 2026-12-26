@@ -1,5 +1,6 @@
 import { Farewell } from "../../shared/farewells.ts";
 import { guestKey } from "./guest-book.ts";
+import { refreshOnce } from "./refreshing.ts";
 
 declare const EDITION: string;
 
@@ -92,8 +93,12 @@ export class RoomLine {
     this.listeners.drop();
     const wait = Math.min(SHORTEST_WAIT_MILLISECONDS * 2 ** this.failures, LONGEST_WAIT_MILLISECONDS);
     this.failures += 1;
-    const redial = code === Farewell.NewEdition ? () => location.reload() : () => this.dial();
+    const redial = code === Farewell.NewEdition ? () => this.renew() : () => this.dial();
     this.retry = window.setTimeout(redial, wait);
+  }
+
+  private renew(): void {
+    if (!refreshOnce()) this.dial();
   }
 
   private checkPulse(): void {
