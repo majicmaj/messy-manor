@@ -6,21 +6,11 @@ import { cuesBetween, loopsDuring, noteSpeed, stepCue, type Moment } from "./hea
 import { SoundBox, type Stop } from "./index.ts";
 import { MuteButton } from "./mute.ts";
 
-const strideTiles = 1.3;
+const strideTiles = 2;
 const leapTiles = 1;
 const lingerMilliseconds = 220;
 const ghostDelayMilliseconds = 2100;
 const exitDelayMilliseconds = 3700;
-const volumes: Partial<Record<Cue, number>> = {
-  "step-wood": 0.45,
-  "step-carpet": 0.45,
-  "step-grass": 0.45,
-  "fire-alarm": 0.35,
-  vacuum: 0.5,
-  mower: 0.5,
-  "fire-crackle": 0.6,
-  tap: 0.6,
-};
 
 class Band {
   private readonly box = new SoundBox();
@@ -77,7 +67,7 @@ class Band {
   }
 
   private play(cue: Cue, speed?: number): void {
-    if (this.isOpen && !this.mute.isQuiet) this.box.play(cue, { volume: volumes[cue] ?? 1, speed });
+    if (this.isOpen && !this.mute.isQuiet) this.box.play(cue, { speed });
   }
 
   private playLater(cue: Cue, delay: number): void {
@@ -106,7 +96,7 @@ class Band {
       if (!playing.includes(cue)) this.hush(cue);
     }
     for (const cue of playing) {
-      if (!this.loops.has(cue)) this.loops.set(cue, this.box.startLoop(cue, { volume: volumes[cue] ?? 0.8 }));
+      if (!this.loops.has(cue)) this.loops.set(cue, this.box.startLoop(cue));
     }
   }
 

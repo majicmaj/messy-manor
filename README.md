@@ -62,6 +62,8 @@ On Linux, install Clang 19 or later with lld, then set `BLOOD_CC` and `BLOOD_WAS
 - **Cut lights** shrinks what the guests can see until somebody mends the fuse box.
 - **A kitchen fire** spreads to the Foyer after 30 seconds. After 30 more it is over. Somebody must beat out each fire.
 - **Loose panels** form one loop through the house. A murderer behind a panel is hidden but cannot strike.
+- **Chores are shared out** so that few guests hold the same one and nobody starts on the same one, which splits the party up.
+- **The house grows** one wing at a time from 4 guests to 12, always on the same floor plan, with long corridors, blind alleys and rooms with a single door.
 - **Murderous bots** work through a chore list of their own and spend as long on each chore as a guest would. Their chores never fill the bar.
 - **A murder** plays a two-second scene for the victim, who learns who did it. Anybody who sees it gets a burst and a flying hat. Nobody else is told.
 - **Votes** take one tap and can be changed until the meeting closes, four seconds after the last person votes.

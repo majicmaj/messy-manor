@@ -1,10 +1,35 @@
 namespace mystery
 
-pub fn Match.draw_chores(mut game: Match) -> Vec<Chore> {
+pub fn Match.share_out_chores(mut game: Match) {
     let deck = errands_in(game.house)
     game.random.shuffle(mut deck)
-    let chores = std.num.min(rules_for(game.people.len()).chores, deck.len())
-    [Chore { errand: deck[index] } for index in 0..chores]
+    let shares: Vec<u64> = [0 for _ in deck]
+    let rounds = std.num.min(rules_for(game.people.len()).chores, deck.len())
+    for _ in 0..rounds {
+        let first = game.random.below(deck.len())
+        for seat in 0..game.people.len() {
+            let card = game.people[seat].rarest_card(deck, shares, first + seat)
+            shares[card] += 1
+            game.people[seat].chores.push(Chore { errand: deck[card] })
+        }
+    }
+}
+
+priv fn Person.rarest_card(person: Person, deck: Vec<Errand>, shares: Vec<u64>, first: u64) -> u64 {
+    let rarest: Option<u64> = .None
+    for offset in 0..deck.len() {
+        let card = (first + offset) % deck.len()
+        if person.has_errand(deck[card]) { continue }
+        if shares[card] < shares[rarest ?? card] || rarest is .None { rarest = .Some(card) }
+    }
+    rarest ?? 0
+}
+
+pub fn Person.has_errand(person: Person, errand: Errand) -> bool {
+    for chore in person.chores {
+        if chore.errand == errand { return true }
+    }
+    false
 }
 
 pub fn Match.draw_murderers(mut game: Match) {

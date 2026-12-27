@@ -70,8 +70,7 @@ pub fn paint_map(mut canvas: easel.Canvas, guest: Guest, camera: Camera, is_open
 }
 
 pub fn paint_plan(mut canvas: easel.Canvas, manor: house.House, is_labelled: bool) {
-    let whole = house.Area { room: .Outside, column: 0, row: 0, width: manor.columns, height: manor.rows }
-    patch_of(whole).inset(-0.6).paint(mut canvas, INK_COLOR, easel.PLAIN)
+    for area in manor.areas { patch_of(area).inset(-1.0).paint(mut canvas, INK_COLOR, easel.PLAIN) }
     for area in manor.areas { paint_room(mut canvas, area, is_labelled) }
 }
 

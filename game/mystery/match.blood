@@ -111,14 +111,9 @@ pub fn Match.begin(mut game: Match) {
     game.calm_down()
     game.bell_ready_at = game.tick + BELL_REST
     game.close_up_the_house()
-    for seat in 0..game.people.len() {
-        let chores = game.draw_chores()
-        game.people[seat] = Person {
-            at: game.people[seat].at,
-            chores,
-            strike_ready_at: game.tick + FIRST_STRIKE_REST,
-        }
-    }
+    let strike_ready_at = game.tick + FIRST_STRIKE_REST
+    for person in mut game.people { person = Person { at: person.at, strike_ready_at } }
+    game.share_out_chores()
     game.draw_murderers()
     game.gather_in_foyer()
 }

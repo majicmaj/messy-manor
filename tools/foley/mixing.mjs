@@ -3,6 +3,7 @@ import { highPass, lowPass, room, soften } from "./filters.mjs";
 import { rate, recording, respool } from "./tape.mjs";
 
 const lead = 0.1;
+const PIERCING_PITCH = 1500;
 const frames = (seconds) => Math.round(seconds * rate);
 
 function envelope(samples, { rise = 0.002, fall = 0.04, decay = 0 }) {
@@ -47,7 +48,9 @@ function wrap(samples, period) {
   });
 }
 
-function loudness(samples) {
+function loudness(quiet) {
+  const piercing = highPass(quiet, PIERCING_PITCH);
+  const samples = quiet.map((sample, index) => sample + piercing[index]);
   const window = frames(0.06);
   let strongest = 1e-9;
   for (let start = 0; start < samples.length; start += window) {
@@ -74,7 +77,7 @@ function trimmed(samples) {
   return kept;
 }
 
-export function mix({ layers, loop = 0, echo = 0.12, loud = 0.2 }) {
+export function mix({ layers, loop = 0, echo = 0.12, loud }) {
   const dry = gather(layers, loop ? 0 : echo * 4);
   const wet = highPass(room(dry, echo), 45);
   return loop ? level(wrap(wet, loop), loud) : trimmed(level(wet, loud));

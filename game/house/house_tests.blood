@@ -20,7 +20,7 @@ test "every house gives each person about the same space" {
             if tile != .Outside { floor += 1 }
         }
         let share = floor / house.people
-        assert share >= 110 && share <= 140
+        assert share >= 125 && share <= 200
     }
 }
 
@@ -62,11 +62,11 @@ test "following a route always arrives" {
 
 test "walls stop walkers and sight" {
     let house = House.build(8)
-    let corner = Point.tile_center(1, 1)
+    let corner = house.spot_of(.Bookshelf).at
     for _ in 0..50 { corner = house.walk(corner, Push { x: -100, y: -100 }) }
     assert house.can_stand(corner)
     assert !house.has_clear_sight(house.spot_of(.Bell).at, house.spot_of(.Sink).at)
-    assert house.has_clear_sight(house.spot_of(.Photos).at, house.spot_of(.Bell).at)
+    assert house.has_clear_sight(house.spot_of(.Vacuum).at, house.spot_of(.Bell).at)
 }
 
 test "ghosts drift through walls but never leave the grounds" {
@@ -150,6 +150,46 @@ test "the mower has the whole lawn to cover" {
         let spots = house.trail_spots(.Lawn)
         let cell = trail_cell(spots)
         let mown = spots.len().to_i32() * cell.x * cell.y
-        assert mown * 100 >= (house.columns - 2).to_i32() * LAWN_HEIGHT.to_i32() * TILE * TILE * 88
+        for area in house.areas {
+            let lawn = (area.width * area.height).to_i32() * TILE * TILE
+            assert area.room != .Garden || mown * 100 >= lawn * 88
+        }
     }
+}
+
+priv fn House.open_sides(house: House, column: u32, row: u32) -> u32 {
+    let open: u32 = 0
+    for room in [
+        house.room_at_tile(column - 1, row), house.room_at_tile(column + 1, row),
+        house.room_at_tile(column, row - 1), house.room_at_tile(column, row + 1),
+    ] {
+        if room != .Outside { open += 1 }
+    }
+    open
+}
+
+priv fn House.is_dead_end(house: House, area: Area) -> bool {
+    area.room != .Hall && [door for door in house.doors if door.touches(area)].len() == 1
+}
+
+test "every house has a long corridor" {
+    for house in every_house() {
+        assert ![area for area in house.areas if area.width >= 29 && area.height == 2].is_empty()
+    }
+}
+
+test "every house has a room with only one way out" {
+    for house in every_house() { assert ![area for area in house.areas if house.is_dead_end(area)].is_empty() }
+}
+
+test "larger houses hide blind corridors" {
+    let house = House.build(8)
+    let blind: u32 = 0
+    for area in house.areas {
+        if area.room != .Hall || area.height < 7 { continue }
+        for row in [area.row, area.row + area.height - 1] {
+            if house.open_sides(area.column, row) == 2 && house.open_sides(area.column + 1, row) == 2 { blind += 1 }
+        }
+    }
+    assert blind >= 2
 }

@@ -6,67 +6,82 @@ pub struct WallEdge {
     pub end: Point
 }
 
-pub fn House.wall_runs(house: House) -> Vec<Area> {
-    let runs: Vec<Area> = []
-    for row in 0..house.rows {
-        let start: u32 = 0
-        for column in 0..=house.columns {
-            let is_wall = column < house.columns && house.is_wall(column, row)
-            if is_wall { continue }
-            let width = column - start
-            if width > 0 { runs.push(Area { room: .Outside, column: start, row, width, height: 1 }) }
-            start = column + 1
-        }
-    }
-    runs
-}
+pub fn House.wall_runs(house: House) -> Vec<Area> { house.wall_strips(false) }
 
-pub fn House.wall_faces(house: House) -> Vec<Area> {
-    let faces: Vec<Area> = []
+pub fn House.wall_faces(house: House) -> Vec<Area> { house.wall_strips(true) }
+
+priv fn House.wall_strips(house: House, is_face: bool) -> Vec<Area> {
+    let strips: Vec<Area> = []
     for row in 0..house.rows {
         let start: u32 = 0
         for column in 0..=house.columns {
-            let room = house.room_faced_by(start, row)
-            if column < house.columns && house.room_faced_by(column, row) == room { continue }
-            if room != .Outside { faces.push(Area { room, column: start, row, width: column - start, height: 1 }) }
+            let room = house.sheltered_room(start, row, is_face)
+            if column < house.columns && house.sheltered_room(column, row, is_face) == room { continue }
+            if room != .Outside { strips.push(Area { room, column: start, row, width: column - start, height: 1 }) }
             start = column
         }
     }
-    faces
+    strips
 }
 
-priv fn House.room_faced_by(house: House, column: u32, row: u32) -> Room {
+priv fn House.sheltered_room(house: House, column: u32, row: u32, is_face: bool) -> Room {
+    if !is_face { return house.siding_at(column, row) }
     if house.is_wall(column, row) { house.room_at_tile(column, row + 1) } else { .Outside }
 }
 
-pub fn House.wall_edges(house: House) -> Vec<WallEdge> {
+pub fn House.siding_at(house: House, column: u32, row: u32) -> Room {
+    if column == 0 || row == 0 || house.room_at_tile(column, row) != .Outside { return .Outside }
+    let siding: Room = .Outside
+    for neighbor in 0u32..9 {
+        let room = house.room_at_tile(column + neighbor % 3 - 1, row + neighbor / 3 - 1)
+        if !(room is .Outside | .Garden) { return .Hall }
+        if room == .Garden { siding = .Garden }
+    }
+    siding
+}
+
+pub fn House.wall_edges(house: House, is_indoors: bool) -> Vec<WallEdge> {
     let edges: Vec<WallEdge> = []
     for row in 1..house.rows {
-        house.trace_line(mut edges, row, house.columns, false)
+        house.trace_line(mut edges, Line { fixed: row, length: house.columns, upright: false, is_indoors })
     }
     for column in 1..house.columns {
-        house.trace_line(mut edges, column, house.rows, true)
+        house.trace_line(mut edges, Line { fixed: column, length: house.rows, upright: true, is_indoors })
     }
     edges
+}
+
+@derive(Copy)
+priv struct Line {
+    pub fixed: u32
+    pub length: u32
+    pub upright: bool
+    pub is_indoors: bool
+}
+
+priv fn House.is_raised(house: House, line: Line, fixed: u32, along: u32) -> bool {
+    let column = if line.upright { fixed } else { along }
+    let row = if line.upright { along } else { fixed }
+    if line.is_indoors { house.is_wall(column, row) } else { house.siding_at(column, row) != .Outside }
 }
 
 @derive(Copy, Eq)
 priv enum Side { Open, WallAfter, WallBefore }
 
-priv fn House.side_of(house: House, line: u32, along: u32, upright: bool) -> Side {
-    let before = if upright { house.is_wall(line - 1, along) } else { house.is_wall(along, line - 1) }
-    let after = if upright { house.is_wall(line, along) } else { house.is_wall(along, line) }
+priv fn House.side_of(house: House, line: Line, along: u32) -> Side {
+    let before = house.is_raised(line, line.fixed - 1, along)
+    let after = house.is_raised(line, line.fixed, along)
     if before == after { return .Open }
     if after { .WallAfter } else { .WallBefore }
 }
 
-priv fn House.trace_line(house: House, mut edges: Vec<WallEdge>, line: u32, length: u32, upright: bool) {
+priv fn House.trace_line(house: House, mut edges: Vec<WallEdge>, line: Line) {
     let started: u32 = 0
     let side: Side = .Open
-    for along in 0..=length {
-        let next = if along < length { house.side_of(line, along, upright) } else { Side.Open }
+    for along in 0..=line.length {
+        let next = if along < line.length { house.side_of(line, along) } else { Side.Open }
         if next != side {
-            if side != .Open { edges.push(edge_between(line, started, along, upright)) }
+            if side != .Open { edges.push(edge_between(line.fixed, started, along, line.upright)) }
             started = along
             side = next
         }

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, statSync } from "node:fs";
 import { test } from "node:test";
+import { loudness } from "../tools/foley/loudness.mjs";
 import { scores } from "../tools/foley/scores.mjs";
 import { cues, loopSeconds } from "../web/src/sounds/catalog.ts";
 
@@ -29,4 +30,12 @@ test("every take is recorded and small enough to fetch on a phone", () => {
     const { size } = statSync(new URL(name, recordings));
     assert.ok(size > 1000 && size < largestRecording, name);
   }
+});
+
+test("the more often a sound plays, the quieter it is", () => {
+  assert.deepEqual(Object.keys(loudness).toSorted(), [...cues].toSorted());
+  const loops = cues.filter((cue) => loopSeconds[cue]);
+  const treads = cues.filter((cue) => cue.startsWith("step-"));
+  for (const cue of [...loops, ...treads]) assert.ok(loudness[cue] <= loudness["pick-up"] * 0.7, cue);
+  for (const cue of cues) assert.ok(loudness[cue] <= loudness.strike, cue);
 });

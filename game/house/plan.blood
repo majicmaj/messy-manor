@@ -2,30 +2,103 @@ namespace house
 
 pub const FEWEST_PEOPLE: u32 = 4
 pub const MOST_PEOPLE: u32 = 12
-
-pub const TILES_PER_PERSON: u32 = 170
-pub const BAND_HEIGHT: u32 = 8
-pub const CORRIDOR_HEIGHT: u32 = 2
 pub const LAWN_HEIGHT: u32 = 6
 
-pub const PLANS: [str; 9] = [
-    "LF|WKC",
-    "LFB|WKC",
-    "LB|DF|WKC",
-    "EBL|DF|WKC",
-    "EBL|DFV|WKC",
-    "ENBL|DFV|WKC",
-    "ENBL|DFV|WKSC",
-    "ENBLY|DFV|WKSC",
-    "AENBL|DFYV|WKSC",
+const WOODS_MARGIN: u32 = 2
+
+@derive(Copy)
+pub struct Wing {
+    pub people: u32
+    pub area: Area
+}
+
+const WINGS: [Wing; 22] = [
+    Wing { people: 4, area: Area { room: .Library, column: 2, row: 24, width: 11, height: 8 } },
+    Wing { people: 4, area: Area { room: .Laundry, column: 14, row: 33, width: 11, height: 8 } },
+    Wing { people: 4, area: Area { room: .Kitchen, column: 26, row: 33, width: 13, height: 8 } },
+    Wing { people: 4, area: Area { room: .Cellar, column: 47, row: 28, width: 11, height: 8 } },
+    Wing { people: 4, area: Area { room: .Foyer, column: 22, row: 21, width: 14, height: 8 } },
+    Wing { people: 4, area: Area { room: .Garden, column: 11, row: 42, width: 29, height: LAWN_HEIGHT } },
+    Wing { people: 4, area: Area { room: .Hall, column: 14, row: 30, width: 32, height: 2 } },
+    Wing { people: 4, area: Area { room: .Hall, column: 41, row: 32, width: 2, height: 15 } },
+    Wing { people: 5, area: Area { room: .Bathroom, column: 3, row: 33, width: 9, height: 8 } },
+    Wing { people: 6, area: Area { room: .DrawingRoom, column: 24, row: 9, width: 12, height: 8 } },
+    Wing { people: 6, area: Area { room: .Hall, column: 18, row: 18, width: 29, height: 2 } },
+    Wing { people: 6, area: Area { room: .Hall, column: 18, row: 20, width: 2, height: 10 } },
+    Wing { people: 6, area: Area { room: .Hall, column: 20, row: 3, width: 2, height: 15 } },
+    Wing { people: 6, area: Area { room: .Hall, column: 39, row: 20, width: 2, height: 7 } },
+    Wing { people: 7, area: Area { room: .Bedroom, column: 6, row: 15, width: 11, height: 8 } },
+    Wing { people: 8, area: Area { room: .Conservatory, column: 48, row: 15, width: 10, height: 8 } },
+    Wing { people: 8, area: Area { room: .Hall, column: 49, row: 24, width: 8, height: 2 } },
+    Wing { people: 8, area: Area { room: .Hall, column: 49, row: 26, width: 2, height: 1 } },
+    Wing { people: 9, area: Area { room: .Nursery, column: 37, row: 9, width: 10, height: 8 } },
+    Wing { people: 10, area: Area { room: .DiningRoom, column: 44, row: 37, width: 12, height: 8 } },
+    Wing { people: 11, area: Area { room: .Gallery, column: 8, row: 4, width: 11, height: 8 } },
+    Wing { people: 12, area: Area { room: .Attic, column: 23, row: 0, width: 10, height: 8 } },
 ]
 
-pub fn bands_for(people: u32) -> Vec<Vec<u8>> {
-    let plan = PLANS[std.num.clamp(people, FEWEST_PEOPLE, MOST_PEOPLE) - FEWEST_PEOPLE]
-    let bands: Vec<Vec<u8>> = [[]]
-    for index in 0..plan.len() {
-        let letter = plan.byte(index)
-        if letter == '|' { bands.push([]) } else { bands[bands.len() - 1].push(letter) }
+@derive(Copy)
+pub struct Doorway {
+    pub column: u32
+    pub row: u32
+    pub upright: bool = false
+}
+
+const DOORWAYS: [Doorway; 20] = [
+    Doorway { column: 32, row: 29 },
+    Doorway { column: 13, row: 30, upright: true },
+    Doorway { column: 16, row: 32 },
+    Doorway { column: 29, row: 32 },
+    Doorway { column: 25, row: 36, upright: true },
+    Doorway { column: 35, row: 41 },
+    Doorway { column: 40, row: 45, upright: true },
+    Doorway { column: 46, row: 30, upright: true },
+    Doorway { column: 5, row: 32 },
+    Doorway { column: 33, row: 17 },
+    Doorway { column: 25, row: 20 },
+    Doorway { column: 17, row: 18, upright: true },
+    Doorway { column: 47, row: 18, upright: true },
+    Doorway { column: 55, row: 23 },
+    Doorway { column: 49, row: 27 },
+    Doorway { column: 36, row: 12, upright: true },
+    Doorway { column: 44, row: 17 },
+    Doorway { column: 43, row: 40, upright: true },
+    Doorway { column: 19, row: 7, upright: true },
+    Doorway { column: 22, row: 3, upright: true },
+]
+
+pub struct Plan {
+    pub areas: Vec<Area>
+    pub doorways: Vec<Doorway>
+    pub columns: u32 = 0
+    pub rows: u32 = 0
+}
+
+pub fn plan_for(people: u32) -> Plan {
+    let areas = [wing.area for wing in WINGS if wing.people <= people]
+    let left = areas[0].column
+    let top = areas[0].row
+    for area in areas {
+        left = std.num.min(left, area.column)
+        top = std.num.min(top, area.row)
     }
-    bands
+    let plan = Plan { areas: [], doorways: [] }
+    for area in areas { plan.place(area.shifted(left, top)) }
+    for door in DOORWAYS {
+        if door.column >= left && door.row >= top {
+            let Doorway { column, row, upright } = door
+            plan.doorways.push(Doorway { column: column + WOODS_MARGIN - left, row: row + WOODS_MARGIN - top, upright })
+        }
+    }
+    plan
+}
+
+priv fn Area.shifted(area: Area, left: u32, top: u32) -> Area {
+    Area { column: area.column + WOODS_MARGIN - left, row: area.row + WOODS_MARGIN - top, ..area }
+}
+
+priv fn Plan.place(mut plan: Plan, area: Area) {
+    plan.columns = std.num.max(plan.columns, area.column + area.width + WOODS_MARGIN)
+    plan.rows = std.num.max(plan.rows, area.row + area.height + WOODS_MARGIN)
+    plan.areas.push(area)
 }

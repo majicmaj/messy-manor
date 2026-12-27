@@ -13,7 +13,6 @@ export const fanfares = {
         prop("cymbalClash", { at: 0.98, gain: 0.4, length: 1.3, fall: 0.6 }),
         prop("timpani", { at: 0.98, gain: 0.5, length: 0.8 }),
       ],
-      loud: 0.23,
     },
     {
       layers: [
@@ -22,7 +21,6 @@ export const fanfares = {
         prop("cheer", { at: 0.55, length: 1.8, gain: 0.55, semis: 3, rise: 0.15, fall: 0.8 }),
         prop("tambourine", { at: 0.72, length: 0.9, gain: 0.3 }),
       ],
-      loud: 0.23,
     },
   ],
   "win-murderer": [
@@ -33,7 +31,6 @@ export const fanfares = {
         ...chord("piano", "G2 C3 D#3", { at: 0.86, length: 1.4, gain: 0.45, fall: 0.6 }),
         prop("villain", { at: 1, semis: 3, gain: 0.9 }),
       ],
-      loud: 0.23,
       echo: 0.25,
     },
     {
@@ -52,7 +49,6 @@ export const fanfares = {
         prop("cackle", { at: 0.85, semis: 2, gain: 0.9 }),
         prop("gong", { at: 0.72, length: 1.8, gain: 0.35, fall: 0.8 }),
       ],
-      loud: 0.23,
       echo: 0.25,
     },
   ],
@@ -65,7 +61,6 @@ export const fanfares = {
         prop("cymbalClash", { at: 1.02, length: 0.8, gain: 0.35, decay: 3 }),
         prop("timpani", { at: 1.02, length: 0.8, gain: 0.6 }),
       ],
-      loud: 0.22,
     },
     {
       layers: [
@@ -74,7 +69,6 @@ export const fanfares = {
         ...chord("piano", "C3 F#3 C4", { at: 1, length: 1.2, gain: 0.5, fall: 0.5 }),
         prop("vibraslap", { at: 1, length: 1.1, gain: 0.45 }),
       ],
-      loud: 0.22,
     },
   ],
 };

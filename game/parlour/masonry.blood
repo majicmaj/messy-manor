@@ -8,29 +8,13 @@ const MOONLIGHT: u32 = 0x4a6cff
 const LAMPLIGHT: u32 = 0xffc02e
 
 pub fn paint_walls(mut canvas: easel.Canvas, manor: house.House) {
-    let hedge_row = manor.rows - house.LAWN_HEIGHT - 1
     for run in manor.wall_runs() {
-        patch_of(run).paint(mut canvas, if run.row < hedge_row { WALL_COLOR } else { HEDGE_COLOR }, easel.PLAIN)
+        patch_of(run).paint(mut canvas, if run.room == .Hall { WALL_COLOR } else { HEDGE_COLOR }, easel.PLAIN)
     }
-    paint_stonework(mut canvas, manor)
     let faces = manor.wall_faces()
     for face in faces { paint_face(mut canvas, face) }
-    for edge in manor.wall_edges() { paint_edge(mut canvas, spot_of(edge.start), spot_of(edge.end)) }
+    for edge in manor.wall_edges(false) { paint_edge(mut canvas, spot_of(edge.start), spot_of(edge.end)) }
     for face in faces { hang_fittings(mut canvas, face) }
-}
-
-priv fn paint_stonework(mut canvas: easel.Canvas, manor: house.House) {
-    let height = manor.rows - house.LAWN_HEIGHT - 1
-    let side = house.Area { room: .Outside, column: 0, row: 0, width: 1, height }
-    let right = house.Area { column: manor.columns - 1, ..side }
-    for stones in [side, right, house.Area { width: manor.columns, height: 1, ..side }] {
-        patch_of(stones).paint(mut canvas, STONE_COLOR, easel.FLAGSTONES)
-    }
-    let corner = easel.Spot { x: 0.0, y: 0.0 }
-    let far_corner = corner.moved(manor.columns.to_f32(), 0.0)
-    paint_edge(mut canvas, corner, far_corner)
-    paint_edge(mut canvas, corner, corner.moved(0.0, height.to_f32()))
-    paint_edge(mut canvas, far_corner, far_corner.moved(0.0, height.to_f32()))
 }
 
 priv fn face_patch(face: house.Area) -> Patch {

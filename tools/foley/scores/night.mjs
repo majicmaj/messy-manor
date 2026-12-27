@@ -17,7 +17,6 @@ export const night = {
         }),
         prop("lowDrum", { at: 1.02, semis: -6, gain: 0.8, length: 0.3 }),
       ],
-      loud: 0.2,
     },
     {
       layers: [
@@ -34,7 +33,6 @@ export const night = {
         }),
         note("tuba", "F2", { at: 1.02, length: 0.4, gain: 0.6 }),
       ],
-      loud: 0.2,
     },
   ],
   "lights-on": [
@@ -43,11 +41,9 @@ export const night = {
         prop("toggle", { semis: 2, length: 0.2 }),
         ...tune("glock", "C6 E6 G6 C7", 0.05, { at: 0.08, gain: 0.5, length: 0.6 }),
       ],
-      loud: 0.18,
     },
     {
       layers: [prop("click"), ...tune("harp", "C4 E4 G4 C5 E5 G5 C6", 0.04, { at: 0.05, gain: 0.6, length: 0.8 })],
-      loud: 0.18,
     },
   ],
   ghost: [
@@ -79,7 +75,6 @@ export const night = {
         }),
       ],
       echo: 0.5,
-      loud: 0.16,
     },
     {
       layers: [
@@ -87,7 +82,6 @@ export const night = {
         prop("flexatoneLong", { gain: 0.2, length: 1.4, fall: 0.5 }),
       ],
       echo: 0.5,
-      loud: 0.16,
     },
   ],
   wail: [
@@ -110,7 +104,6 @@ export const night = {
         prop("bowedCymbal", { gain: 0.35, length: 1.6, fall: 0.6 }),
       ],
       echo: 0.6,
-      loud: 0.24,
     },
     {
       layers: [
@@ -118,7 +111,6 @@ export const night = {
         prop("moan", { semis: 3, at: 0.1, gain: 0.7, length: 1.8, wobble: [5, 1], fall: 0.6 }),
       ],
       echo: 0.6,
-      loud: 0.24,
     },
   ],
 };

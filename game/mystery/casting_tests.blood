@@ -1,0 +1,42 @@
+namespace mystery
+
+test "chores are spread so that few guests share one" {
+    for people in house.FEWEST_PEOPLE..=house.MOST_PEOPLE {
+        let game = Match.gather(5, people)
+        game.begin()
+        let shares = [game.holders_of(errand) for errand in errands_in(game.house)]
+        let most: u32 = 0
+        let least = people
+        for share in shares {
+            most = std.num.max(most, share)
+            least = std.num.min(least, share)
+        }
+        assert most - least <= 2
+    }
+}
+
+test "nobody starts on the same chore or is dealt one twice" {
+    let game = Match.gather(5, house.MOST_PEOPLE)
+    game.begin()
+    let openers: Vec<Chore> = []
+    for person in game.people {
+        assert are_all_different(person.chores)
+        openers.push(person.chores[0])
+    }
+    assert are_all_different(openers)
+}
+
+priv fn Match.holders_of(game: Match, errand: Errand) -> u32 {
+    let holders: u32 = 0
+    for person in game.people {
+        if person.has_errand(errand) { holders += 1 }
+    }
+    holders
+}
+
+priv fn are_all_different(chores: Vec<Chore>) -> bool {
+    for chore in chores {
+        if [other for other in chores if other.errand == chore.errand].len() > 1 { return false }
+    }
+    true
+}

@@ -9,7 +9,7 @@ pub struct LitEdge {
 }
 
 pub fn lit_edges(manor: house.House) -> Vec<LitEdge> {
-    [LitEdge { start: spot_of(edge.start), end: spot_of(edge.end) } for edge in manor.wall_edges()]
+    [LitEdge { start: spot_of(edge.start), end: spot_of(edge.end) } for edge in manor.wall_edges(true)]
 }
 
 pub fn cast_shadows(mut floats: Vec<f32>, edges: Vec<LitEdge>, eye: easel.Spot, reach: f32) {

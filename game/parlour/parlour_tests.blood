@@ -105,8 +105,8 @@ test "shadows are only cast by nearby walls" {
     let edges = lit_edges(house.House.build(8))
     let near: Vec<f32> = []
     let far: Vec<f32> = []
-    cast_shadows(mut near, edges, easel.Spot { x: 5.0, y: 5.0 }, 5.0)
-    cast_shadows(mut far, edges, easel.Spot { x: 5.0, y: 5.0 }, 60.0)
+    cast_shadows(mut near, edges, easel.Spot { x: 28.0, y: 25.0 }, 5.0)
+    cast_shadows(mut far, edges, easel.Spot { x: 28.0, y: 25.0 }, 60.0)
     assert near.len() < far.len() && !near.is_empty()
 }
 

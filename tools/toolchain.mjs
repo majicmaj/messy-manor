@@ -29,10 +29,14 @@ export function run(command, ...parameters) {
   if (status !== 0) process.exit(status ?? 1);
 }
 
-export async function runAside(command, ...parameters) {
+export async function succeeds(command, ...parameters) {
   const child = spawn(command, parameters, { cwd: projectRoot, env: toolchainEnvironment(), stdio: "inherit" });
   const [status] = await once(child, "exit");
-  if (status !== 0) process.exit(status ?? 1);
+  return status === 0;
+}
+
+export async function runAside(command, ...parameters) {
+  if (!(await succeeds(command, ...parameters))) process.exit(1);
 }
 
 export function lintBlood() {

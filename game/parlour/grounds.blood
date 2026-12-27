@@ -1,7 +1,7 @@
 namespace parlour
 
 const WOODS_DEPTH: f32 = 14.0
-const TREE_GAP: f32 = 1.7
+const TREE_GAP: u32 = 3
 
 pub fn paint_woods(mut canvas: easel.Canvas, manor: house.House) {
     let whole = house.Area { room: .Outside, column: 0, row: 0, width: manor.columns, height: manor.rows }
@@ -9,21 +9,22 @@ pub fn paint_woods(mut canvas: easel.Canvas, manor: house.House) {
 }
 
 pub fn plant_hedge(mut canvas: easel.Canvas, manor: house.House) {
-    let bottom = manor.rows.to_f32()
-    let right = manor.columns.to_f32()
-    for index in 0..(right / TREE_GAP).to_u32() + 1 {
-        plant_tree(mut canvas, easel.Spot { x: index.to_f32() * TREE_GAP, y: bottom + 0.1 }, index)
+    for line in 0..=manor.rows / 2 {
+        for index in 0..=manor.columns / TREE_GAP {
+            let column = index * TREE_GAP + line % 2
+            if !is_wild(manor, column, line * 2) { continue }
+            plant_tree(mut canvas, easel.Spot { x: column.to_f32(), y: (line * 2).to_f32() }, index + line)
+        }
     }
-    for index in 0..((bottom + WOODS_DEPTH) / TREE_GAP).to_u32() {
-        let height = bottom - index.to_f32() * TREE_GAP
-        let is_beside_lawn = height > bottom - house.LAWN_HEIGHT.to_f32()
-        let distance: f32 = if is_beside_lawn { 0.3 } else { 1.7 }
-        plant_tree(mut canvas, easel.Spot { x: -distance, y: height }, index)
-        plant_tree(mut canvas, easel.Spot { x: right + distance, y: height }, index + 1)
+}
+
+priv fn is_wild(manor: house.House, column: u32, row: u32) -> bool {
+    for corner in 0u32..4 {
+        let beside = column + corner % 2
+        let below = row + corner / 2
+        if manor.room_at_tile(beside, below) != .Outside || manor.siding_at(beside, below) != .Outside { return false }
     }
-    for index in 0..(right / TREE_GAP).to_u32() + 1 {
-        plant_tree(mut canvas, easel.Spot { x: index.to_f32() * TREE_GAP, y: -1.5 }, index)
-    }
+    true
 }
 
 priv fn plant_tree(mut canvas: easel.Canvas, at: easel.Spot, index: u32) {

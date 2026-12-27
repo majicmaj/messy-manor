@@ -7,37 +7,26 @@ pub enum Room {
 }
 
 pub struct RoomSign {
-    pub letter: u8
     pub room: Room
     pub label: str
-    pub weight: u32
 }
-
-const LAWN_LETTER: u8 = '_'
 
 pub const ROOM_SIGNS: [RoomSign; 14] = [
-    RoomSign { letter: 'F', room: .Foyer, label: "Foyer", weight: 14 },
-    RoomSign { letter: 'K', room: .Kitchen, label: "Kitchen", weight: 11 },
-    RoomSign { letter: 'W', room: .Laundry, label: "Laundry", weight: 9 },
-    RoomSign { letter: 'C', room: .Cellar, label: "Cellar", weight: 11 },
-    RoomSign { letter: 'L', room: .Library, label: "Library", weight: 11 },
-    RoomSign { letter: 'B', room: .Bathroom, label: "Bathroom", weight: 8 },
-    RoomSign { letter: 'D', room: .DrawingRoom, label: "Drawing Room", weight: 11 },
-    RoomSign { letter: 'E', room: .Bedroom, label: "Bedroom", weight: 10 },
-    RoomSign { letter: 'V', room: .Conservatory, label: "Conservatory", weight: 10 },
-    RoomSign { letter: 'N', room: .Nursery, label: "Nursery", weight: 10 },
-    RoomSign { letter: 'S', room: .DiningRoom, label: "Dining Room", weight: 11 },
-    RoomSign { letter: 'Y', room: .Gallery, label: "Gallery", weight: 10 },
-    RoomSign { letter: LAWN_LETTER, room: .Garden, label: "Garden", weight: 0 },
-    RoomSign { letter: 'A', room: .Attic, label: "Attic", weight: 9 },
+    RoomSign { room: .Foyer, label: "Foyer" },
+    RoomSign { room: .Kitchen, label: "Kitchen" },
+    RoomSign { room: .Laundry, label: "Laundry" },
+    RoomSign { room: .Cellar, label: "Cellar" },
+    RoomSign { room: .Library, label: "Library" },
+    RoomSign { room: .Bathroom, label: "Bathroom" },
+    RoomSign { room: .DrawingRoom, label: "Drawing Room" },
+    RoomSign { room: .Bedroom, label: "Bedroom" },
+    RoomSign { room: .Conservatory, label: "Conservatory" },
+    RoomSign { room: .Nursery, label: "Nursery" },
+    RoomSign { room: .DiningRoom, label: "Dining Room" },
+    RoomSign { room: .Gallery, label: "Gallery" },
+    RoomSign { room: .Garden, label: "Garden" },
+    RoomSign { room: .Attic, label: "Attic" },
 ]
-
-pub fn sign_for(letter: u8) -> Option<u64> {
-    for index in 0..ROOM_SIGNS.len() {
-        if ROOM_SIGNS[index].letter == letter { return .Some(index) }
-    }
-    .None
-}
 
 pub fn Room.label(room: Room) -> str {
     for sign in ROOM_SIGNS {
