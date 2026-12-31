@@ -16,7 +16,7 @@ const ICON_PICTURES: [Picture; 14] = [
     Picture { look: .Bell, size: 1.15 },
     Picture { look: .Panel, size: 1.4, turn: 0.07 },
     Picture { look: .Splat, size: 0.8 },
-    Picture { look: .Knife, size: 0.9, turn: 0.6 },
+    Picture { look: .Mallet, size: 0.9, turn: 0.6 },
     Picture { look: .Flame, size: 0.75 },
     Picture { look: .Bulb, size: 1.05 },
     Picture { look: .Door, size: 1.05 },

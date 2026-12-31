@@ -7,7 +7,7 @@ export const Picture = {
   Bell: 13,
   Panel: 14,
   Body: 15,
-  Knife: 16,
+  Mallet: 16,
   Flame: 17,
   Bulb: 18,
   Door: 19,

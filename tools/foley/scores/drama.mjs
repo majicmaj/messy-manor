@@ -10,7 +10,8 @@ export const drama = {
         prop("swoop", { semis: 3, gain: 0.7 }),
         prop("slapstick", { at: 0.17 }),
         prop("skillet", { at: 0.18, semis: 3, length: 1.1, gain: 0.9, decay: 2 }),
-        prop("twang", { at: 0.26, semis: 3, gain: 0.9, wobble: [9, 2] }),
+        prop("squeezeToy", { at: 0.2, semis: 2, gain: 0.8 }),
+        prop("twang", { at: 0.4, semis: 3, gain: 0.9, wobble: [9, 2] }),
       ],
     },
     {

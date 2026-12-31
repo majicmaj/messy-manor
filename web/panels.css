@@ -4,7 +4,7 @@
   padding: calc(var(--space) * 2);
   border: 4px solid var(--ink);
   border-radius: 14px;
-  background: radial-gradient(#5a3cb4 28%, transparent 30%) 0 0 / 12px 12px var(--panel);
+  background: radial-gradient(#433c57 28%, transparent 30%) 0 0 / 12px 12px var(--panel);
   box-shadow: 6px 6px 0 var(--ink);
 }
 

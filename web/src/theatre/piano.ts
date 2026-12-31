@@ -19,7 +19,7 @@ function paintRopeCutter(stage: Stage, seat: number, cut: number): void {
     paintShadow(stage, -3, 1.8);
     stage.act(Role.Visitor, { seat, x: -3, y: GROUND, size: SIZE, mood: Mood.Sly, gazeX: 1, gazeY, turn: saw * 0.1 });
   }
-  stage.act(Role.Knife, { x: -1.75 + saw, y: 0.3, size: 1.1, turn: 1.571 });
+  stage.shape({ x: -1.6 + saw, y: 0.3, width: 1.5, height: 0.34, color: 0xc8d4e4, round: 0.1, ink: 0.08 });
   paintGlove(stage, -2.3 + saw, 0.35);
 }
 

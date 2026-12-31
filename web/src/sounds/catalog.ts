@@ -14,6 +14,13 @@ export const groups = {
   ],
   Drama: [
     "strike",
+    "bonk",
+    "chomp",
+    "burp",
+    "poop",
+    "karate",
+    "splat",
+    "flush",
     "body-found",
     "meeting-bell",
     "vote",

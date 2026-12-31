@@ -58,7 +58,7 @@
   overflow: hidden;
   border: var(--outline);
   border-radius: 8px;
-  background: #3a2a6c;
+  background: #241f33;
 }
 
 .progress::after {
@@ -82,7 +82,7 @@
   height: 12px;
   border: 2px solid var(--ink);
   border-radius: 50%;
-  background: #3a2a6c;
+  background: #241f33;
 }
 
 .pips .done {

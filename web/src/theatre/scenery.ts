@@ -11,17 +11,23 @@ const wallpaper = -8;
 const glow = -9;
 
 export function paintRays(stage: Stage, light: number, dark: number, speed = 0.25): void {
-  stage.shape({ x: 0, y: 0, width: 60, height: 60, color: dark });
-  for (let ray = 0; ray < 8; ray += 1) {
-    stage.shape({ x: 0, y: 0, width: 60, height: 1.5, color: light, turn: ray * 0.393 + stage.time * speed });
-  }
+  stage.backdrop(() => {
+    stage.shape({ x: 0, y: 0, width: 60, height: 60, color: dark });
+    for (let ray = 0; ray < 8; ray += 1) {
+      stage.shape({ x: 0, y: 0, width: 60, height: 1.5, color: light, turn: ray * 0.393 + stage.time * speed });
+    }
+  });
 }
 
 export function paintParlour(stage: Stage, wall = 0x5b2436, floor = 0x9a6038): void {
-  stage.shape({ x: 0, y: -4, width: 40, height: 10.4, color: wall, label: wallpaper });
-  stage.shape({ x: 0, y: 6.2, width: 40, height: 10, color: floor, label: planks });
-  stage.shape({ x: 0, y: 1.15, width: 40, height: 0.3, color: 0x2c1420, ink: 0.06 });
-  for (const x of [-7.4, -3.1, 3.1, 7.4]) stage.act(Role.Window, { x, y: -1.5, size: 1.9 });
+  stage.backdrop(() => {
+    stage.shape({ x: 0, y: -4, width: 40, height: 10.4, color: wall, label: wallpaper });
+    stage.shape({ x: 0, y: 6.2, width: 40, height: 10, color: floor, label: planks });
+    stage.shape({ x: 0, y: -0.6, width: 40, height: 3.6, color: 0x6a4630 });
+    for (let x = -12; x <= 12; x += 1.5) stage.shape({ x, y: -0.6, width: 0.07, height: 3.6, color: INK });
+    stage.shape({ x: 0, y: 1.15, width: 40, height: 0.3, color: 0x2c1420, ink: 0.06 });
+    for (const x of [-7.4, -3.1, 3.1, 7.4]) stage.act(Role.Window, { x, y: -1.5, size: 1.9 });
+  });
 }
 
 export function paintNight(stage: Stage): void {
@@ -91,11 +97,4 @@ export function paintConfetti(stage: Stage): void {
 export function flash(stage: Stage, start: number, seconds = 0.14): void {
   const alpha = stage.time < start ? 0 : 1 - share(stage.time, start, start + seconds);
   if (alpha > 0) stage.shape({ x: 0, y: 0, width: 60, height: 60, color: 0xffffff, alpha });
-}
-
-export function paintSpeedLines(stage: Stage, color = PAPER): void {
-  for (let line = 0; line < 16; line += 1) {
-    const x = 12 - ((stage.time * 46 + line * 7.3) % 24);
-    stage.shape({ x, y: ((line * 29) % 80) / 10 - 4, width: 3.4, height: 0.07, color, alpha: 0.75 });
-  }
 }

@@ -42,7 +42,7 @@ function paintReveal(stage: Stage, accomplices: number[]): void {
   const { time } = stage;
   const lift = overshoot(share(time, REVEAL, REVEAL + 0.35));
   const handY = mix(4, 0.2, lift);
-  stage.act(Role.Knife, { x: 1.85, y: handY - 0.95, size: 1.9, turn: 0.15 + wobble(time - REVEAL, 18, 3) * 0.3 });
+  stage.act(Role.Mallet, { x: 1.85, y: handY - 0.95, size: 1.9, turn: 0.15 + wobble(time - REVEAL, 18, 3) * 0.3 });
   paintGlove(stage, 1.75, handY, 0.8);
   const glint = share(time, REVEAL + 0.35, REVEAL + 0.75);
   if (glint > 0 && glint < 1) paintGlint(stage, 1.95, handY - 1.9, 4 * glint * (1 - glint) * 2.2);

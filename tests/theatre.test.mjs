@@ -73,12 +73,12 @@ test("a guest is never shown who the murderers are when the evening begins", () 
     stage.open(time, 1);
     arrival.draw(stage);
   }
-  assert.ok(asked.every(([role, , mood]) => role !== Role.Knife && mood !== Mood.Sly));
+  assert.ok(asked.every(([role, , mood]) => role !== Role.Mallet && mood !== Mood.Sly));
 });
 
 test("every scene draws cleanly from start to end on wide and narrow screens", () => {
   const evenings = [
-    ...[0, 0.4, 0.8].map((luck) => scenesBetween(moment(), moment(dead), luck)),
+    ...[0, 0.2, 0.4, 0.6, 0.8, 0.9].map((luck) => scenesBetween(moment(), moment(dead), luck)),
     scenesBetween(moment({ screen: "lobby" }), moment({ murderer: true, seat: 11 }), 0),
     ...[{ news: [2] }, { news: [2, 3] }].map((news) => scenesBetween(null, moment({ screen: "meeting", ...news }), 0)),
     ...["guilty", "innocent"].map((headline) =>
@@ -87,7 +87,7 @@ test("every scene draws cleanly from start to end on wide and narrow screens", (
     scenesBetween(null, moment({ screen: "verdict", headline: "nobody" }), 0),
     ...["household", "murderers"].map((headline) => scenesBetween(null, moment({ screen: "over", headline }), 0)),
   ].flat();
-  assert.equal(evenings.length, 11);
+  assert.equal(evenings.length, 14);
   for (const scene of evenings) {
     perform(scene, NARROWEST_VIEW);
     perform(scene, BROADEST_VIEW);

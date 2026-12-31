@@ -60,7 +60,7 @@ function paintVillain(stage: Stage, seat: number, x: number): void {
   stage.act(Role.Visitor, { ...pose, mood: Mood.Sly, gazeX: Math.sin(time * 2), hop: laugh * 0.1 });
   const lift = settle(share(time, 0.6, 0.9));
   const [handX, handY] = [x + 1.45, mix(2.6, 0.1, lift) - laugh * 0.12];
-  stage.act(Role.Knife, { x: handX + 0.1, y: handY - 0.75, size: 1.5, turn: 0.12 });
+  stage.act(Role.Mallet, { x: handX + 0.1, y: handY - 0.75, size: 1.5, turn: 0.12 });
   paintGlove(stage, handX, handY);
   const glint = share(time, 1, 1.35);
   if (glint > 0 && glint < 1) paintGlint(stage, handX + 0.15, handY - 1.4, 4 * glint * (1 - glint) * 1.8);

@@ -31,5 +31,5 @@ pub fn paint_portrait(mut canvas: easel.Canvas, seat: u32, center: easel.Spot, s
 
 pub fn paint_accomplice_mark(mut canvas: easel.Canvas, silhouette: Silhouette) {
     let hand = silhouette.spot.moved(silhouette.facing * 0.8, 0.0)
-    pastimes.paint_ornament(mut canvas, .Knife, hand, 0.7, silhouette.facing * 0.3, 0)
+    pastimes.paint_ornament(mut canvas, .Mallet, hand, 0.7, silhouette.facing * 0.3, 0)
 }

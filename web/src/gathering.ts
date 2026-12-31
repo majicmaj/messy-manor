@@ -110,7 +110,7 @@ function tileMarks({ murderer, voted, votes }: HudPerson, isAimedAt: boolean): N
   const marks: Node[] = [element("span", "votes", ...Array.from({ length: votes }, () => element("i", "")))];
   if (voted) marks.push(element("b", "voted", "✓"));
   if (isAimedAt) marks.push(picture(Picture.Hand, "mark"));
-  else if (murderer) marks.push(picture(Picture.Knife, "mark"));
+  else if (murderer) marks.push(picture(Picture.Mallet, "mark"));
   return marks;
 }
 

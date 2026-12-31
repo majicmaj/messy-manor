@@ -82,7 +82,7 @@ function schemeButtons({ can_strike, can_sabotage, hiding }: Abilities, perform:
   const scheme = (icon: number, name: string, key: string, isEnabled: boolean, deed: DeedCode): Child =>
     pictureButton(picture(icon), { name, key, isEnabled, className: "danger", press: () => perform(deed) });
   if (hiding) return [scheme(Picture.Panel, "Crawl on", "C", true, Deed.Crawl)];
-  const strike = pictureButton(picture(Picture.Knife), {
+  const strike = pictureButton(picture(Picture.Mallet), {
     name: "Strike",
     key: "Q",
     className: "danger strike",

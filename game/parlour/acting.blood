@@ -5,7 +5,7 @@ const FALLEN_ACT: u32 = 1
 const SPECTRE_ACT: u32 = 2
 
 const PROPS: [pastimes.Look; 17] = [
-    .Knife, .Piano, .Bell, .Broom, .Door, .Tree, .Window, .Candles, .Kettle,
+    .Mallet, .Piano, .Bell, .Broom, .Door, .Tree, .Window, .Candles, .Kettle,
     .Dish, .Splat, .Badge, .Flame, .Sofa, .Bookcase, .Table, .Barrel,
 ]
 

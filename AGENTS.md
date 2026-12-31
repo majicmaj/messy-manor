@@ -5,6 +5,8 @@
 - Never stack see-through discs. Mark a place with a gold rim, and use `Canvas.glow` for light.
 - Walls are nearly black, in light and in shadow, so the way through always reads first. Nothing else in the house may be that dark.
 - Animate like a cartoon: wind up, move fast, overshoot, settle. Squash and stretch keep the volume, feet stay on the ground, and a cutscene lasts under five seconds and can be skipped with a tap.
+- Murders are slapstick, never grim: silly weapons, no realistic blades or gore, and a funny sound on every beat. Each is a file in `web/src/theatre` listed in `murders.ts`. The murderer's sign is the mallet.
+- Paint everything behind the characters inside `Stage.backdrop`, which dulls and darkens it. Cards and tiles behind portraits stay grey.
 - Cutscenes live in `web/src/theatre` and load with the sounds, outside the first download. Draw them with `Stage.act` from the art the game already has. Never show a guest who the murderer is before their own death or the end. Watch each one with `pnpm film phone SCENE` and check that nobody leaves the picture on a phone.
 - Give a thick outline only to things the player can use now.
 - Keep the house quiet. The backdrop is muted in `web/src/renderer.ts`, and only people and usable things get full colour. Every room has plain boards, muted tiles or stone from `flooring_of`, and a few have a carpet from `carpet_of`, both in `game/parlour/theme.blood`. Never give a room its own bright floor or wall. People get a white rim and one colour from head to hat. Usable things get a gold rim.

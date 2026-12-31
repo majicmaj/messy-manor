@@ -61,6 +61,15 @@ function paintExile(stage: Stage, seat: number, kick: number, vanish: number): v
   stage.act(Role.Visitor, { seat, x, y, size, mood: Mood.Shocked, pace: time * 30, vigour: 1, ...spin });
 }
 
+function paintGrounds(stage: Stage, kick: number): void {
+  paintNight(stage);
+  stage.backdrop(() => {
+    for (const x of [-7.6, 0.4, 2, 3.7, 5.2, 7]) stage.act(Role.Tree, { x, y: 1.5, size: 1.1 + Math.abs(x % 1) * 0.6 });
+  });
+  paintManor(stage, kick);
+  stage.backdrop(() => stage.shape({ x: 0, y: 6.9, width: 40, height: 10, color: 0x1f5a3a, ink: 0.1, label: -7 }));
+}
+
 function paintBanishment(stage: Stage, sentence: Sentence): void {
   const [kick, vanish] = [0.45, 1.85];
   const { time } = stage;
@@ -68,10 +77,7 @@ function paintBanishment(stage: Stage, sentence: Sentence): void {
   const chase = arc(share(time, kick, vanish + 0.6), 0.5);
   stage.look(chase, -chase * 0.5, 1.02 + chase * 0.1);
   stage.shake(time > kick ? 0.28 * (1 - share(time, kick, kick + 0.4)) : 0);
-  paintNight(stage);
-  for (const x of [-7.6, 0.4, 2, 3.7, 5.2, 7]) stage.act(Role.Tree, { x, y: 1.5, size: 1.1 + Math.abs(x % 1) * 0.6 });
-  paintManor(stage, kick);
-  stage.shape({ x: 0, y: 6.9, width: 40, height: 10, color: 0x1f5a3a, ink: 0.1, label: -7 });
+  paintGrounds(stage, kick);
   if (banished !== null) paintExile(stage, banished, kick, vanish);
   paintSmoke(stage, HOME_X + 0.4, 1.5, time - kick, 1.6);
   const mood = time < vanish || !isGuilty ? Mood.Shocked : Mood.Happy;

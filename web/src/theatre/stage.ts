@@ -6,12 +6,14 @@ const NEAREST_VIEW = 4;
 const SHORTEST_BAR = 5.6;
 const FEET = 0.6;
 const PLAIN = -1;
+const HUSHED_COLOR = 0.4;
+const HUSHED_LIGHT = 0.62;
 
 export const Role = {
   Visitor: 0,
   Fallen: 1,
   Spectre: 2,
-  Knife: 3,
+  Mallet: 3,
   Piano: 4,
   Bell: 5,
   Broom: 6,
@@ -59,6 +61,7 @@ export interface Pose {
   pace?: number;
   vigour?: number;
   hop?: number;
+  half?: -1 | 1;
 }
 
 export class Stage {
@@ -70,6 +73,7 @@ export class Stage {
   private floats = new Float32Array(FLOATS_PER_STROKE * 1024);
   private length = 0;
   private aspect = 1;
+  private isBackdrop = false;
 
   constructor(manor: Manor) {
     this.manor = manor;
@@ -97,9 +101,18 @@ export class Stage {
     return Math.max(NEAREST_VIEW, NEAREST_VIEW / this.aspect) / this.zoom;
   }
 
-  shape({ x, y, width, height, color, round = 0, turn = 0, ink = 0, alpha = 1, label = PLAIN }: Shape): void {
-    const [red, green, blue] = [color >> 16, (color >> 8) & 255, color & 255].map((part) => part / 255);
-    this.push([x, y, width, height, red ?? 0, green ?? 0, blue ?? 0, alpha, round, label, turn, ink]);
+  backdrop(paint: () => void): void {
+    this.isBackdrop = true;
+    paint();
+    this.isBackdrop = false;
+  }
+
+  shape(shape: Shape): void {
+    this.push(strokeOf(shape));
+  }
+
+  attach(shape: Shape, pose: Pose): void {
+    this.push(placed(strokeOf(shape), pose, FEET));
   }
 
   disc(x: number, y: number, size: number, color: number, ink = 0): void {
@@ -111,7 +124,8 @@ export class Stage {
     const strokes = this.manor.act(role, seat, mood, [gazeX, gazeY, pace, vigour, hop, this.time + seat]);
     const foot = role <= Role.Spectre ? FEET : 0;
     for (let start = 0; start < strokes.length; start += FLOATS_PER_STROKE) {
-      this.push(placed([...strokes.subarray(start, start + FLOATS_PER_STROKE)], pose, foot));
+      const stroke = [...strokes.subarray(start, start + FLOATS_PER_STROKE)];
+      if (!pose.half || halve(stroke, pose.half)) this.push(placed(stroke, pose, foot));
     }
   }
 
@@ -129,6 +143,7 @@ export class Stage {
   }
 
   private push(stroke: number[]): void {
+    if (this.isBackdrop) hush(stroke);
     if (this.length + stroke.length > this.floats.length) {
       const larger = new Float32Array(this.floats.length * 2);
       larger.set(this.floats);
@@ -137,6 +152,31 @@ export class Stage {
     this.floats.set(stroke, this.length);
     this.length += stroke.length;
   }
+}
+
+function strokeOf(shape: Shape): number[] {
+  const { x, y, width, height, color, round = 0, turn = 0, ink = 0, alpha = 1, label = PLAIN } = shape;
+  const [red = 0, green = 0, blue = 0] = [color >> 16, (color >> 8) & 255, color & 255].map((part) => part / 255);
+  return [x, y, width, height, red, green, blue, alpha, round, label, turn, ink];
+}
+
+function hush(stroke: number[]): void {
+  const [red = 0, green = 0, blue = 0] = stroke.slice(4, 7);
+  const light = red * 0.3 + green * 0.6 + blue * 0.1;
+  stroke.splice(4, 3, ...[red, green, blue].map((part) => (light + (part - light) * HUSHED_COLOR) * HUSHED_LIGHT));
+}
+
+function halve(stroke: number[], side: -1 | 1): boolean {
+  const [x = 0, , width = 0] = stroke;
+  const [turn = 0, round = 0] = [stroke[10], stroke[8]];
+  if (Math.abs(turn) > 0.01) return x * side > 0;
+  const near = Math.max(x * side - width / 2, 0);
+  const far = x * side + width / 2;
+  if (far - near < 0.01) return false;
+  stroke[0] = ((near + far) / 2) * side;
+  stroke[2] = far - near;
+  stroke[8] = Math.min(round, (far - near) / 2);
+  return true;
 }
 
 function placed(stroke: number[], pose: Pose, foot: number): number[] {
