@@ -1,19 +1,25 @@
 import { Farewell } from "../../shared/farewells.ts";
-import { element, type Section } from "./dom.ts";
+import { type Child, element, type Section } from "./dom.ts";
 import { forgetRoom, guestName, rememberRoom } from "./guest-book.ts";
+import { invitation } from "./inviting.ts";
 import type { Manor } from "./manor.ts";
 import { showNotice } from "./menu.ts";
-import { RoomLine } from "./room-line.ts";
+import { type Line, type LineListeners, RoomLine } from "./room-line.ts";
 
 export interface Party {
-  link: string;
+  invitation: () => Child;
   leave: () => void;
   introduce: () => void;
 }
 
-export function partyFor(room: string, line: RoomLine): Party {
+export interface Company {
+  line: Line;
+  party: Party;
+}
+
+export function partyFor(line: Line, invite: Party["invitation"]): Party {
   return {
-    link: `${location.origin}/${room}`,
+    invitation: invite,
     introduce: () => line.send(guestName()),
     leave: () => {
       forgetRoom();
@@ -32,16 +38,16 @@ function explainFarewell(overlay: HTMLElement, farewell: number): void {
   showNotice(overlay, "Open elsewhere", "Play here", location.href);
 }
 
-export function enterRoom(room: string, manor: Manor, overlay: HTMLElement, banner: Section): Promise<RoomLine> {
-  history.replaceState(null, "", `/${room}`);
+export type Dial = (listeners: LineListeners) => Line;
+
+export function settleIn(manor: Manor, overlay: HTMLElement, banner: Section, dial: Dial): Promise<Line> {
   manor.visit();
   const sayConnecting = (isConnecting: boolean): void =>
     banner.show(isConnecting, () => (isConnecting ? [element("i", "spinner")] : []));
   let notice: HTMLElement | null = null;
   return new Promise((resolve) => {
-    const line = new RoomLine(room, {
+    const line = dial({
       arrive: () => {
-        rememberRoom(room);
         notice?.remove();
         notice = null;
         manor.rejoin();
@@ -60,4 +66,11 @@ export function enterRoom(room: string, manor: Manor, overlay: HTMLElement, bann
       end: (farewell) => explainFarewell(overlay, farewell),
     });
   });
+}
+
+export async function enterRoom(room: string, settle: (dial: Dial) => Promise<Line>): Promise<Company> {
+  history.replaceState(null, "", `/${room}`);
+  const line = await settle((listeners) => new RoomLine(room, listeners));
+  rememberRoom(room);
+  return { line, party: partyFor(line, () => invitation(`${location.origin}/${room}`)) };
 }

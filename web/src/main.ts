@@ -7,10 +7,11 @@ import { Manor } from "./manor.ts";
 import { findInvitation, showNotice, type Invitation } from "./menu.ts";
 import { refreshWhenRested } from "./refreshing.ts";
 import { Renderer } from "./renderer.ts";
-import { enterRoom, partyFor } from "./visiting.ts";
+import { type Company, type Dial, enterRoom, partyFor, settleIn } from "./visiting.ts";
 import { forbidZooming } from "./zooming.ts";
 
 declare const SOUND_FILE: string;
+declare const DOOR_FILE: string;
 
 const LARGEST_SEED = 2 ** 31;
 
@@ -28,22 +29,28 @@ function prepareTable(invitation: Invitation, manor: Manor): null {
   return null;
 }
 
+async function findCompany(invitation: Invitation, manor: Manor, root: HTMLElement): Promise<Company | null> {
+  const banner = new Section(root, "banner");
+  const settle = (dial: Dial): ReturnType<typeof settleIn> => settleIn(manor, root, banner, dial);
+  if (invitation.kind === "together") return enterRoom(invitation.room, settle);
+  if (invitation.kind !== "nearby") return prepareTable(invitation, manor);
+  const door = (await import(DOOR_FILE)) as typeof import("./nearby/door.ts");
+  const nearby = await door.openNearby(root, settle);
+  return { line: nearby.line, party: partyFor(nearby.line, nearby.invitation) };
+}
+
 async function openManor(overlay: HTMLElement): Promise<void> {
   const loading = Manor.load(fetchGame());
-  const banner = new Section(overlay, "banner");
   const invitation = await findInvitation(new URL(location.href), overlay);
-  const room = invitation.kind === "together" ? invitation.room : null;
   const manor = await loading;
-  const line = room ? await enterRoom(room, manor, overlay, banner) : prepareTable(invitation, manor);
+  const company = await findCompany(invitation, manor, overlay);
   const canvas = requireElement("house", HTMLCanvasElement);
   const controls = new Controls(canvas, manor);
-  const hud = new HudView(overlay, room && line ? partyFor(room, line) : null, (deed, choice) =>
-    controls.perform(deed, choice),
-  );
+  const hud = new HudView(overlay, company?.party ?? null, (deed, choice) => controls.perform(deed, choice));
   const renderer = new Renderer(canvas, manor.labels(), () => manor.backdrop());
   document.documentElement.style.setProperty("--pictures", `url(${renderer.drawPictures(manor.pictures())})`);
   canvas.addEventListener("webglcontextlost", refreshWhenRested);
-  playEvening({ manor, renderer, controls, hud, line });
+  playEvening({ manor, renderer, controls, hud, line: company?.line ?? null });
   strikeUpBand(manor, renderer, overlay).catch(console.warn);
 }
 

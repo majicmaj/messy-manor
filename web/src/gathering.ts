@@ -2,7 +2,6 @@ import { element, type Child } from "./dom.ts";
 import { guestName } from "./guest-book.ts";
 import { hasWon, type Hud, type HudPerson, type Screen } from "./hud-model.ts";
 import { leaveButton, type Perform } from "./hud-sections.ts";
-import { invitation } from "./inviting.ts";
 import { Deed } from "./deeds.ts";
 import { MOST_PEOPLE, partyRow } from "./party-row.ts";
 import { Picture, picture, pictureButton } from "./pictures.ts";
@@ -42,7 +41,7 @@ function titleOf(gathering: Gathering): Child {
 }
 
 function inviteFriends(screen: Screen, party: Party | null): Child {
-  return party && screen === "lobby" ? invitation(party.link) : null;
+  return party && screen === "lobby" ? party.invitation() : null;
 }
 
 function newsRow({ headline, news }: Gathering): Child {

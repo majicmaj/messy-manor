@@ -1,4 +1,4 @@
-import type { RoomLine } from "./room-line.ts";
+import type { Line } from "./room-line.ts";
 import type { Controls } from "./controls.ts";
 import type { HudView } from "./hud.ts";
 import type { Manor } from "./manor.ts";
@@ -12,7 +12,7 @@ export interface EveningParts {
   renderer: Renderer;
   controls: Controls;
   hud: HudView;
-  line: RoomLine | null;
+  line: Line | null;
 }
 
 export function playEvening(parts: EveningParts): void {

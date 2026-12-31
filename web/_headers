@@ -8,6 +8,12 @@
 /band-*
   Cache-Control: public, max-age=31536000, immutable
 
+/door-*
+  Cache-Control: public, max-age=31536000, immutable
+
+/room-*
+  Cache-Control: public, max-age=31536000, immutable
+
 /messy-manor
   Content-Disposition: attachment; filename="messy-manor.html"
 

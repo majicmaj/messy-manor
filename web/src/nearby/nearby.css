@@ -1,0 +1,64 @@
+.porch {
+  z-index: 4;
+  justify-items: center;
+}
+
+.porch .leave {
+  position: absolute;
+  top: var(--space);
+  left: var(--space);
+  z-index: 1;
+}
+
+.frame,
+.glass {
+  overflow: hidden;
+  border: 4px solid var(--ink);
+  border-radius: 14px;
+  background: var(--ink);
+}
+
+.frame {
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.plaque {
+  display: block;
+  width: 100%;
+  background: #fff;
+}
+
+.eye {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.glass {
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.porch[data-pose="searching"] .frame,
+.glass:empty {
+  display: none;
+}
+
+.porch[data-pose="showing"] .glass {
+  width: 34%;
+}
+
+.cheering .frame {
+  border-color: #5cc83c;
+  box-shadow: 0 0 0 6px #5cc83c;
+}
+
+.doorbell {
+  position: absolute;
+  right: var(--edge);
+  bottom: calc(50% - 30px);
+  z-index: 2;
+  pointer-events: auto;
+}

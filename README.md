@@ -8,7 +8,8 @@ The rules, bots and drawing are written in [Blood](https://blood-lang.org) 0.0.2
 
 ## Play without a server
 
-- **On a phone or computer that has opened the site once,** it opens again with no connection. Solo works, sounds and all. Hosting and joining need a connection.
+- **On a phone or computer that has opened the site once,** it opens again with no connection. Solo works, sounds and all. **Host** and codes need a connection, and **Nearby** does not.
+- **With friends on a hotspot or any Wi-Fi, no internet needed:** everybody opens the site once while online. Later, one phone shares its hotspot and the others join it. The host taps **Nearby**, **Host**, then the envelope, which shows a code. Each friend taps **Nearby**, **Join** and points their camera at it. Their phone answers with a code of its own, and the host points their camera at that. Then the next friend scans the new code. The host keeps the game open on their phone, because it runs the evening. If somebody drops out, an envelope appears so the host can let them back in to the same seat.
 - **From one file:** download https://messymanor.hobbyhood.app/messy-manor and open it in a browser on a computer. It holds the whole game and never touches the network. `pnpm build` writes it to `dist/site/messy-manor.html`.
 
 ## Play
@@ -117,22 +118,22 @@ The same scenes serve the browser, the terminal, the screenshots and the tests.
 
 ## Layout
 
-| Folder           | Contents                                                                     |
-| ---------------- | ---------------------------------------------------------------------------- |
-| `game/house`     | Floor plans, rooms, walking, line of sight, routes                           |
-| `game/mystery`   | Chores, murder, sabotage, meetings, winning, and what each player may see    |
-| `game/table`     | Seats, orders, reports, bots, scenes                                         |
-| `game/easel`     | Strokes, colours and canvases                                                |
-| `game/pastimes`  | The mini-games: rules, layouts and shapes                                    |
-| `game/parlour`   | Prediction, drawing, the map, the notebook, heads-up text                    |
-| `apps/room`      | The WebAssembly module that hosts one room                                   |
-| `offline`        | The service worker that keeps the last edition for play without a connection |
-| `host`           | The Cloudflare Worker, with one Durable Object for each room                 |
-| `shared`         | What the page and the host agree on                                          |
-| `apps/browser`   | The WebAssembly module that the page loads                                   |
-| `apps/stage`     | The terminal stage                                                           |
-| `web`            | Page, input, WebGL and styles                                                |
-| `tools`, `tests` | Build, checks and browser tests                                              |
+| Folder           | Contents                                                                                        |
+| ---------------- | ----------------------------------------------------------------------------------------------- |
+| `game/house`     | Floor plans, rooms, walking, line of sight, routes                                              |
+| `game/mystery`   | Chores, murder, sabotage, meetings, winning, and what each player may see                       |
+| `game/table`     | Seats, orders, reports, bots, scenes                                                            |
+| `game/easel`     | Strokes, colours and canvases                                                                   |
+| `game/pastimes`  | The mini-games: rules, layouts and shapes                                                       |
+| `game/parlour`   | Prediction, drawing, the map, the notebook, heads-up text                                       |
+| `apps/room`      | The WebAssembly module that hosts one room                                                      |
+| `offline`        | The service worker that keeps the last edition for play without a connection                    |
+| `host`           | The Cloudflare Worker, with one Durable Object for each room                                    |
+| `shared`         | What the page and the host agree on, and the round table that both a server and a phone can run |
+| `apps/browser`   | The WebAssembly module that the page loads                                                      |
+| `apps/stage`     | The terminal stage                                                                              |
+| `web`            | Page, input, WebGL and styles                                                                   |
+| `tools`, `tests` | Build, checks and browser tests                                                                 |
 
 Packages under `game` hold no capabilities, so they cannot reach the network, files or clock. The check enforces this.
 

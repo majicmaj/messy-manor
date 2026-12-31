@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { RoomTable } from "../host/src/room-table.ts";
+import { RoomTable } from "../shared/room-table.ts";
 import { openBrowser, openPage, openServer } from "./stagehand.mjs";
 import { projectRoot } from "./toolchain.mjs";
 

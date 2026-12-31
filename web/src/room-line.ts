@@ -19,7 +19,12 @@ export interface LineListeners {
   end(farewell: number): void;
 }
 
-export class RoomLine {
+export interface Line {
+  readonly isLive: boolean;
+  send(message: Uint8Array<ArrayBuffer> | string): void;
+}
+
+export class RoomLine implements Line {
   isLive = false;
   private readonly address: string;
   private readonly listeners: LineListeners;

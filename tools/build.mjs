@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
-import { buildKeeper, buildSingleFile } from "./offline.mjs";
+import { buildDoor, buildKeeper, buildSingleFile } from "./offline.mjs";
 import { buildBand, buildSounds } from "./sounds.mjs";
 import { squeezedShaders } from "./squeezing.mjs";
 import { projectRoot, runAside } from "./toolchain.mjs";
@@ -72,10 +72,12 @@ export async function buildEverything() {
   for (const folder of [siteFolder, hostFolder]) mkdirSync(folder, { recursive: true });
   const [game, room] = await buildModules(join(outputFolder, "manor.wasm"), join(hostFolder, "room.wasm"));
   const gameFile = `/manor-${digest(game)}.wasm`;
-  const names = { EDITION: digest(game, room), GAME_FILE: gameFile, SOUND_FILE: await buildBand(siteFolder) };
+  const EDITION = digest(game, room);
+  const [SOUND_FILE, doors] = await Promise.all([buildBand(siteFolder), buildDoor(siteFolder, room, EDITION)]);
+  const names = { EDITION, GAME_FILE: gameFile, SOUND_FILE, ...doors };
   const define = Object.fromEntries(Object.entries(names).map(([name, value]) => [name, JSON.stringify(value)]));
   const page = await composePage(
-    await bundleScript("web/src/main.ts", { target: "safari16", define, external: ["/band-*"] }),
+    await bundleScript("web/src/main.ts", { target: "safari16", define, external: ["/band-*", "/door-*"] }),
     gameFile,
   );
   const external = ["cloudflare:workers", "./room.wasm"];

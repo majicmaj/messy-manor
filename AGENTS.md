@@ -18,6 +18,7 @@
 - Write no comments. Rename or split until the code explains itself.
 - Never raise a limit in `tools/quality/limits.mjs` to make a change pass.
 - Solo must work with no server: offline after one visit, and from `messy-manor.html` opened from disk. Nothing in it may need the network. `tools/offline.mjs` builds both and `tests/offline.mjs` plays them.
+- Nearby play joins phones directly with WebRTC and no server of any kind. Pairing travels in two QR codes, packed by `web/src/nearby/greeting.ts`: keep them small enough to scan. `shared/round-table.ts` seats people for both the Cloudflare room and a hosting phone, so never add anything server-only to it. The camera must be open before a connection is made, or iPhones hide their address. `tests/nearby.mjs` plays an evening after the site has been shut down.
 - Put rules in `game`. Keep `web` to input, WebGL and DOM.
 - Give players only what `Match.view_for` returns. Bots read the same view.
 - Keep positions in whole numbers so every machine agrees.
