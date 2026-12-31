@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
+import { buildKeeper, buildSingleFile } from "./offline.mjs";
 import { buildBand, buildSounds } from "./sounds.mjs";
 import { squeezedShaders } from "./squeezing.mjs";
 import { projectRoot, runAside } from "./toolchain.mjs";
@@ -84,7 +85,11 @@ export async function buildEverything() {
   writeFileSync(join(hostFolder, "worker.js"), host);
   copyFileSync(join(projectRoot, "web/_headers"), join(siteFolder, "_headers"));
   weigh(page, game);
-  await buildSounds(siteFolder);
+  await Promise.all([
+    buildSounds(siteFolder),
+    buildKeeper(siteFolder, page, names),
+    buildSingleFile(siteFolder, game, composePage),
+  ]);
 }
 
 if (import.meta.main) await buildEverything();

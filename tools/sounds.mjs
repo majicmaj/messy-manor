@@ -8,13 +8,13 @@ import { projectRoot } from "./toolchain.mjs";
 
 const recordings = join(projectRoot, "web/foley");
 
-function foleyFolder() {
+export function foleyFolder() {
   const hash = createHash("sha256");
   for (const name of readdirSync(recordings).toSorted()) hash.update(readFileSync(join(recordings, name)));
   return "foley-" + hash.digest("hex").slice(0, 12);
 }
 
-const minifiedStyles = {
+export const minifiedStyles = {
   name: "minified-styles",
   setup(bundler) {
     bundler.onLoad({ filter: /\.css$/ }, async ({ path }) => {
@@ -32,12 +32,23 @@ async function bundle(entry, folder) {
     format: "esm",
     minify: true,
     target: "safari16",
-    define: { FOLEY_FOLDER: JSON.stringify(folder) },
+    define: { FOLEY_FOLDER: JSON.stringify(folder), TAPES: "{}" },
     write: false,
     plugins: [minifiedStyles],
   });
   return result.outputFiles[0].text.trim();
 }
+
+export const playedTakes = () => readdirSync(recordings).filter((name) => name.endsWith("-a.mp3"));
+
+export const tapes = () =>
+  Object.fromEntries(
+    playedTakes().map((name) => [
+      name,
+      `data:audio/mpeg;base64,${readFileSync(join(recordings, name)).toString("base64")}`,
+    ]),
+  );
+
 const read = (name) => readFileSync(join(projectRoot, "web", name), "utf8");
 
 export async function buildBand(siteFolder) {

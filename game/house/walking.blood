@@ -2,6 +2,7 @@ namespace house
 
 pub const BODY_RADIUS: i32 = 80
 pub const STRIDE: i32 = 41
+pub const DRIFT_PERCENT: i32 = 125
 pub const FULL_PUSH: i32 = 100
 
 @derive(Copy, Eq, Show, bind.Pack)
@@ -35,7 +36,8 @@ pub fn House.walk(house: House, from: Point, push: Push) -> Point {
 }
 
 pub fn House.drift(house: House, from: Point, push: Push) -> Point {
-    let there = from.moved(push.stride().x, push.stride().y)
+    let stride = push.stride()
+    let there = from.moved(stride.x * DRIFT_PERCENT / 100, stride.y * DRIFT_PERCENT / 100)
     Point {
         x: std.num.clamp(there.x, BODY_RADIUS, house.columns.to_i32() * TILE - BODY_RADIUS),
         y: std.num.clamp(there.y, BODY_RADIUS, house.rows.to_i32() * TILE - BODY_RADIUS),

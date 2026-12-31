@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { loseYourLife, readTheVerdict, winAndPlayAgain } from "./drama.mjs";
 import { fillTheHouse, outlastAnOldRoom } from "./crowd.mjs";
 import { hearTheHouse } from "./listening.mjs";
+import { playFromDisk, playWithoutALine } from "./offline.mjs";
 import { openBrowser, openPage, openServer } from "../tools/stagehand.mjs";
 
 const viewport = { width: 700, height: 500 };
@@ -181,9 +182,10 @@ try {
     playTogether,
     fillTheHouse,
     outlastAnOldRoom,
+    playWithoutALine,
   ];
   await Promise.all(evenings.map((play) => play(browser, server.address)));
-  server = await surviveARestart(browser, server);
+  [server] = await Promise.all([surviveARestart(browser, server), playFromDisk(browser)]);
   console.log("played alone, mended the fuse, shared a link, dropped out, came back and survived a restart");
 } finally {
   await browser.close();

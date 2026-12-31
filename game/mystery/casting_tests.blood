@@ -4,7 +4,7 @@ test "chores are spread so that few guests share one" {
     for people in house.FEWEST_PEOPLE..=house.MOST_PEOPLE {
         let game = Match.gather(5, people)
         game.begin()
-        let shares = [game.holders_of(errand) for errand in errands_in(game.house)]
+        let shares = [game.holders_of(errand) for errand in errands_in(game.house) if !errand.covers_ground()]
         let most: u32 = 0
         let least = people
         for share in shares {
@@ -12,6 +12,18 @@ test "chores are spread so that few guests share one" {
             least = std.num.min(least, share)
         }
         assert most - least <= 2
+    }
+}
+
+test "one guest mows, one vacuums, and everybody has a full list" {
+    for people in house.FEWEST_PEOPLE..=house.MOST_PEOPLE {
+        for seed in 1..6u64 {
+            let game = Match.gather(seed, people)
+            game.begin()
+            assert game.shares_out_the_ground()
+            let wanted = rules_for(game.people.len()).chores
+            assert [person.at for person in game.people if person.chores.len() != wanted].is_empty()
+        }
     }
 }
 
@@ -37,6 +49,13 @@ priv fn Match.holders_of(game: Match, errand: Errand) -> u32 {
 priv fn are_all_different(chores: Vec<Chore>) -> bool {
     for chore in chores {
         if [other for other in chores if other.errand == chore.errand].len() > 1 { return false }
+    }
+    true
+}
+
+priv fn Match.shares_out_the_ground(game: Match) -> bool {
+    for errand in errands_in(game.house) {
+        if errand.covers_ground() && game.holders_of(errand) != 1 { return false }
     }
     true
 }

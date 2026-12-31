@@ -1,12 +1,14 @@
 import { button, element } from "./dom.ts";
 import { inventRoomCode, roomExpectingYou, tidyRoomCode } from "./guest-book.ts";
 import { nameInput } from "./name-input.ts";
+import { isFromDisk } from "./whereabouts.ts";
 
 export type Invitation = { kind: "alone" } | { kind: "together"; room: string } | { kind: "scene"; name: string };
 
 export async function findInvitation(address: URL, root: HTMLElement): Promise<Invitation> {
   const scene = address.searchParams.get("scene");
   if (scene) return { kind: "scene", name: scene };
+  if (isFromDisk) return askForInvitation(root);
   const room = tidyRoomCode(address.pathname) || (await roomExpectingYou().catch(() => null));
   return room ? { kind: "together", room } : askForInvitation(root);
 }
@@ -17,14 +19,18 @@ function askForInvitation(root: HTMLElement): Promise<Invitation> {
       menu.remove();
       resolve(invitation);
     };
+    const host = button("Host", "primary", navigator.onLine, () =>
+      choose({ kind: "together", room: inventRoomCode() }),
+    );
+    addEventListener("online", () => (host.disabled = false));
     const menu = element(
       "main",
       "menu card",
       element("h1", "", "Messy Manor"),
       nameInput(),
-      button("Host", "primary", true, () => choose({ kind: "together", room: inventRoomCode() })),
-      button("Solo", "", true, () => choose({ kind: "alone" })),
-      joinForm((room) => choose({ kind: "together", room })),
+      isFromDisk ? null : host,
+      button("Solo", isFromDisk ? "primary" : "", true, () => choose({ kind: "alone" })),
+      isFromDisk ? null : joinForm((room) => choose({ kind: "together", room })),
     );
     root.append(menu);
   });

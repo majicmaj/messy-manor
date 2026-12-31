@@ -56,5 +56,5 @@ forbidZooming();
 const overlay = requireElement("overlay", HTMLDivElement);
 openManor(overlay).catch((problem: unknown) => {
   console.error(problem);
-  showNotice(overlay, "Manor closed", "Retry", "/");
+  showNotice(overlay, "Manor closed", "Retry", location.href);
 });

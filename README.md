@@ -6,6 +6,11 @@ A social deduction game for 4 to 12 people in a cluttered manor house. The guest
 
 The rules, bots and drawing are written in [Blood](https://blood-lang.org) 0.0.22 and run as WebAssembly in the browser and on Cloudflare. The page and the room host are thin TypeScript shells.
 
+## Play without a server
+
+- **On a phone or computer that has opened the site once,** it opens again with no connection. Solo works, sounds and all. Hosting and joining need a connection.
+- **From one file:** download https://messymanor.hobbyhood.app/messy-manor and open it in a browser on a computer. It holds the whole game and never touches the network. `pnpm build` writes it to `dist/site/messy-manor.html`.
+
 ## Play
 
 - **Host a game with friends** gives you a link, such as `messymanor.hobbyhood.app/ABCD`. Up to 12 people can join, and the lobby shows every free place. Friends who open the link join straight away. If an evening is underway and no bot can give up a seat, they wait at the door and come in when it ends.
@@ -62,13 +67,13 @@ On Linux, install Clang 19 or later with lld, then set `BLOOD_CC` and `BLOOD_WAS
 - **Cut lights** shrinks what the guests can see until somebody mends the fuse box.
 - **A kitchen fire** spreads to the Foyer after 30 seconds. After 30 more it is over. Somebody must beat out each fire.
 - **Loose panels** form one loop through the house. A murderer behind a panel is hidden but cannot strike.
-- **Chores are shared out** so that few guests hold the same one and nobody starts on the same one, which splits the party up.
+- **Chores are shared out** so that one guest mows, one vacuums, few guests hold any other chore together and nobody starts on the same one, which splits the party up.
 - **The house grows** one wing at a time from 4 guests to 12, always on the same floor plan, with long corridors, blind alleys and rooms with a single door.
 - **Murderous bots** work through a chore list of their own and spend as long on each chore as a guest would. Their chores never fill the bar.
 - **A murder** plays a two-second scene for the victim, who learns who did it. Anybody who sees it gets a burst and a flying hat. Nobody else is told.
 - **Votes** take one tap and can be changed until the meeting closes, four seconds after the last person votes.
 - **Meetings** show where and when you last saw each person. Only your own sightings appear. Once voting ends, everyone sees who voted for whom.
-- **Ghosts** see everything, including who holds the mallet, and drift through walls. Only other ghosts can see them. They finish their chores, mend the fuse and beat out fires. They can also work doors and lamps, even from inside a wall, to get in the way of a murderer, but must rest 6 seconds after each. They cannot ring the bell. Their **wail** scares everybody nearby, murderers too: for two and a half seconds the living drop what they are doing and run away half as fast again as they can walk. A ghost can wail once in twice the time a murderer waits between kills.
+- **Ghosts** see everything, including who holds the mallet, and drift through walls a quarter faster than anyone walks. Only other ghosts can see them. They finish their chores, mend the fuse and beat out fires. They can also work doors and lamps, even from inside a wall, to get in the way of a murderer, but must rest 6 seconds after each. They cannot ring the bell. Their **wail** scares everybody nearby, murderers too: for two and a half seconds the living drop what they are doing and run away half as fast again as they can walk. A ghost can wail once in twice the time a murderer waits between kills.
 - **The lawn** runs along the back of the house, with doors from the bottom row of rooms. It is open, so people can see you from afar.
 - **The house grows with the party,** from 6 rooms to 14, so everyone has about the same space. Each size always gets the same plan.
 
@@ -112,21 +117,22 @@ The same scenes serve the browser, the terminal, the screenshots and the tests.
 
 ## Layout
 
-| Folder           | Contents                                                                  |
-| ---------------- | ------------------------------------------------------------------------- |
-| `game/house`     | Floor plans, rooms, walking, line of sight, routes                        |
-| `game/mystery`   | Chores, murder, sabotage, meetings, winning, and what each player may see |
-| `game/table`     | Seats, orders, reports, bots, scenes                                      |
-| `game/easel`     | Strokes, colours and canvases                                             |
-| `game/pastimes`  | The mini-games: rules, layouts and shapes                                 |
-| `game/parlour`   | Prediction, drawing, the map, the notebook, heads-up text                 |
-| `apps/room`      | The WebAssembly module that hosts one room                                |
-| `host`           | The Cloudflare Worker, with one Durable Object for each room              |
-| `shared`         | What the page and the host agree on                                       |
-| `apps/browser`   | The WebAssembly module that the page loads                                |
-| `apps/stage`     | The terminal stage                                                        |
-| `web`            | Page, input, WebGL and styles                                             |
-| `tools`, `tests` | Build, checks and browser tests                                           |
+| Folder           | Contents                                                                     |
+| ---------------- | ---------------------------------------------------------------------------- |
+| `game/house`     | Floor plans, rooms, walking, line of sight, routes                           |
+| `game/mystery`   | Chores, murder, sabotage, meetings, winning, and what each player may see    |
+| `game/table`     | Seats, orders, reports, bots, scenes                                         |
+| `game/easel`     | Strokes, colours and canvases                                                |
+| `game/pastimes`  | The mini-games: rules, layouts and shapes                                    |
+| `game/parlour`   | Prediction, drawing, the map, the notebook, heads-up text                    |
+| `apps/room`      | The WebAssembly module that hosts one room                                   |
+| `offline`        | The service worker that keeps the last edition for play without a connection |
+| `host`           | The Cloudflare Worker, with one Durable Object for each room                 |
+| `shared`         | What the page and the host agree on                                          |
+| `apps/browser`   | The WebAssembly module that the page loads                                   |
+| `apps/stage`     | The terminal stage                                                           |
+| `web`            | Page, input, WebGL and styles                                                |
+| `tools`, `tests` | Build, checks and browser tests                                              |
 
 Packages under `game` hold no capabilities, so they cannot reach the network, files or clock. The check enforces this.
 

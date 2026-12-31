@@ -75,4 +75,6 @@ priv fn Errand.step_index(errand: Errand, step: u32) -> u32 {
 
 pub fn Errand.fixture(errand: Errand, step: u32) -> house.Fixture { STEPS[errand.step_index(step)].fixture }
 
+pub fn Errand.covers_ground(errand: Errand) -> bool { errand.fixture(0).has_trail() }
+
 pub fn Errand.seconds(errand: Errand, step: u32) -> u32 { STEPS[errand.step_index(step)].seconds }

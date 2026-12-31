@@ -8,21 +8,21 @@ pub fn Match.share_out_chores(mut game: Match) {
     for _ in 0..rounds {
         let first = game.random.below(deck.len())
         for seat in 0..game.people.len() {
-            let card = game.people[seat].rarest_card(deck, shares, first + seat)
+            let .Some(card) = game.people[seat].rarest_card(deck, shares, first + seat) else { continue }
             shares[card] += 1
             game.people[seat].chores.push(Chore { errand: deck[card] })
         }
     }
 }
 
-priv fn Person.rarest_card(person: Person, deck: Vec<Errand>, shares: Vec<u64>, first: u64) -> u64 {
+priv fn Person.rarest_card(person: Person, deck: Vec<Errand>, shares: Vec<u64>, first: u64) -> Option<u64> {
     let rarest: Option<u64> = .None
     for offset in 0..deck.len() {
         let card = (first + offset) % deck.len()
-        if person.has_errand(deck[card]) { continue }
+        if person.has_errand(deck[card]) || (deck[card].covers_ground() && shares[card] > 0) { continue }
         if shares[card] < shares[rarest ?? card] || rarest is .None { rarest = .Some(card) }
     }
-    rarest ?? 0
+    rarest
 }
 
 pub fn Person.has_errand(person: Person, errand: Errand) -> bool {

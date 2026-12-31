@@ -10,6 +10,7 @@ const steps = {
     run("node_modules/.bin/oxlint", ".");
     run("node_modules/.bin/tsc", "-p", ".");
     run("node_modules/.bin/tsc", "-p", "host");
+    run("node_modules/.bin/tsc", "-p", "offline");
     run("node", "--test", ...["quality", "sounds", "hearing", "theatre"].map((name) => `tests/${name}.test.mjs`));
   },
   rules: () => {

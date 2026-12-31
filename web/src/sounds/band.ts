@@ -7,6 +7,7 @@ import { cues, type Cue } from "./catalog.ts";
 import { cuesBetween, loopsDuring, noteSpeed, stepCue, type Moment } from "./hearing.ts";
 import { SoundBox, type Stop } from "./index.ts";
 import { MuteButton } from "./mute.ts";
+import { isFromDisk } from "../whereabouts.ts";
 
 const strideTiles = 2;
 const leapTiles = 1;
@@ -105,4 +106,5 @@ class Band {
 
 export function playAlong(manor: Manor, renderer: Renderer, overlay: HTMLElement): void {
   requestAnimationFrame(new Band(manor, renderer, overlay).listen);
+  if (!isFromDisk && "serviceWorker" in navigator) navigator.serviceWorker.register("/keeper.js").catch(console.warn);
 }

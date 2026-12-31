@@ -17,6 +17,7 @@
 - Set every mini-game in its room, behind a veil that keeps it dull. Its backdrop and props are rows in `game/pastimes/settings.blood`. Finished things sparkle and stay in sight for a moment before the board closes.
 - Write no comments. Rename or split until the code explains itself.
 - Never raise a limit in `tools/quality/limits.mjs` to make a change pass.
+- Solo must work with no server: offline after one visit, and from `messy-manor.html` opened from disk. Nothing in it may need the network. `tools/offline.mjs` builds both and `tests/offline.mjs` plays them.
 - Put rules in `game`. Keep `web` to input, WebGL and DOM.
 - Give players only what `Match.view_for` returns. Bots read the same view.
 - Keep positions in whole numbers so every machine agrees.
