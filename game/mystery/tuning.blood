@@ -14,8 +14,8 @@ pub struct PartyRules {
 pub const PARTY_RULES: [PartyRules; 9] = [
     PartyRules { people: 4, murderers: 1, chores: 7, strike_seconds: 115 },
     PartyRules { people: 5, murderers: 1, chores: 9, strike_seconds: 74 },
-    PartyRules { people: 6, murderers: 1, chores: 10, strike_seconds: 58 },
-    PartyRules { people: 7, murderers: 1, chores: 11, strike_seconds: 46 },
+    PartyRules { people: 6, murderers: 1, chores: 10, strike_seconds: 54 },
+    PartyRules { people: 7, murderers: 1, chores: 11, strike_seconds: 44 },
     PartyRules { people: 8, murderers: 1, chores: 12, strike_seconds: 37 },
     PartyRules { people: 9, murderers: 1, chores: 12, strike_seconds: 29 },
     PartyRules { people: 10, murderers: 2, chores: 10, strike_seconds: 66 },
