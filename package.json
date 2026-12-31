@@ -15,7 +15,8 @@
     "test:play": "node tests/play.mjs",
     "stage": "node tools/stage.mjs",
     "measure": "node tools/measure.mjs",
-    "shoot": "node tools/shoot.mjs"
+    "shoot": "node tools/shoot.mjs",
+    "film": "node tools/film.mjs"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261217.1",

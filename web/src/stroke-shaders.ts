@@ -147,6 +147,7 @@ void main() {
   vec4 drawn = label >= 0.0 ? lettering() : label < -9.5 ? flames() : label < -8.5 ? softLight() : inkedShape();
   float lamp = mix(1.0, 0.42, smoothstep(lampReach * 0.4, lampReach * 1.2, length(place - eye)));
   float alpha = strokePaint.a * drawn.a;
-  vec3 tone = mix(QUIET * (0.36 + 0.56 * dot(drawn.rgb, vec3(0.3, 0.6, 0.1))), drawn.rgb, vividness);
+  float light = dot(drawn.rgb, vec3(0.3, 0.6, 0.1));
+  vec3 tone = mix(QUIET * (min(light * 3.0, 0.36) + 0.56 * light), drawn.rgb, vividness);
   color = vec4(tone * lamp * alpha, alpha);
 }`;

@@ -3,10 +3,10 @@ namespace table
 const SEED: u64 = 7
 const YOU: u32 = 0
 
-pub const GALLERY: [str; 23] = [
+pub const GALLERY: [str; 24] = [
     "lobby", "friends", "short-handed", "roaming", "full-house", "murderer", "hiding", "corpse", "blackout",
     "fire", "hearth", "shut-in", "dusk", "meeting", "verdict", "garden", "household-wins", "murderers-win", "ghost",
-    "haunting", "wailing", "ambush", "crowded-verdict",
+    "haunting", "wailing", "ambush", "crowded-verdict", "summons",
 ]
 
 pub fn stage_scene(name: str) -> Option<Table> {
@@ -66,6 +66,7 @@ priv fn compose_meeting(name: str) -> Option<Scene> {
     let calm = Scene.roaming(SEED).rested().frozen_bots()
     match name {
         "meeting" => .Some(calm.kill(3).meeting(2, .Body { victim: 3, room: .Kitchen }).accuse(1, 5)),
+        "summons" => .Some(calm.meeting(2, .Bell)),
         "verdict" => .Some(calm.meeting(2, .Bell).accused_by_all(7).verdict()),
         "crowded-verdict" => .Some(Scene.party(SEED, house.MOST_PEOPLE).meeting(2, .Bell).accused_by_all(11).verdict()),
         _ => .None,

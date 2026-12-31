@@ -1,7 +1,6 @@
 import { element, type Child } from "./dom.ts";
-import { hasWon } from "./drama.ts";
 import { guestName } from "./guest-book.ts";
-import type { Hud, HudPerson, Screen } from "./hud-model.ts";
+import { hasWon, type Hud, type HudPerson, type Screen } from "./hud-model.ts";
 import { leaveButton, type Perform } from "./hud-sections.ts";
 import { invitation } from "./inviting.ts";
 import { Deed } from "./deeds.ts";

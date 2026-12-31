@@ -44,12 +44,12 @@ async function openManor(overlay: HTMLElement): Promise<void> {
   document.documentElement.style.setProperty("--pictures", `url(${renderer.drawPictures(manor.pictures())})`);
   canvas.addEventListener("webglcontextlost", refreshWhenRested);
   playEvening({ manor, renderer, controls, hud, line });
-  strikeUpBand(manor, overlay).catch(console.warn);
+  strikeUpBand(manor, renderer, overlay).catch(console.warn);
 }
 
-async function strikeUpBand(manor: Manor, overlay: HTMLElement): Promise<void> {
+async function strikeUpBand(manor: Manor, renderer: Renderer, overlay: HTMLElement): Promise<void> {
   const band = (await import(SOUND_FILE)) as typeof import("./sounds/band.ts");
-  band.playAlong(manor, overlay);
+  band.playAlong(manor, renderer, overlay);
 }
 
 forbidZooming();

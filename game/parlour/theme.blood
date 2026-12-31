@@ -1,8 +1,8 @@
 namespace parlour
 
-pub const WALL_COLOR: u32 = 0x6b4128
-pub const STONE_COLOR: u32 = 0xb8a88c
-pub const PANELLING_COLOR: u32 = 0x7a5236
+pub const WALL_COLOR: u32 = 0x0a0510
+pub const STONE_COLOR: u32 = 0x3a3048
+pub const PANELLING_COLOR: u32 = 0x2c1622
 pub const LINE_COLOR: u32 = 0x24154a
 pub const GOAL_COLOR: u32 = 0xffde2e
 pub const DANGER_COLOR: u32 = 0xff5a24

@@ -1,0 +1,178 @@
+#overlay[data-showing] > :is(.status, .actions, .gathering),
+#overlay[data-showing] .tally {
+  visibility: hidden;
+  animation: none;
+}
+
+#overlay[data-dying] > :is(.splash, .drama),
+#overlay:not([data-showing]) .ending {
+  display: none;
+}
+
+.drama {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.drama > * {
+  grid-area: 1 / 1;
+}
+
+.drama h1 {
+  align-self: end;
+  justify-self: center;
+  margin-bottom: 17vh;
+  font-size: 48px;
+}
+
+.sentence {
+  rotate: -4deg;
+  animation:
+    slam 0.35s 5.5s both,
+    leave 0.2s 6.8s forwards;
+}
+
+.nobody {
+  animation-delay: 3.8s, 6s;
+}
+
+.innocent,
+.lost {
+  background: var(--blood);
+  color: white;
+}
+
+.ending {
+  rotate: -4deg;
+  animation:
+    slam 0.35s 1.1s both,
+    leave 0.2s 4s forwards;
+}
+
+.tally {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  max-width: min(640px, calc(100vw - 24px));
+  animation: retire 3.4s both;
+}
+
+.suspect {
+  display: flex;
+  align-items: center;
+  min-height: 60px;
+  padding: 0 8px 0 4px;
+  border: var(--outline);
+  border-radius: 10px;
+  background: #7a5cd0;
+}
+
+.skipped {
+  background: var(--panel);
+  font: var(--shout);
+  text-transform: uppercase;
+}
+
+.pile {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.voter {
+  width: 32px;
+  height: 32px;
+  margin-right: -7px;
+  animation: stamp 0.25s calc(0.3s + var(--place) * 0.12s) both;
+}
+
+.leader {
+  animation: condemn 0.3s 2.1s both;
+}
+
+.reward {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+}
+
+.tick {
+  display: block;
+  color: #8ff06a;
+  font: 800 110px/1 system-ui;
+  -webkit-text-stroke: 16px var(--ink);
+  paint-order: stroke fill;
+  animation: earn 0.9s both;
+}
+
+@keyframes slam {
+  0% {
+    opacity: 0;
+    transform: scale(4) rotate(14deg);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(0.88);
+  }
+
+  80% {
+    transform: scale(1.08) rotate(-2deg);
+  }
+}
+
+@keyframes leave {
+  to {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-40px);
+  }
+}
+
+@keyframes retire {
+  88% {
+    opacity: 1;
+  }
+
+  100% {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    scale: 2.2;
+  }
+}
+
+@keyframes earn {
+  0% {
+    transform: translate(-50%, -50%) scale(0);
+  }
+
+  25%,
+  55% {
+    transform: translate(-50%, -50%);
+  }
+
+  100% {
+    visibility: hidden;
+    transform: translate(-46vw, -44vh) scale(0.15);
+  }
+}
+
+@keyframes condemn {
+  50% {
+    scale: 1.2;
+  }
+
+  to {
+    background: var(--blood);
+  }
+}

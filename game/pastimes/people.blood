@@ -14,31 +14,53 @@ const HATS: [Look; 12] = [
 ]
 const STARTLED_HOP: f32 = 0.1
 
+@derive(Copy)
+pub struct Step {
+    pub pace: f32 = 0.0
+    pub vigour: f32 = 0.0
+    pub heading: easel.Spot = easel.Spot { x: 0.0, y: 0.0 }
+    pub hop: f32 = 0.0
+}
+
 pub fn person(seat: u32, at: easel.Spot, size: f32, turn: f32) -> Item {
     Item { look: .Visitor, tint: PEOPLE_COLORS[seat], at, start: at, home: at, size, turn, kind: seat }
 }
 
-pub fn paint_character(mut canvas: easel.Canvas, figure: Item, presence: f32) {
+pub fn paint_character(mut canvas: easel.Canvas, figure: Item, step: Step, presence: f32) {
     if presence == 1.0 {
-        for part in [figure, figure.hat()] { paint_rim(mut canvas, part, RIM_COLOR) }
+        for part in figure.parts(step) { paint_rim(mut canvas, part, RIM_COLOR) }
     }
-    paint_dressed(mut canvas, figure, presence)
+    paint_dressed(mut canvas, figure, step, presence)
 }
 
-pub fn paint_dressed(mut canvas: easel.Canvas, figure: Item, presence: f32) {
-    for part in [figure, figure.hat()] { paint_item(mut canvas, part, presence) }
+pub fn paint_dressed(mut canvas: easel.Canvas, figure: Item, step: Step, presence: f32) {
+    for part in figure.parts(step) { paint_item(mut canvas, part, presence) }
     if figure.look != .Fallen { paint_eyes(mut canvas, figure, presence) }
     paint_muzzle(mut canvas, figure, presence)
 }
 
-priv fn Item.hat(figure: Item) -> Item {
-    let hop = if figure.is_startled() { STARTLED_HOP * figure.size } else { 0.0 }
+priv fn Item.parts(figure: Item, step: Step) -> Vec<Item> {
+    if figure.look != .Visitor { return [figure, figure.hat(step)] }
+    [figure.shoe(step, -1.0), figure.shoe(step, 1.0), figure, figure.hat(step)]
+}
+
+priv fn Item.shoe(figure: Item, step: Step, side: f32) -> Item {
+    let (rise, swing) = std.f32.sin_cos(step.pace + side * 1.571)
+    let across = side * 0.2 - swing * step.heading.x * step.vigour * 0.19
+    let lift = std.f32.max(rise, 0.0) * step.vigour * 0.2
+    let place = easel.Spot { x: across * figure.size, y: (0.52 - lift) * figure.size }.turned(figure.turn)
+    Item { look: .Shoe, at: figure.at.moved(place.x, place.y), ..figure }
+}
+
+priv fn Item.hat(figure: Item, step: Step) -> Item {
+    let startle = if figure.is_startled() { STARTLED_HOP } else { 0.0 }
+    let hop = (startle + step.hop) * figure.size
     let lift = easel.Spot { x: 0.0, y: -hop }.turned(figure.turn)
     Item { look: HATS[figure.kind], at: figure.at.moved(lift.x, lift.y), ..figure }
 }
 
-pub fn paint_fallen(mut canvas: easel.Canvas, figure: Item) {
-    paint_character(mut canvas, Item { look: .Fallen, ..figure }, 1.0)
+pub fn paint_fallen(mut canvas: easel.Canvas, figure: Item, hop: f32) {
+    paint_character(mut canvas, Item { look: .Fallen, ..figure }, Step { hop }, 1.0)
     for eye in [-0.2f32, 0.2] {
         for slant in [-0.8f32, 0.8] {
             let offset = easel.Spot { x: eye * figure.size, y: -0.01 * figure.size }.turned(figure.turn)

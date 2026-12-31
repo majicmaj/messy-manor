@@ -76,7 +76,7 @@ pub fn rejoin(handle: u64) {
 @export("manor_paint")
 pub fn paint(handle: u64, seconds: f32, stride_share: f32, aspect: f32, mut header: [f32], mut floats: [f32]) -> u32 {
     let session = std.hot.box_take<Session>(handle)
-    let eye = session.guest.eye(stride_share)
+    let eye = session.guest.eye(stride_share).moved(session.guest.tremor(), 0.0)
     let camera = parlour.Camera.over(eye, aspect)
     session.paint(seconds, camera)
     header[0] = eye.x
@@ -122,6 +122,15 @@ pub fn backdrop(handle: u64, mut header: [f32], mut floats: [f32]) -> u32 {
 pub fn pictures(mut floats: [f32]) -> u32 {
     let canvas = easel.Canvas.new()
     parlour.paint_pictures(mut canvas)
+    copy_floats(mut floats, 0, canvas.floats).to_u32()
+}
+
+@export("manor_act")
+pub fn act(kind: u32, seat: u32, mood: u32, mut floats: [f32]) -> u32 {
+    let canvas = easel.Canvas.new()
+    let gaze = easel.Spot { x: floats[0], y: floats[1] }
+    let act = parlour.Act { kind, seat, mood, gaze, pace: floats[2], vigour: floats[3], hop: floats[4], age: floats[5] }
+    parlour.paint_act(mut canvas, act)
     copy_floats(mut floats, 0, canvas.floats).to_u32()
 }
 

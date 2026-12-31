@@ -1,0 +1,45 @@
+namespace parlour
+
+const VISITOR_ACT: u32 = 0
+const FALLEN_ACT: u32 = 1
+const SPECTRE_ACT: u32 = 2
+
+const PROPS: [pastimes.Look; 17] = [
+    .Knife, .Piano, .Bell, .Broom, .Door, .Tree, .Window, .Candles, .Kettle,
+    .Dish, .Splat, .Badge, .Flame, .Sofa, .Bookcase, .Table, .Barrel,
+]
+
+const MOODS: [pastimes.Mood; 7] = [.Calm, .Shocked, .Scared, .Sly, .Focused, .Sleepy, .Happy]
+
+@derive(Copy)
+pub struct Act {
+    pub kind: u32
+    pub seat: u32
+    pub mood: u32
+    pub gaze: easel.Spot
+    pub pace: f32
+    pub vigour: f32
+    pub hop: f32
+    pub age: f32
+}
+
+pub fn paint_act(mut canvas: easel.Canvas, act: Act) {
+    let center = easel.Spot { x: 0.0, y: 0.0 }
+    canvas.clock = act.age
+    if act.kind > SPECTRE_ACT {
+        let prop = std.num.min((act.kind - SPECTRE_ACT - 1).to_u64(), PROPS.len() - 1)
+        pastimes.paint_ornament(mut canvas, PROPS[prop], center, 1.0, 0.0, PAPER_COLOR)
+        return
+    }
+    let Act { gaze, pace, vigour, hop, age, .. } = act
+    let person = pastimes.person(act.seat % 12, center, 1.0, 0.0)
+    let mood = MOODS[(act.mood % 7).to_u64()]
+    let heading = easel.Spot { x: 1.0, y: 0.0 }
+    let figure = pastimes.Item { drift: gaze, age, mood, ..person }
+    let step = pastimes.Step { pace, vigour, heading, hop }
+    match act.kind {
+        VISITOR_ACT => pastimes.paint_character(mut canvas, figure, step, 1.0),
+        FALLEN_ACT => pastimes.paint_fallen(mut canvas, figure, hop),
+        _ => pastimes.paint_character(mut canvas, pastimes.Item { look: .Spectre, ..figure }, step, 1.0),
+    }
+}

@@ -1,0 +1,116 @@
+.parade {
+  position: absolute;
+  bottom: 22%;
+  left: 0;
+}
+
+.duck {
+  position: absolute;
+  animation: march 9s linear calc(var(--place) * 0.6s) both;
+}
+
+.duck .picture {
+  width: 58px;
+  height: 58px;
+  animation: waddle 0.28s ease-in-out infinite alternate;
+}
+
+.duck:first-child .picture {
+  width: 92px;
+  height: 92px;
+  margin-top: -32px;
+}
+
+.gathering:not([hidden]) {
+  animation: unfold 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.actions .primary:enabled {
+  animation: pop 0.25s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+@keyframes pop {
+  from {
+    scale: 0.8;
+  }
+}
+
+@keyframes unfold {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
+
+@keyframes march {
+  from {
+    transform: translateX(-110px);
+  }
+
+  to {
+    visibility: hidden;
+    transform: translateX(105vw);
+  }
+}
+
+@keyframes waddle {
+  from {
+    transform: rotate(-11deg);
+  }
+
+  to {
+    transform: translateY(-7px) rotate(11deg);
+  }
+}
+
+.splash {
+  position: absolute;
+  top: 14%;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  transform: translate(-50%, -50%);
+  animation: vanish 3.6s ease-in forwards;
+}
+
+.splash h1 {
+  justify-self: center;
+  font-size: 40px;
+  transform: rotate(-4deg);
+}
+
+.splash:not(.roaming) {
+  visibility: hidden !important;
+}
+
+.lesson .picture {
+  animation: drag 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes vanish {
+  0% {
+    opacity: 0;
+    scale: 1.5;
+  }
+
+  8%,
+  85% {
+    opacity: 1;
+    scale: 1;
+  }
+
+  100% {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+
+@keyframes drag {
+  from {
+    transform: translateX(-34px);
+  }
+
+  to {
+    transform: translateX(34px);
+  }
+}

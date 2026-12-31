@@ -8,16 +8,7 @@ import { squeezedShaders } from "./squeezing.mjs";
 import { projectRoot, runAside } from "./toolchain.mjs";
 
 const DOWNLOAD_BUDGET_BYTES = 100 * 1024;
-const styleSheets = [
-  "base.css",
-  "panels.css",
-  "status.css",
-  "gathering.css",
-  "drama.css",
-  "murder.css",
-  "verdict.css",
-  "motion.css",
-];
+const styleSheets = ["base.css", "panels.css", "status.css", "gathering.css", "motion.css"];
 const outputFolder = join(projectRoot, "dist");
 const siteFolder = join(outputFolder, "site");
 const hostFolder = join(outputFolder, "host");
@@ -25,16 +16,15 @@ const bundling = { bundle: true, minify: true, format: "esm", write: false, plug
 
 const moduleOptions = ["--target", "wasm32-unknown-unknown", "--emit", "cdylib", "--opt", "z"];
 const features = ["simd", "bulk-memory", "sign-ext", "nontrapping-float-to-int", "mutable-globals"];
+const squeeze = ["--flatten", "--rereloop", "-Oz", "-Oz"];
 const slimming = [
   "--strip-debug",
   "--strip-producers",
   "--low-memory-unused",
   "--traps-never-happen",
   "--one-caller-inline-max-function-size=0",
-  "--flatten",
-  "--rereloop",
-  "-Oz",
-  "-Oz",
+  ...squeeze,
+  ...squeeze,
 ].concat(features.map((name) => `--enable-${name}`));
 
 const buildModule = (entry, path) => runAside("blood", "build", entry, ...moduleOptions, "-o", path);

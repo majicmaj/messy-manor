@@ -151,5 +151,7 @@ test "a fall is played for whoever saw the victim alive, and only once" {
     guest.hear(host.report_for(0))
     assert [fall.seat for fall in guest.falls] == [4u32]
     guest.glide(1.0)
+    assert guest.falls.len() == 1
+    guest.glide(3.0)
     assert guest.falls.is_empty()
 }

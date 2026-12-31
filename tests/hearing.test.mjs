@@ -27,19 +27,14 @@ test("a quiet moment makes no sound", () => {
   assert.deepEqual(loopsDuring(moment(), false), []);
 });
 
-test("the evening announces itself", () => {
-  hears(moment({ screen: "lobby" }), moment(), ["round-start"]);
-  hears(moment(), moment({ screen: "meeting", headline: "body" }), ["body-found"]);
-  hears(moment(), moment({ screen: "meeting", headline: "bell" }), ["meeting-bell"]);
+test("each new vote is heard", () => {
   hears(moment({ screen: "meeting" }), moment({ screen: "meeting", people: [{ voted: true }] }), ["vote"]);
-  hears(moment({ screen: "meeting" }), moment({ screen: "verdict", headline: "guilty" }), ["ejected"]);
   hears(moment({ screen: "meeting" }), moment({ screen: "verdict", headline: "nobody" }), []);
-  hears(moment(), moment({ screen: "over", headline: "household" }), ["win-household"]);
-  hears(moment(), moment({ screen: "over", headline: "murderers" }), ["win-murderer"]);
 });
 
 test("the house is heard only where the player stands", () => {
   hears(moment(), moment({ falls: 1 }), ["strike"]);
+  hears(moment(), moment({ falls: 1, alive: false }), []);
   hears(moment(), moment({ wails: 1 }), ["wail"]);
   hears(moment(), moment({ peril: "dark" }), ["lights-out"]);
   hears(moment({ peril: "dark" }), moment(), ["lights-on"]);

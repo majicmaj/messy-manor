@@ -1,9 +1,15 @@
 namespace parlour
 
-const FALL_SECONDS: f32 = 0.55
-const LANDING: f32 = 0.45
+const FALL_SECONDS: f32 = 3.6
+const RECOIL: f32 = 0.1
+const LANDING: f32 = 0.55
+const SETTLING: f32 = 0.8
+const BURST_SECONDS: f32 = 0.3
 const LYING: f32 = -1.4
+const SOMERSAULT: f32 = -7.683
 const BURST_SIZE: f32 = 2.3
+const TREMOR_SECONDS: f32 = 0.35
+const DIZZY_STARS: u32 = 3
 
 @derive(Copy)
 pub struct Fall {
@@ -29,31 +35,71 @@ pub fn grow_older(mut falls: Vec<Fall>, seconds: f32) {
     falls.retain { fall => fall.age < FALL_SECONDS }
 }
 
-priv fn share_of(falls: Vec<Fall>, seat: u32) -> f32 {
+pub fn tremor_of(falls: Vec<Fall>) -> f32 {
+    let shake: f32 = 0.0
     for fall in falls {
-        if fall.seat == seat { return fall.age / FALL_SECONDS }
+        let calm = std.f32.min(fall.age / TREMOR_SECONDS, 1.0)
+        shake += std.f32.sin(fall.age * 95.0) * 0.16 * (1.0 - calm)
     }
-    1.0
+    shake
 }
 
-pub fn paint_bodies(mut canvas: easel.Canvas, bodies: Vec<mystery.Body>, falls: Vec<Fall>) {
-    for body in bodies {
-        let share = share_of(falls, body.seat)
-        let landed = std.num.min(share / LANDING, 1.0)
-        let center = spot_of(body.at)
-        pastimes.paint_ornament(mut canvas, .Splat, center.moved(0.0, 0.2), landed, 0.0, 0)
-        let figure = pastimes.person(body.seat, center, PERSON_SIZE, LYING * landed)
-        pastimes.paint_fallen(mut canvas, figure)
+priv fn age_of(falls: Vec<Fall>, seat: u32) -> f32 {
+    for fall in falls {
+        if fall.seat == seat { return fall.age }
     }
+    FALL_SECONDS
+}
+
+priv fn share_between(age: f32, start: f32, end: f32) -> f32 {
+    std.f32.clamp((age - start) / (end - start), 0.0, 1.0)
+}
+
+priv fn hop_at(share: f32, height: f32) -> f32 { share * (1.0 - share) * 4.0 * height }
+
+pub fn paint_bodies(mut canvas: easel.Canvas, bodies: Vec<mystery.Body>, falls: Vec<Fall>) {
+    for body in bodies { paint_body(mut canvas, body, age_of(falls, body.seat)) }
+    canvas.relax()
+}
+
+priv fn paint_body(mut canvas: easel.Canvas, body: mystery.Body, age: f32) {
+    let flight = share_between(age, RECOIL, LANDING)
+    let bounce = share_between(age, LANDING, SETTLING)
+    let height = hop_at(flight, 1.5) + hop_at(bounce, 0.35)
+    let center = spot_of(body.at)
+    canvas.relax()
+    let spread = share_between(age, LANDING, SETTLING)
+    if spread > 0.0 { pastimes.paint_ornament(mut canvas, .Splat, center.moved(0.0, 0.2), spread, 0.0, 0) }
+    let is_whirling = flight > 0.0 && flight < 1.0
+    let turn = if is_whirling { SOMERSAULT * flight } else if flight == 0.0 { 0.0 } else { LYING }
+    let flattened = if flight == 0.0 { 0.35 } else { (1.0 - bounce) * (if is_whirling { 0.0 } else { 0.3 }) }
+    canvas.stretch(center.moved(0.0, 0.5), 1.0 + flattened, 1.0 - flattened)
+    let figure = pastimes.person(body.seat, center.moved(0.0, -height), PERSON_SIZE, turn)
+    pastimes.paint_fallen(mut canvas, figure, height * 0.4)
 }
 
 pub fn paint_bursts(mut canvas: easel.Canvas, bodies: Vec<mystery.Body>, falls: Vec<Fall>) {
     for body in bodies {
-        let share = share_of(falls, body.seat)
-        if share >= LANDING { continue }
-        let size = BURST_SIZE * (0.6 + share)
-        paint_star(mut canvas, spot_of(body.at), size, GOAL_COLOR)
-        paint_star(mut canvas, spot_of(body.at), size * 0.6, DANGER_COLOR)
+        let age = age_of(falls, body.seat)
+        let at = spot_of(body.at)
+        if age < BURST_SECONDS {
+            let size = BURST_SIZE * (0.6 + age * 2.0)
+            paint_star(mut canvas, at, size, GOAL_COLOR)
+            paint_star(mut canvas, at, size * 0.6, DANGER_COLOR)
+        }
+        if age > SETTLING && age < FALL_SECONDS { paint_dizziness(mut canvas, at, age) }
+    }
+}
+
+priv fn paint_dizziness(mut canvas: easel.Canvas, at: easel.Spot, age: f32) {
+    let size = 0.26 * std.f32.min((FALL_SECONDS - age) * 3.0, 1.0)
+    for index in 0..DIZZY_STARS {
+        let turn = age * 5.0 + index.to_f32() * 2.094
+        let center = at.moved(std.f32.cos(turn) * 0.75, std.f32.sin(turn) * 0.24 - 0.75)
+        for slant in [turn, turn + 0.785] {
+            let paint = easel.Paint.hex(GOAL_COLOR)
+            canvas.stroke(easel.Stroke { center, width: size, height: size, paint, turn: slant, ink: 0.05 })
+        }
     }
 }
 

@@ -48,3 +48,7 @@ export interface Hud {
   time_left: number;
   people: HudPerson[];
 }
+
+export function hasWon({ headline, murderer }: Pick<Hud, "headline" | "murderer">): boolean {
+  return murderer === (headline === "murderers");
+}

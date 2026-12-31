@@ -1,7 +1,7 @@
-import { element } from "./dom.ts";
-import { guestName } from "./guest-book.ts";
-import type { Screen } from "./hud-model.ts";
-import { Picture, picture } from "./pictures.ts";
+import { element } from "../dom.ts";
+import { guestName } from "../guest-book.ts";
+import type { Screen } from "../hud-model.ts";
+import { Picture, picture } from "../pictures.ts";
 
 const DUCKS = 9;
 const HONOURED_NAME = /^majd?$/i;

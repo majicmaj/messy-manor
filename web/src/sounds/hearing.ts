@@ -54,19 +54,8 @@ const keySemitones = [0, 4, 7, 12];
 export const pastimeOf = ({ pastime }: Hud): string => pastime.replace("Fixture.", "");
 const voices = ({ people }: Hud): number => people.filter(({ voted }) => voted).length;
 
-const arrivals: Partial<Record<`${Hud["screen"]} ${Hud["headline"]}`, Cue>> = {
-  "meeting body": "body-found",
-  "meeting bell": "meeting-bell",
-  "verdict guilty": "ejected",
-  "verdict innocent": "ejected",
-  "over household": "win-household",
-  "over murderers": "win-murderer",
-};
-
-function sceneCues(before: Hud, now: Hud): (Cue | undefined | false)[] {
-  if (before.screen === now.screen) return [now.screen === "meeting" && voices(now) > voices(before) && "vote"];
-  const isOpening = now.screen === "roaming" && ["lobby", "over"].includes(before.screen);
-  return [isOpening && "round-start", arrivals[`${now.screen} ${now.headline}`]];
+function sceneCues(before: Hud, now: Hud): (Cue | false)[] {
+  return [before.screen === "meeting" && now.screen === "meeting" && voices(now) > voices(before) && "vote"];
 }
 
 function lightCue(before: Hud, now: Hud): Cue | false {
@@ -77,7 +66,7 @@ function lightCue(before: Hud, now: Hud): Cue | false {
 function houseCues(before: Hud, now: Hud): (Cue | false)[] {
   const isNear = (thing: Hud["opportunity"]): boolean => [before.opportunity, now.opportunity].includes(thing);
   return [
-    now.falls > before.falls && "strike",
+    now.falls > before.falls && now.alive === before.alive && "strike",
     now.wails > before.wails && "wail",
     now.closed_doors !== before.closed_doors && isNear("door") && "door",
     now.dark_lamps !== before.dark_lamps && isNear("lamp") && "switch-flip",

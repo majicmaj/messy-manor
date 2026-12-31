@@ -1,8 +1,7 @@
 namespace pastimes
 
-pub const COSTUMES: [Shape; 50] = [
-    Shape { look: .Visitor, x: -20, y: 52, width: 28, height: 18, round: 9, color: 0x32203c },
-    Shape { look: .Visitor, x: 20, y: 52, width: 28, height: 18, round: 9, color: 0x32203c },
+pub const COSTUMES: [Shape; 49] = [
+    Shape { look: .Shoe, x: 0, y: 0, width: 28, height: 18, round: 9, color: 0x32203c },
     Shape { look: .Visitor, x: 0, y: 10, width: 86, height: 88, round: 38, color: TINT },
     Shape { look: .Fallen, x: -20, y: 52, width: 28, height: 18, round: 9, color: 0x32203c },
     Shape { look: .Fallen, x: 20, y: 52, width: 28, height: 18, round: 9, color: 0x32203c },

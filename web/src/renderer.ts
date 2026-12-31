@@ -12,7 +12,15 @@ const PICTURE_PIXELS = 160;
 const PICTURES_ACROSS = 8;
 const PICTURES_DOWN = 4;
 
+export interface Show {
+  floats: Float32Array;
+  eyeX: number;
+  eyeY: number;
+  halfHeight: number;
+}
+
 export class Renderer {
+  show: ((aspect: number) => Show | null) | null = null;
   private readonly canvas: HTMLCanvasElement;
   private readonly gl: WebGL2RenderingContext;
   private readonly strokeProgram: WebGLProgram;
@@ -55,6 +63,11 @@ export class Renderer {
       return;
     }
     this.fitCanvas();
+    const show = this.show?.(this.aspect);
+    if (show) {
+      this.paintStrokes(show, this.aspect);
+      return;
+    }
     const { gl, backdrop } = this;
     const strokeFloats = (frame.householdStrokes + frame.worldStrokes + frame.overlayStrokes) * FLOATS_PER_STROKE;
     gl.clearColor(0.06, 0.16, 0.17, 1);
@@ -79,12 +92,18 @@ export class Renderer {
     canvas.width = PICTURE_PIXELS * PICTURES_ACROSS;
     canvas.height = PICTURE_PIXELS * PICTURES_DOWN;
     gl.viewport(0, 0, canvas.width, canvas.height);
+    const view = { eyeX: PICTURES_ACROSS, eyeY: PICTURES_DOWN, halfHeight: PICTURES_DOWN };
+    this.paintStrokes({ floats, ...view }, PICTURES_ACROSS / PICTURES_DOWN);
+    return canvas.toDataURL();
+  }
+
+  private paintStrokes({ floats, eyeX, eyeY, halfHeight }: Show, aspect: number): void {
+    const { gl } = this;
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     this.frameLayer.upload(floats, gl.DYNAMIC_DRAW);
-    this.useStrokes(PICTURES_ACROSS, PICTURES_DOWN, PICTURES_DOWN, PICTURES_ACROSS / PICTURES_DOWN);
+    this.useStrokes(eyeX, eyeY, halfHeight, aspect);
     this.frameLayer.draw(0, floats.length / FLOATS_PER_STROKE);
-    return canvas.toDataURL();
   }
 
   private moveHouse(houseSize: number): void {

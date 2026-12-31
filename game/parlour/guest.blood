@@ -8,7 +8,6 @@ pub fn spot_of(point: house.Point) -> easel.Spot {
     easel.Spot { x: point.x.to_f32() / house.TILE.to_f32(), y: point.y.to_f32() / house.TILE.to_f32() }
 }
 
-@derive(Copy)
 pub struct Silhouette {
     pub seat: u32
     pub spot: easel.Spot
@@ -20,6 +19,7 @@ pub struct Silhouette {
     pub stillness: f32 = 0.0
     pub gaze: easel.Spot = easel.Spot { x: 0.0, y: 0.0 }
     pub mood: pastimes.Mood = .Calm
+    pub gait: Gait = Gait {}
     pub presence: f32 = 0.0
     pub unseen: f32 = 0.0
 }
@@ -106,6 +106,8 @@ pub fn Guest.hear(mut guest: Guest, move report: table.Report) {
 pub fn Guest.eye(guest: Guest, stride_share: f32) -> easel.Spot {
     spot_of(guest.before).toward(spot_of(guest.now), stride_share)
 }
+
+pub fn Guest.tremor(guest: Guest) -> f32 { tremor_of(guest.falls) }
 
 pub fn Guest.glide(mut guest: Guest, seconds: f32) {
     let share = std.num.min(seconds * GLIDE_PER_SECOND, 1.0)

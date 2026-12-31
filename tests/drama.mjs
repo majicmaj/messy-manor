@@ -5,8 +5,8 @@ const viewport = { width: 700, height: 500 };
 
 export async function loseYourLife(browser, address) {
   const { page, problems } = await openPage(browser, `${address}/?scene=ambush`, viewport);
-  await page.locator(".murder .killer").waitFor({ timeout: 15_000 });
-  await Promise.all([page.getByText("Ghost").waitFor(), page.locator(".murder").waitFor({ state: "hidden" })]);
+  await page.locator("[data-dying]").waitFor({ timeout: 15_000 });
+  await page.getByText("Ghost").waitFor({ timeout: 15_000 });
   assert.deepEqual(problems, []);
   await page.close();
 }
@@ -14,6 +14,7 @@ export async function loseYourLife(browser, address) {
 export async function readTheVerdict(browser, address) {
   const { page, problems } = await openPage(browser, `${address}/?scene=verdict`, viewport);
   await page.locator(".leader .voter").nth(5).waitFor();
+  await page.locator("[data-showing]").waitFor();
   await page.locator(".tally").waitFor({ state: "hidden" });
   await page.getByText("Guilty!").waitFor();
   assert.deepEqual(problems, []);

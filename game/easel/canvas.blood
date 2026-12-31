@@ -25,10 +25,15 @@ pub struct Canvas {
     pub clock: f32
     priv origin: Spot
     priv scale: f32
+    priv pivot: Spot
+    priv reach: Spot
 }
 
 pub fn Canvas.new() -> Canvas {
-    Canvas { floats: [], outline: USUAL_OUTLINE, veil: 0.0, clock: 0.0, origin: Spot { x: 0.0, y: 0.0 }, scale: 1.0 }
+    let corner = Spot { x: 0.0, y: 0.0 }
+    let reach = Spot { x: 1.0, y: 1.0 }
+    let outline = USUAL_OUTLINE
+    Canvas { floats: [], outline, veil: 0.0, clock: 0.0, origin: corner, scale: 1.0, pivot: corner, reach }
 }
 
 pub fn Canvas.clear(mut canvas: Canvas) {
@@ -42,15 +47,24 @@ pub fn Canvas.frame(mut canvas: Canvas, origin: Spot, scale: f32) {
     canvas.scale = scale
 }
 
+pub fn Canvas.stretch(mut canvas: Canvas, pivot: Spot, across: f32, upward: f32) {
+    canvas.pivot = pivot
+    canvas.reach = Spot { x: across, y: upward }
+}
+
+pub fn Canvas.relax(mut canvas: Canvas) { canvas.stretch(canvas.origin, 1.0, 1.0) }
+
 pub fn Canvas.stroke_count(canvas: Canvas) -> u32 { (canvas.floats.len() / FLOATS_PER_STROKE).to_u32() }
 
 pub fn Canvas.stroke(mut canvas: Canvas, stroke: Stroke) {
     let paint = stroke.paint
-    let scale = canvas.scale
+    let Canvas { scale, pivot, reach, .. } = canvas
+    let x = pivot.x + (stroke.center.x - pivot.x) * reach.x
+    let y = pivot.y + (stroke.center.y - pivot.y) * reach.y
     let label = if stroke.label == PLAIN { stroke.label - canvas.veil } else { stroke.label }
     let floats: [f32; 12] = [
-        canvas.origin.x + stroke.center.x * scale, canvas.origin.y + stroke.center.y * scale,
-        stroke.width * scale, stroke.height * scale,
+        canvas.origin.x + x * scale, canvas.origin.y + y * scale,
+        stroke.width * scale * reach.x, stroke.height * scale * reach.y,
         paint.red, paint.green, paint.blue, paint.alpha,
         stroke.roundness * scale, label, stroke.turn, stroke.ink * scale,
     ]

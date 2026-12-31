@@ -142,6 +142,11 @@ export class Manor {
     return this.floats(this.exports.manor_pictures(this.floatAddress, FLOAT_CAPACITY));
   }
 
+  act(kind: number, seat: number, mood: number, pose: number[]): Float32Array {
+    this.floats(pose.length).set(pose);
+    return this.floats(this.exports.manor_act(kind, seat, mood, this.floatAddress, FLOAT_CAPACITY));
+  }
+
   freshHud(): Hud | null {
     const length = this.exports.manor_hud(this.handle, this.byteAddress, BYTE_CAPACITY);
     if (length === 0) return null;

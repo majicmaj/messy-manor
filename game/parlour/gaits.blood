@@ -1,0 +1,64 @@
+namespace parlour
+
+const PACE_PER_SECOND: f32 = 13.0
+const QUICKENING: f32 = 7.0
+const LONGEST_MOMENT: f32 = 0.034
+const SPRING: f32 = 190.0
+const DAMPING: f32 = 10.0
+const FULL_LEAN: f32 = 0.17
+const HALTING_JOLT: f32 = 2.4
+const TAU: f32 = 6.283
+const NOWHERE: easel.Spot = easel.Spot { x: 0.0, y: 0.0 }
+
+@derive(Copy)
+pub struct Spring {
+    pub value: f32 = 0.0
+    pub speed: f32 = 0.0
+}
+
+priv fn Spring.pull(mut spring: Spring, goal: f32, seconds: f32) {
+    spring.speed += ((goal - spring.value) * SPRING - spring.speed * DAMPING) * seconds
+    spring.value += spring.speed * seconds
+}
+
+@derive(Copy)
+pub struct Gait {
+    pub pace: f32 = 0.0
+    pub vigour: f32 = 0.0
+    pub heading: easel.Spot = NOWHERE
+    pub lean: Spring = Spring {}
+    pub stretch: Spring = Spring {}
+}
+
+pub fn Gait.carry_on(mut gait: Gait, stride: easel.Spot, is_walking: bool, seconds: f32) {
+    let moment = std.f32.min(seconds, LONGEST_MOMENT)
+    let was_striding = gait.vigour == 1.0
+    let goal: f32 = if is_walking { 1.0 } else { 0.0 }
+    let length = std.f32.max(stride.distance(NOWHERE), 0.01)
+    let heading = easel.Spot { x: stride.x / length * goal, y: stride.y / length * goal }
+    gait.vigour += std.f32.clamp(goal - gait.vigour, -QUICKENING * moment, QUICKENING * moment)
+    gait.pace = if gait.vigour == 0.0 { 0.0 } else { (gait.pace + PACE_PER_SECOND * moment) % TAU }
+    gait.heading = gait.heading.toward(heading, std.f32.min(moment * 14.0, 1.0))
+    if was_striding && !is_walking { gait.stretch.speed -= HALTING_JOLT }
+    gait.lean.pull(heading.x * FULL_LEAN, moment)
+    gait.stretch.pull(0.0, moment)
+}
+
+pub fn Gait.rise(gait: Gait) -> f32 { std.f32.sin(gait.pace).abs() * gait.vigour }
+
+pub fn Gait.height(gait: Gait, breath: f32) -> f32 {
+    let resting = std.f32.sin(breath * 2.4) * 0.022 * (1.0 - gait.vigour)
+    1.0 + gait.stretch.value + resting + gait.rise() * 0.13 - gait.vigour * 0.06
+}
+
+pub fn Gait.tilt(gait: Gait) -> f32 { gait.lean.value + std.f32.sin(gait.pace) * gait.vigour * 0.08 }
+
+pub fn Gait.kick_up_dust(gait: Gait, mut canvas: easel.Canvas, feet: easel.Spot) {
+    if gait.vigour < 0.3 { return }
+    for foot in [0.0f32, 0.5] {
+        let share = (gait.pace / TAU * 2.0 + foot) % 1.0
+        let behind = 0.35 + share * 0.9
+        let at = feet.moved(-gait.heading.x * behind, -gait.heading.y * behind - share * 0.12)
+        canvas.disc(at, 0.34 * (1.0 - share) * gait.vigour, easel.Paint.hex(PAPER_COLOR).faded(0.4))
+    }
+}

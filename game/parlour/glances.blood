@@ -73,6 +73,7 @@ priv fn Guest.look_around(guest: Guest, person: Silhouette) -> easel.Spot {
 pub fn Silhouette.animate(mut person: Silhouette, before: Silhouette, seconds: f32) {
     let is_walking = person.stride.distance(easel.Spot { x: 0.0, y: 0.0 }) > WALKING
     person.stillness = if is_walking { 0.0 } else { before.stillness + seconds }
+    person.gait.carry_on(person.stride, is_walking, seconds)
     person.facing = if person.stride.x.abs() < 0.02 { before.facing } else { std.f32.signum(person.stride.x) }
 }
 

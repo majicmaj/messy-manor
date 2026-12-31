@@ -45,7 +45,7 @@ pub fn paint_photo(mut canvas: easel.Canvas, item: Item) {
         let size = prop.size * item.size
         let seat = if prop.is_sneaking { (item.kind + STRANGER) % 12 } else { item.kind }
         if prop.look == .Visitor {
-            paint_dressed(mut canvas, Item { mood: prop.mood, ..person(seat, at, size, turn) }, 1.0)
+            paint_dressed(mut canvas, Item { mood: prop.mood, ..person(seat, at, size, turn) }, Step {}, 1.0)
         } else {
             paint_ornament(mut canvas, prop.look, at, size, turn, GLOW_COLOR)
         }

@@ -48,7 +48,7 @@ priv fn Board.paint_reflection(board: Board, mut canvas: easel.Canvas) {
     let figure = person(board.host, easel.Spot { x: 0.0, y: 1.0 }, 4.6, 0.0)
     let drift = easel.Spot { x: 0.0, y: 0.0 }.toward(board.hand, 0.22)
     let mood: Mood = if board.progress() > 0.95 { .Happy } else { .Calm }
-    paint_dressed(mut canvas, Item { drift, mood, age: board.idle.to_f32() * TICK, ..figure }, 1.0)
+    paint_dressed(mut canvas, Item { drift, mood, age: board.idle.to_f32() * TICK, ..figure }, Step {}, 1.0)
 }
 
 priv fn Board.paint_lurker(board: Board, mut canvas: easel.Canvas) {

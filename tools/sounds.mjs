@@ -14,6 +14,16 @@ function foleyFolder() {
   return "foley-" + hash.digest("hex").slice(0, 12);
 }
 
+const minifiedStyles = {
+  name: "minified-styles",
+  setup(bundler) {
+    bundler.onLoad({ filter: /\.css$/ }, async ({ path }) => {
+      const { code } = await transform(readFileSync(path, "utf8"), { loader: "css", minify: true, target: "safari16" });
+      return { contents: code, loader: "text" };
+    });
+  },
+};
+
 async function bundle(entry, folder) {
   const path = join(projectRoot, "web/src/sounds", entry + ".ts");
   const result = await build({
@@ -24,6 +34,7 @@ async function bundle(entry, folder) {
     target: "safari16",
     define: { FOLEY_FOLDER: JSON.stringify(folder) },
     write: false,
+    plugins: [minifiedStyles],
   });
   return result.outputFiles[0].text.trim();
 }

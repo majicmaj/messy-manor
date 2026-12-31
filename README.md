@@ -74,16 +74,17 @@ On Linux, install Clang 19 or later with lld, then set `BLOOD_CC` and `BLOOD_WAS
 
 ## Commands
 
-| Command                           | Purpose                                                                  |
-| --------------------------------- | ------------------------------------------------------------------------ |
-| `pnpm dev`                        | Build and serve the game. `PORT` changes the port.                       |
-| `pnpm ship`                       | Check the current commit and put it live                                 |
-| `pnpm check`                      | Run every check. Add `style`, `rules`, `balance` or `play` for one part. |
-| `pnpm format`                     | Format TypeScript, CSS and Markdown                                      |
-| `pnpm run stage SCENE [TICKS]`    | Draw a scene as text in the terminal                                     |
-| `pnpm run stage tournament 500 8` | Play 500 evenings with 8 bots and print the balance                      |
-| `pnpm shoot desktop roaming`      | Save a screenshot of a scene to `build/shots`                            |
-| `pnpm measure`                    | Measure load time, frame cost and room cost                              |
+| Command                           | Purpose                                                                         |
+| --------------------------------- | ------------------------------------------------------------------------------- |
+| `pnpm dev`                        | Build and serve the game. `PORT` changes the port.                              |
+| `pnpm ship`                       | Check the current commit and put it live                                        |
+| `pnpm check`                      | Run every check. Add `style`, `rules`, `balance` or `play` for one part.        |
+| `pnpm format`                     | Format TypeScript, CSS and Markdown                                             |
+| `pnpm run stage SCENE [TICKS]`    | Draw a scene as text in the terminal                                            |
+| `pnpm run stage tournament 500 8` | Play 500 evenings with 8 bots and print the balance                             |
+| `pnpm shoot desktop roaming`      | Save a screenshot of a scene to `build/shots`                                   |
+| `pnpm film phone ambush@0.4`      | Save a cutscene as a strip of frames to `build/film`. The number picks the luck |
+| `pnpm measure`                    | Measure load time, frame cost and room cost                                     |
 
 ## Going live
 
@@ -139,7 +140,8 @@ Packages under `game` hold no capabilities, so they cannot reach the network, fi
 - **Icons and portraits in the interface:** `game/parlour/pictures.blood`, drawn once at the start from the same art
 - **The hand that shows how a mini-game works:** `game/pastimes/coaching.blood`
 - **Mini-game art:** `game/pastimes/shapes.blood`, a table of rounded shapes for each object. `fittings.blood` holds the furniture and `costumes.blood` the people and their hats. Their eyes are in `faces.blood`, and their noses, mouths and moustaches in `muzzles.blood`
-- **Murder, alarm, verdict and ending scenes:** `web/src/drama-scenes.ts`. `web/src/drama.ts` decides when each one plays. The burst and flying hat are in `game/parlour/falls.blood`
+- **Cutscenes:** `web/src/theatre`, one file for each. `programme.ts` decides which one plays, `stage.ts` puts characters and props on the screen, `timing.ts` holds the easing. Words over them are in `captions.ts`
+- **How people walk:** `game/parlour/gaits.blood`. Falling is in `falls.blood` beside it
 - **Doors, lamps and dark rooms:** `game/parlour/doorways.blood` and `household.blood`. Their rules are in `game/mystery/household.blood`
 - **Floors, rugs and colours in the house:** `game/parlour/theme.blood`, with one row for each room
 - **Chores done on foot:** mowing and vacuuming are rows in `game/house/trails.blood`. Everybody can see who is pushing the mower

@@ -9,7 +9,7 @@ pub enum Look {
     Flame, Hob, Drape, Bell, Basin, Fuses, Shelf, Coop, Tub, Table,
     Panel, Bed, Sofa, Tree, Flower, Window, Sconce, Clock, Piano, Candles, Barrel, Chair,
     Bookcase, Spectre, Hand, Bulb, Door, Broom, Envelope, Robot, Lamp, Badge, Splat,
-    Visitor, Fallen, Fez, PeakedCap, Bowler, Beret, TopHat, Bow,
+    Visitor, Shoe, Fallen, Fez, PeakedCap, Bowler, Beret, TopHat, Bow,
     Hen, Bubble, Plank, Can, Cabinet, Lid, Snapshot,
     Vacuum, Kettle, TeaBag, Jug, Sugar, Trousers, Dress, Towel, Bloomers,
     Planter, Daisy, Cactus, Flytrap, Tulip, Bonsai, Router,
