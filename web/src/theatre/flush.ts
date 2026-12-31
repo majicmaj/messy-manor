@@ -1,5 +1,6 @@
 import { paintGhost, paintGiggling, paintMerry, type Pair, SIZE } from "./rogues.ts";
-import { GROUND, paintGlove, paintParlour, paintShadow, paintSmoke } from "./scenery.ts";
+import { GROUND, paintGlove, paintParlour, paintShadow } from "./scenery.ts";
+import { encircle, paintSmoke } from "./rings.ts";
 import type { Scene } from "./scene.ts";
 import { Mood, Role, type Stage } from "./stage.ts";
 import { arc, isDuring, mix, settle, share, wobble } from "./timing.ts";
@@ -11,6 +12,7 @@ const TOILET_X = 1.1;
 const WATER_Y = 0.55;
 const CHINA = 0xf4f0ff;
 const CHAIN_X = -0.75;
+const RIPPLES = 7;
 
 function paintCistern(stage: Stage, jolt: number): void {
   const x = TOILET_X + jolt;
@@ -28,15 +30,12 @@ function paintBowl(stage: Stage, jolt: number): void {
   stage.shape({ x, y: 0.93, width: 3.5, height: 0.32, color: 0xffffff, round: 0.16, ink: 0.1 });
 }
 
-function paintWhirl(stage: Stage): void {
+function paintWhirl(stage: Stage, paintFigure: () => void): void {
   const { time } = stage;
   const strength = share(time, PULL, PULL + 0.3) * (1 - share(time, GONE, GONE + 0.3));
-  for (let ripple = 0; ripple < 7; ripple += 1) {
-    const turn = time * 11 + ripple * 0.9;
-    const reach = 1.25 - ripple * 0.15;
-    const [x, y] = [TOILET_X + Math.cos(turn) * reach, WATER_Y + Math.sin(turn) * reach * 0.2];
-    stage.disc(x, y, 0.3 * strength, 0xffffff, 0.04);
-  }
+  const turns = Array.from({ length: RIPPLES }, (_, ripple) => time * 11 + ripple * 0.9);
+  const ring = { x: TOILET_X, y: WATER_Y, across: 1.2, deep: 0.24 };
+  encircle(ring, turns, ({ x, y }) => stage.disc(x, y, 0.3 * strength, 0xffffff, 0.04), paintFigure);
 }
 
 function paintSwirling(stage: Stage, seat: number): void {
@@ -45,7 +44,7 @@ function paintSwirling(stage: Stage, seat: number): void {
   const turn = time * mix(8, 20, down);
   const reach = 0.8 * (1 - down) * share(time, PULL, PULL + 0.4);
   const x = TOILET_X + Math.cos(turn) * reach;
-  const y = WATER_Y + 0.3 + Math.sin(turn) * reach * 0.2 + down ** 2 * 1.6;
+  const y = WATER_Y + 0.3 + Math.sin(turn) * reach * 0.2 + down ** 2 * 1.1;
   const size = mix(SIZE, 0.9, down ** 2);
   const body = { tall: 1 + down * 0.35, wide: Math.cos(turn) * 0.25 + 0.8, turn: Math.sin(turn) * 0.35 };
   stage.act(Role.Visitor, { seat, x, y, size, ...body, mood: Mood.Shocked, gazeX: Math.cos(turn) });
@@ -74,13 +73,11 @@ function paintFlush(stage: Stage, { victim, killer }: Pair): void {
   paintShadow(stage, TOILET_X, 3, 2.35);
   paintCistern(stage, jolt);
   if (time < PULL) paintMerry(stage, victim, TOILET_X, WATER_Y + 0.45);
-  else {
-    paintWhirl(stage);
-    if (time < GONE) paintSwirling(stage, victim);
-  }
-  paintGhost(stage, victim, TOILET_X, BURP);
-  paintBowl(stage, jolt);
-  paintSmoke(stage, TOILET_X, WATER_Y, time - BURP, 2.2);
+  else paintWhirl(stage, () => time < GONE && paintSwirling(stage, victim));
+  paintSmoke(stage, { x: TOILET_X, y: WATER_Y, age: time - BURP, spread: 2.2 }, () => {
+    paintGhost(stage, victim, TOILET_X, BURP);
+    paintBowl(stage, jolt);
+  });
   paintPlumber(stage, killer);
 }
 

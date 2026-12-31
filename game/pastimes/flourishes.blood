@@ -9,18 +9,20 @@ pub fn Item.popped(item: Item) -> Item {
     Item { size: item.size * (1.0 + 0.3 * (1.0 - item.age / POP_SECONDS)), ..item }
 }
 
-pub fn Board.paint_sparkles(board: Board, mut canvas: easel.Canvas) {
+pub fn Board.paint_sparkles(board: Board, mut canvas: easel.Canvas, layer: Layer) {
     if board.rule == .Swipe { return }
     for item in board.items {
         if !item.done || item.age > SPARKLE_SECONDS { continue }
-        paint_burst(mut canvas, item.at, 1.0, item.age / SPARKLE_SECONDS)
+        paint_burst(mut canvas, layer, item.at, 1.0, item.age / SPARKLE_SECONDS)
     }
 }
 
-pub fn paint_burst(mut canvas: easel.Canvas, at: easel.Spot, size: f32, share: f32) {
+pub fn paint_burst(mut canvas: easel.Canvas, layer: Layer, at: easel.Spot, size: f32, share: f32) {
     for ray in 0..SPARKLES {
-        let offset = easel.Spot { x: size * (0.5 + share * 1.2), y: 0.0 }.turned(ray.to_f32() * 1.047)
-        canvas.disc(at.moved(offset.x, offset.y), size * 0.5 * (1.0 - share), easel.Paint.hex(GLOW_COLOR))
+        let turn = ray.to_f32() * 1.047 + 0.5
+        if !layer.holds(turn) { continue }
+        let center = on_circle(at, size * (0.5 + share * 1.2), turn)
+        canvas.disc(center, size * 0.5 * (1.0 - share), easel.Paint.hex(GLOW_COLOR))
     }
 }
 

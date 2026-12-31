@@ -1,5 +1,6 @@
 import { paintRow } from "./crowd.ts";
-import { paintGlint, paintGlow, paintNight, paintParlour, paintSmoke } from "./scenery.ts";
+import { paintGlint, paintGlow, paintNight, paintParlour } from "./scenery.ts";
+import { paintSmoke } from "./rings.ts";
 import type { Scene } from "./scene.ts";
 import { Mood, Role, type Stage } from "./stage.ts";
 import { arc, mix, overshoot, share, wobble } from "./timing.ts";
@@ -78,8 +79,9 @@ function paintBanishment(stage: Stage, sentence: Sentence): void {
   stage.look(chase, -chase * 0.5, 1.02 + chase * 0.1);
   stage.shake(time > kick ? 0.28 * (1 - share(time, kick, kick + 0.4)) : 0);
   paintGrounds(stage, kick);
-  if (banished !== null) paintExile(stage, banished, kick, vanish);
-  paintSmoke(stage, HOME_X + 0.4, 1.5, time - kick, 1.6);
+  paintSmoke(stage, { x: HOME_X + 0.4, y: 1.5, age: time - kick, spread: 1.6 }, () => {
+    if (banished !== null) paintExile(stage, banished, kick, vanish);
+  });
   const mood = time < vanish || !isGuilty ? Mood.Shocked : Mood.Happy;
   const bounce = isGuilty && time > vanish ? 0.45 : 0.05;
   paintRow(stage, { seats: others, mood, start: 0.6, y: 3.6, size: 1.2, gazeX: 0.8, bounce });

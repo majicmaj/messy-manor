@@ -27,9 +27,9 @@ pub fn settle_puffs(mut puffs: Vec<Puff>, seconds: f32) {
     if puffs.len() > 0 && puffs[puffs.len() - 1].age > PUFF_SECONDS { puffs.clear() }
 }
 
-pub fn paint_puffs(mut canvas: easel.Canvas, puffs: Vec<Puff>) {
+pub fn paint_puffs(mut canvas: easel.Canvas, puffs: Vec<Puff>, layer: pastimes.Layer) {
     for puff in puffs {
-        pastimes.paint_burst(mut canvas, puff.spot, 0.6, std.f32.min(puff.age / PUFF_SECONDS, 1.0))
+        pastimes.paint_burst(mut canvas, layer, puff.spot, 0.6, std.f32.min(puff.age / PUFF_SECONDS, 1.0))
     }
 }
 

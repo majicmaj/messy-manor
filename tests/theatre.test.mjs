@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { scenesBetween } from "../web/src/theatre/programme.ts";
+import { encircle } from "../web/src/theatre/rings.ts";
 import { Mood, Role, Stage } from "../web/src/theatre/stage.ts";
 
 const MOST_STROKES = 6000;
@@ -92,4 +93,21 @@ test("every scene draws cleanly from start to end on wide and narrow screens", (
     perform(scene, NARROWEST_VIEW);
     perform(scene, BROADEST_VIEW);
   }
+});
+
+test("a ring goes around a figure, far half first and nearest last", () => {
+  const painted = [];
+  const ring = { x: 0, y: 0, across: 2, deep: 1 };
+  encircle(
+    ring,
+    [1.5, 4.7, 0.4, 5.9, 2.9],
+    ({ y }) => painted.push(y),
+    () => painted.push(0),
+  );
+  assert.equal(painted.length, 6);
+  assert.equal(painted.indexOf(0), 2);
+  assert.deepEqual(
+    painted,
+    painted.toSorted((one, other) => one - other),
+  );
 });

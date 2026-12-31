@@ -1,7 +1,8 @@
 import { paintGhost, paintGiggling, type Pair, SIZE } from "./rogues.ts";
-import { flash, GROUND, paintBurst, paintGlove, paintParlour, paintShadow, paintSmoke } from "./scenery.ts";
+import { flash, GROUND, paintBurst, paintGlove, paintParlour, paintShadow } from "./scenery.ts";
 import { Mood, Role, type Stage } from "./stage.ts";
 import { arc, isDuring, mix, overshoot, rush, settle, share, wobble } from "./timing.ts";
+import { paintSmoke } from "./rings.ts";
 import type { Scene } from "./scene.ts";
 
 function paintRope(stage: Stage, cut: number, pianoY: number): void {
@@ -75,11 +76,12 @@ function paintPianoDrop(stage: Stage, { victim, killer }: Pair): void {
   paintRopeCutter(stage, killer, cut);
   if (time < cut + 0.25) paintDancer(stage, victim, cut);
   else if (time < crash) paintDoomed(stage, victim, cut + 0.25, crash);
-  paintPancake(stage, victim, 2.9);
-  if (time > cut) stage.act(Role.Piano, { x: 0.9, y: pianoY, size: 2, tall: 1 - squash, wide: 1 + squash });
-  paintPianoKeys(stage, time - crash);
-  paintSmoke(stage, 0.9, GROUND, time - crash, 3);
-  if (isDuring(time, crash, crash + 0.22)) paintBurst(stage, 0.9, 0.6, 5);
+  if (isDuring(time, crash, crash + 0.22)) paintBurst(stage, 0.9, 0.6, 6);
+  paintSmoke(stage, { x: 0.9, y: GROUND, age: time - crash, spread: 3 }, () => {
+    paintPancake(stage, victim, 2.9);
+    if (time > cut) stage.act(Role.Piano, { x: 0.9, y: pianoY, size: 2, tall: 1 - squash, wide: 1 + squash });
+    paintPianoKeys(stage, time - crash);
+  });
   paintGhost(stage, victim, 3, 3.45);
   flash(stage, crash);
 }

@@ -73,17 +73,6 @@ export function paintGlint(stage: Stage, x: number, y: number, size: number): vo
   }
 }
 
-export function paintSmoke(stage: Stage, x: number, y: number, age: number, spread = 2): void {
-  const part = share(age, 0, 0.7);
-  if (part <= 0 || part >= 1) return;
-  for (let puff = 0; puff < 9; puff += 1) {
-    const turn = puff * 0.698 + 0.3;
-    const reach = spread * (0.35 + part * 0.75);
-    const size = (0.95 - (puff % 3) * 0.18) * (1 - part);
-    stage.disc(x + Math.cos(turn) * reach, y + Math.sin(turn) * reach * 0.6, size, PAPER, 0.08);
-  }
-}
-
 export function paintConfetti(stage: Stage): void {
   const colors = [0xffde2e, 0xff4a5e, 0x35b4ff, 0x5cc83c, 0xff70c8];
   for (let piece = 0; piece < 60; piece += 1) {

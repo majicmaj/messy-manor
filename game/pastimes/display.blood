@@ -17,10 +17,11 @@ pub fn paint_board(mut canvas: easel.Canvas, board: Board) {
         paint_scenery(mut canvas, item)
     }
     board.paint_centerpiece(mut canvas)
+    board.paint_sparkles(mut canvas, .Far)
     for item in board.items {
         if !(board.is_deep && item.done) { board.paint_active(mut canvas, item) }
     }
-    board.paint_sparkles(mut canvas)
+    board.paint_sparkles(mut canvas, .Near)
     if board.tool is .Some(look) { board.paint_tool(mut canvas, look) }
     if board.rule == .Carry { board.paint_held(mut canvas) }
 }

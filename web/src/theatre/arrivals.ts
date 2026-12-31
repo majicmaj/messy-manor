@@ -1,15 +1,6 @@
 import { paintRow } from "./crowd.ts";
-import {
-  flash,
-  GROUND,
-  paintBurst,
-  paintGlint,
-  paintGlove,
-  paintParlour,
-  paintRays,
-  paintShadow,
-  paintSmoke,
-} from "./scenery.ts";
+import { flash, GROUND, paintBurst, paintGlint, paintGlove, paintParlour, paintRays, paintShadow } from "./scenery.ts";
+import { paintSmoke } from "./rings.ts";
 import type { Scene } from "./scene.ts";
 import { Mood, Role, type Stage } from "./stage.ts";
 import { isDuring, mix, overshoot, rush, settle, share, wobble } from "./timing.ts";
@@ -34,8 +25,9 @@ function paintLanding(stage: Stage, seat: number, isSly: boolean): void {
   paintShadow(stage, 0, 2.4 * drop);
   const mood = isSly ? Mood.Sly : Mood.Happy;
   const gazeX = isSly ? Math.sin(time * 5) : 0;
-  stage.act(Role.Visitor, { seat, x: 0, y, size: 2.5, tall, wide: 2 - tall, mood, gazeX, hop: (1 - drop) * 0.3 });
-  paintSmoke(stage, 0, GROUND, time - LANDING, 2);
+  const pose = { seat, x: 0, y, size: 2.5, tall, wide: 2 - tall, mood, gazeX, hop: (1 - drop) * 0.3 };
+  const smoke = { x: 0, y: GROUND, age: time - LANDING, spread: 2 };
+  paintSmoke(stage, smoke, () => stage.act(Role.Visitor, pose));
 }
 
 function paintReveal(stage: Stage, accomplices: number[]): void {
@@ -58,10 +50,11 @@ function paintRoom(stage: Stage, isRevealed: boolean): void {
   else paintParlour(stage);
 }
 
-function paintCompany(stage: Stage, others: number[]): void {
+function paintCompany(stage: Stage, others: number[], paintHero: () => void): void {
   const half = Math.ceil(others.length / 2);
   const back = { seats: others.slice(0, half), mood: Mood.Calm, start: 0.6, y: 1.35, size: 1.1 };
   paintRow(stage, { ...back, bounce: 0.1, parting: 1 });
+  paintHero();
   paintRow(stage, { seats: others.slice(half), mood: Mood.Happy, start: 0.75, y: 3.5, size: 1.2, bounce: 0.15 });
 }
 
@@ -71,9 +64,10 @@ function paintArrival(stage: Stage, { seat, others, accomplices, isMurderer }: A
   stage.look(0, 0, 1 + settle(share(time, REVEAL, 3)) * 0.12);
   stage.shake(time > LANDING ? 0.22 * (1 - share(time, LANDING, LANDING + 0.35)) : 0);
   paintRoom(stage, isRevealed);
-  if (!isRevealed) paintCompany(stage, others);
-  if (isDuring(time, LANDING, LANDING + 0.15)) paintBurst(stage, 0, GROUND, 3);
-  paintLanding(stage, seat, isRevealed);
+  paintCompany(stage, isRevealed ? [] : others, () => {
+    if (isDuring(time, LANDING, LANDING + 0.15)) paintBurst(stage, 0, GROUND, 3);
+    paintLanding(stage, seat, isRevealed);
+  });
   if (isRevealed) paintReveal(stage, accomplices);
   if (isMurderer) flash(stage, REVEAL);
 }

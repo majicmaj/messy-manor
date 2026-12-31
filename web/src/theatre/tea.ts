@@ -1,7 +1,8 @@
 import { paintGhost, paintGiggling, type Pair, SIZE } from "./rogues.ts";
-import { flash, GROUND, paintBurst, paintGlove, paintParlour, paintRays, paintShadow, paintSmoke } from "./scenery.ts";
+import { flash, GROUND, paintBurst, paintGlove, paintParlour, paintRays, paintShadow } from "./scenery.ts";
 import { Mood, Role, type Stage } from "./stage.ts";
 import { isDuring, mix, settle, share } from "./timing.ts";
+import { paintSmoke } from "./rings.ts";
 import type { Scene } from "./scene.ts";
 
 function paintHost(stage: Stage, seat: number, pop: number): void {
@@ -42,6 +43,13 @@ function paintDrinker(stage: Stage, seat: number, pop: number): void {
   paintGlove(stage, cupX + 0.4, cupY + 0.1, 0.5);
 }
 
+function paintFlutter(stage: Stage, seat: number, pop: number): void {
+  if (stage.time <= pop) return;
+  const fall = share(stage.time, pop, pop + 0.6);
+  const x = 1.6 + Math.sin(fall * 9) * 0.5 * (1 - fall);
+  stage.act(Role.Fallen, { seat, x, y: mix(-0.6, GROUND + 0.4, fall), size: SIZE, wide: 1.3, tall: 0.45 });
+}
+
 function paintTeaParty(stage: Stage, { victim, killer }: Pair): void {
   const pop = 3;
   const { time } = stage;
@@ -51,14 +59,8 @@ function paintTeaParty(stage: Stage, { victim, killer }: Pair): void {
   else paintParlour(stage, 0x36543a);
   paintHost(stage, killer, pop);
   paintDrinker(stage, victim, pop);
-  if (time > pop) {
-    const fall = share(time, pop, pop + 0.6);
-    const flutter = Math.sin(fall * 9) * 0.5 * (1 - fall);
-    const flat = { wide: 1.3, tall: 0.45 };
-    stage.act(Role.Fallen, { seat: victim, x: 1.6 + flutter, y: mix(-0.6, GROUND + 0.4, fall), size: SIZE, ...flat });
-  }
-  paintSmoke(stage, 1.6, 0.2, time - pop, 3);
   if (isDuring(time, pop, pop + 0.25)) paintBurst(stage, 1.6, 0.2, 4 + (time - pop) * 9);
+  paintSmoke(stage, { x: 1.6, y: 0.2, age: time - pop, spread: 3 }, () => paintFlutter(stage, victim, pop));
   paintGhost(stage, victim, 1.6, 3.7);
   flash(stage, pop);
 }

@@ -1,5 +1,6 @@
 import { paintAlarmed, paintGhost, paintGiggling, paintMerry, type Pair, SIZE } from "./rogues.ts";
-import { flash, GROUND, paintBurst, paintGlove, paintParlour, paintShadow, paintSmoke } from "./scenery.ts";
+import { flash, GROUND, paintBurst, paintGlove, paintParlour, paintShadow } from "./scenery.ts";
+import { encircle, paintSmoke } from "./rings.ts";
 import type { Scene } from "./scene.ts";
 import { Mood, Role, type Stage } from "./stage.ts";
 import { arc, isDuring, mix, overshoot, rush, settle, share, wobble } from "./timing.ts";
@@ -45,35 +46,43 @@ function paintNail(stage: Stage, seat: number): void {
   stage.act(role, { seat, x: VICTIM_X, y: GROUND, ...body, mood: Mood.Shocked, gazeY: -1 });
 }
 
-function paintDizziness(stage: Stage): void {
+function paintDizziness(stage: Stage, paintFigure: () => void): void {
   const age = stage.time - FINISH;
-  for (let star = 0; star < 4; star += 1) {
-    const turn = age * 6 + star * 1.571;
-    const [x, y] = [VICTIM_X + Math.cos(turn) * 1.4, 0.9 + Math.sin(turn) * 0.35];
-    const size = 0.36 * overshoot(share(age, 0.1, 0.4));
-    for (const slant of [turn, turn + 0.785]) {
-      stage.shape({ x, y, width: size, height: size, color: 0xffde2e, turn: slant, ink: 0.06 });
+  if (age <= 0) return paintFigure();
+  const size = 0.36 * overshoot(share(age, 0.1, 0.4));
+  const turns = [0, 1, 2, 3].map((star) => age * 6 + star * 1.571);
+  const ring = { x: VICTIM_X, y: 0.9, across: 1.4, deep: 0.35 };
+  const paintStar = (spot: { x: number; y: number }): void => {
+    for (const slant of [age * 6, age * 6 + 0.785]) {
+      stage.shape({ ...spot, width: size, height: size, color: 0xffde2e, turn: slant, ink: 0.06 });
     }
-  }
+  };
+  encircle(ring, turns, paintStar, paintFigure);
 }
 
-function paintBonk(stage: Stage, { victim, killer }: Pair): void {
+function paintBlows(stage: Stage, { victim, killer }: Pair): void {
+  const { time } = stage;
+  const landed = blowsBy(time);
+  const blow = BLOWS[landed - 1] ?? 9;
+  const top = GROUND - BODY_HEIGHT * (HEIGHTS[landed] ?? 0.2);
+  if (isDuring(time, blow, blow + 0.12)) paintBurst(stage, VICTIM_X, top, 2.6 + arc(share(time, blow, blow + 0.12), 1));
+  if (time < STARTLE) paintMerry(stage, victim, VICTIM_X);
+  else if (landed === 0) paintAlarmed(stage, victim, VICTIM_X, STARTLE, -1);
+  else paintNail(stage, victim);
+  if (time > FINISH + 0.45) paintGiggling(stage, killer, -2, 1);
+  else paintSwing(stage, killer);
+  paintGhost(stage, victim, VICTIM_X, 3.4);
+}
+
+function paintBonk(stage: Stage, pair: Pair): void {
   const { time } = stage;
   const landed = blowsBy(time);
   const blow = BLOWS[landed - 1] ?? 9;
   stage.look(0, 0, 1 + landed * 0.05);
   if (time > blow) stage.shake(0.32 * (1 - share(time, blow, blow + 0.25)));
   paintParlour(stage);
-  if (time < STARTLE) paintMerry(stage, victim, VICTIM_X);
-  else if (landed === 0) paintAlarmed(stage, victim, VICTIM_X, STARTLE, -1);
-  else paintNail(stage, victim);
-  if (time > FINISH + 0.45) paintGiggling(stage, killer, -2, 1);
-  else paintSwing(stage, killer);
-  const top = GROUND - BODY_HEIGHT * (HEIGHTS[landed] ?? 0.2);
-  if (isDuring(time, blow, blow + 0.12)) paintBurst(stage, VICTIM_X, top, 1.6 + arc(share(time, blow, blow + 0.12), 1));
-  paintSmoke(stage, VICTIM_X, GROUND, time - FINISH, 2.4);
-  if (time > FINISH) paintDizziness(stage);
-  paintGhost(stage, victim, VICTIM_X, 3.4);
+  const smoke = { x: VICTIM_X, y: GROUND, age: time - FINISH, spread: 2.4 };
+  paintSmoke(stage, smoke, () => paintDizziness(stage, () => paintBlows(stage, pair)));
   flash(stage, FINISH, 0.1);
 }
 

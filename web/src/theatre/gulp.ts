@@ -1,5 +1,6 @@
 import { paintAlarmed, paintGhost, paintMerry, type Pair, SIZE } from "./rogues.ts";
-import { flash, GROUND, paintParlour, paintRays, paintShadow, paintSmoke } from "./scenery.ts";
+import { flash, GROUND, paintParlour, paintRays, paintShadow } from "./scenery.ts";
+import { paintSmoke } from "./rings.ts";
 import type { Scene } from "./scene.ts";
 import { paintDung, paintSkeleton } from "./skeleton.ts";
 import { Mood, type Pose, Role, type Stage } from "./stage.ts";
@@ -90,11 +91,12 @@ function paintDigestion(stage: Stage, { victim, killer }: Pair): void {
   const { time } = stage;
   const eater = digesterPose(killer, time);
   paintShadow(stage, FULL_X, (eater.size ?? 1) * 1.1);
-  paintDelivery(stage);
-  stage.act(Role.Visitor, eater);
+  paintSmoke(stage, { x: FULL_X - 1, y: 1.5, age: time - RELIEF, spread: 1.4 }, () => {
+    paintDelivery(stage);
+    stage.act(Role.Visitor, eater);
+  });
   paintMaw(stage, eater, arc(share(time, BURP, BURP + 0.45), 0.7));
   paintBelch(stage);
-  paintSmoke(stage, FULL_X - 1, 1.5, time - RELIEF, 1.4);
   paintGhost(stage, victim, DUNG_X, 4.2);
 }
 

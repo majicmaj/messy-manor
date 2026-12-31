@@ -10,6 +10,7 @@ const SOMERSAULT: f32 = -7.683
 const BURST_SIZE: f32 = 2.3
 const TREMOR_SECONDS: f32 = 0.35
 const DIZZY_STARS: u32 = 3
+const DIZZY_RISE: f32 = 0.6
 
 @derive(Copy)
 pub struct Fall {
@@ -57,8 +58,12 @@ priv fn share_between(age: f32, start: f32, end: f32) -> f32 {
 
 priv fn hop_at(share: f32, height: f32) -> f32 { share * (1.0 - share) * 4.0 * height }
 
-pub fn paint_bodies(mut canvas: easel.Canvas, bodies: Vec<mystery.Body>, falls: Vec<Fall>) {
-    for body in bodies { paint_body(mut canvas, body, age_of(falls, body.seat)) }
+pub fn paint_bodies(mut canvas: easel.Canvas, guest: Guest, after: f32, until: f32) {
+    canvas.veil = 0.0
+    for body in guest.sight.bodies {
+        let depth = spot_of(body.at).y
+        if depth > after && depth <= until { paint_body(mut canvas, body, age_of(guest.falls, body.seat)) }
+    }
     canvas.relax()
 }
 
@@ -70,33 +75,42 @@ priv fn paint_body(mut canvas: easel.Canvas, body: mystery.Body, age: f32) {
     canvas.relax()
     let spread = share_between(age, LANDING, SETTLING)
     if spread > 0.0 { pastimes.paint_ornament(mut canvas, .Splat, center.moved(0.0, 0.2), spread, 0.0, 0) }
+    paint_impact(mut canvas, center, age)
+    paint_dizziness(mut canvas, .Far, center, age)
     let is_whirling = flight > 0.0 && flight < 1.0
     let turn = if is_whirling { SOMERSAULT * flight } else if flight == 0.0 { 0.0 } else { LYING }
     let flattened = if flight == 0.0 { 0.35 } else { (1.0 - bounce) * (if is_whirling { 0.0 } else { 0.3 }) }
     canvas.stretch(center.moved(0.0, 0.5), 1.0 + flattened, 1.0 - flattened)
     let figure = pastimes.person(body.seat, center.moved(0.0, -height), PERSON_SIZE, turn)
     pastimes.paint_fallen(mut canvas, figure, height * 0.4)
+    canvas.relax()
+    paint_dizziness(mut canvas, .Near, center, age)
 }
 
-pub fn paint_bursts(mut canvas: easel.Canvas, bodies: Vec<mystery.Body>, falls: Vec<Fall>) {
+priv fn paint_impact(mut canvas: easel.Canvas, at: easel.Spot, age: f32) {
+    if age >= BURST_SECONDS { return }
+    let size = BURST_SIZE * (0.6 + age * 2.0)
+    paint_star(mut canvas, at, size, GOAL_COLOR)
+    paint_star(mut canvas, at, size * 0.6, DANGER_COLOR)
+}
+
+pub fn paint_blows(mut canvas: easel.Canvas, bodies: Vec<mystery.Body>, falls: Vec<Fall>) {
+    canvas.veil = 0.0
     for body in bodies {
         let age = age_of(falls, body.seat)
-        let at = spot_of(body.at)
-        if age < BURST_SECONDS {
-            let size = BURST_SIZE * (0.6 + age * 2.0)
-            paint_star(mut canvas, at, size, GOAL_COLOR)
-            paint_star(mut canvas, at, size * 0.6, DANGER_COLOR)
-            pastimes.paint_ornament(mut canvas, .Mallet, at.moved(-0.6, -0.9), 1.6, 1.1 - age * 4.0, 0)
-        }
-        if age > SETTLING && age < FALL_SECONDS { paint_dizziness(mut canvas, at, age) }
+        if age >= BURST_SECONDS { continue }
+        let at = spot_of(body.at).moved(-0.6, -0.9)
+        pastimes.paint_ornament(mut canvas, .Mallet, at, 1.6, 1.1 - age * 4.0, 0)
     }
 }
 
-priv fn paint_dizziness(mut canvas: easel.Canvas, at: easel.Spot, age: f32) {
+priv fn paint_dizziness(mut canvas: easel.Canvas, layer: pastimes.Layer, at: easel.Spot, age: f32) {
+    if age <= SETTLING || age >= FALL_SECONDS { return }
     let size = 0.26 * std.f32.min((FALL_SECONDS - age) * 3.0, 1.0)
     for index in 0..DIZZY_STARS {
         let turn = age * 5.0 + index.to_f32() * 2.094
-        let center = at.moved(std.f32.cos(turn) * 0.75, std.f32.sin(turn) * 0.24 - 0.75)
+        if !layer.holds(turn) { continue }
+        let center = at.moved(std.f32.cos(turn) * 0.75, std.f32.sin(turn) * 0.24 - DIZZY_RISE)
         for slant in [turn, turn + 0.785] {
             let paint = easel.Paint.hex(GOAL_COLOR)
             canvas.stroke(easel.Stroke { center, width: size, height: size, paint, turn: slant, ink: 0.05 })

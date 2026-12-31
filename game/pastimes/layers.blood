@@ -1,0 +1,9 @@
+namespace pastimes
+
+@derive(Copy, Eq)
+pub enum Layer {
+    Far
+    Near
+}
+
+pub fn Layer.holds(layer: Layer, turn: f32) -> bool { (std.f32.sin(turn) < 0.0) == (layer == .Far) }

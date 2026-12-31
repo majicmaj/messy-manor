@@ -11,7 +11,7 @@ pub fn paint_person(mut canvas: easel.Canvas, silhouette: Silhouette, presence: 
     let spot = silhouette.spot.moved(shiver, -0.18 - rise)
     let shade = easel.Paint.hex(INK_COLOR).faded(presence * 0.4)
     let center = silhouette.spot.moved(0.0, 0.42)
-    if alive { gait.kick_up_dust(mut canvas, center) }
+    paint_dust(mut canvas, silhouette, .Far)
     canvas.stroke(easel.Stroke { center, width: 1.1 - rise, height: 0.4, paint: shade, roundness: 0.2 })
     let person = pastimes.person(seat, spot, PERSON_SIZE, if alive { gait.tilt() } else { gait.lean.value * 2.0 })
     let look: pastimes.Look = if alive { .Visitor } else { .Spectre }
@@ -22,7 +22,14 @@ pub fn paint_person(mut canvas: easel.Canvas, silhouette: Silhouette, presence: 
     let figure = pastimes.Item { look, age, drift: gaze, mood, ..person }
     pastimes.paint_character(mut canvas, figure, pastimes.Step { pace, vigour, heading, hop }, presence)
     canvas.relax()
+    paint_dust(mut canvas, silhouette, .Near)
     paint_pushed_tool(mut canvas, silhouette)
+}
+
+priv fn paint_dust(mut canvas: easel.Canvas, silhouette: Silhouette, layer: pastimes.Layer) {
+    let is_in_front = silhouette.gait.heading.y < -0.3
+    if !silhouette.alive || is_in_front != (layer == .Near) { return }
+    silhouette.gait.kick_up_dust(mut canvas, silhouette.spot.moved(0.0, 0.42))
 }
 
 pub fn paint_portrait(mut canvas: easel.Canvas, seat: u32, center: easel.Spot, size: f32) {

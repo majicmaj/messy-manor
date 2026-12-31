@@ -66,16 +66,23 @@ function paintVillain(stage: Stage, seat: number, x: number): void {
   if (glint > 0 && glint < 1) paintGlint(stage, handX + 0.15, handY - 1.4, 4 * glint * (1 - glint) * 1.8);
 }
 
+function paintDefeated(stage: Stage, guests: number[], isInFront: boolean): void {
+  guests.slice(0, 8).forEach((seat, place) => {
+    const side = place % 2 === 0 ? -1 : 1;
+    const row = place >> 1;
+    const y = 1.25 + row * 0.55;
+    if (y > GROUND !== isInFront) return;
+    stage.act(Role.Fallen, { seat, x: side * (3.7 - row * 0.75), y, size: 1.3, turn: side * -1.45 });
+  });
+}
+
 function paintTriumphOfEvil(stage: Stage, { guests, murderers }: Ending): void {
   const { time } = stage;
   stage.look(0, 0, 1 + settle(share(time, 0, 3)) * 0.12);
   paintRays(stage, 0x5a1440, 0x1c1240, 0.12);
-  guests.slice(0, 8).forEach((seat, place) => {
-    const side = place % 2 === 0 ? -1 : 1;
-    const x = side * (3.7 - (place >> 1) * 0.75);
-    stage.act(Role.Fallen, { seat, x, y: 1.25 + (place >> 1) * 0.55, size: 1.3, turn: side * -1.45 });
-  });
+  paintDefeated(stage, guests, false);
   murderers.forEach((seat, place) => paintVillain(stage, seat, (place - (murderers.length - 1) / 2) * 2.7 - 0.3));
+  paintDefeated(stage, guests, true);
   flash(stage, 0.2, 0.3);
   flash(stage, 1.7, 0.12);
   flash(stage, 1.9, 0.25);

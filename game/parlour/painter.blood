@@ -2,28 +2,31 @@ namespace parlour
 
 const HALO_SIZE: f32 = 4.6
 const BADGE_RISE: f32 = 1.25
+const BACK_OF_HOUSE: f32 = -1000.0
+const FRONT_OF_HOUSE: f32 = 1000.0
 
 pub fn paint_people(mut canvas: easel.Canvas, guest: Guest, eye: easel.Spot) {
     paint_goals(mut canvas, guest.manor, guest.sight)
     paint_fires(mut canvas, guest.manor, guest.sight)
-    paint_bodies(mut canvas, guest.sight.bodies, guest.falls)
+    paint_wails(mut canvas, guest.sight, .Far)
+    paint_puffs(mut canvas, guest.puffs, .Far)
     let yourself = Silhouette { spot: eye, presence: 1.0, ..guest.you }
     let everyone: Vec<Silhouette> = [yourself]
     for person in guest.silhouettes { step_into_line(mut everyone, person.clone()) }
+    let reached = BACK_OF_HOUSE
     for person in everyone {
+        paint_bodies(mut canvas, guest, reached, person.spot.y)
+        reached = person.spot.y
         let presence = if person.seat == guest.you.seat { presence_of(guest.sight) } else { 1.0 }
         canvas.veil = 1.0 - person.presence
         paint_person(mut canvas, person, presence, guest.sight.tick.to_f32() / mystery.TICKS_PER_SECOND.to_f32())
+        let is_other = person.seat != guest.you.seat
+        if is_other && guest.sight.roster[person.seat].known_murderer { paint_accomplice_mark(mut canvas, person) }
     }
-    for person in guest.silhouettes {
-        if guest.sight.roster[person.seat].known_murderer {
-            canvas.veil = 1.0 - person.presence
-            paint_accomplice_mark(mut canvas, person)
-        }
-    }
-    paint_wails(mut canvas, guest.sight)
-    paint_puffs(mut canvas, guest.puffs)
-    paint_bursts(mut canvas, guest.sight.bodies, guest.falls)
+    paint_bodies(mut canvas, guest, reached, FRONT_OF_HOUSE)
+    paint_wails(mut canvas, guest.sight, .Near)
+    paint_puffs(mut canvas, guest.puffs, .Near)
+    paint_blows(mut canvas, guest.sight.bodies, guest.falls)
 }
 
 priv fn step_into_line(mut line: Vec<Silhouette>, move person: Silhouette) {

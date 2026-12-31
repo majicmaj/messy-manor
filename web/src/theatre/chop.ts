@@ -1,5 +1,6 @@
 import { paintGiggling, paintMerry, type Pair, SIZE } from "./rogues.ts";
-import { flash, GROUND, paintGlove, paintParlour, paintRays, paintShadow, paintSmoke } from "./scenery.ts";
+import { flash, GROUND, paintGlove, paintParlour, paintRays, paintShadow } from "./scenery.ts";
+import { paintSmoke } from "./rings.ts";
 import type { Scene } from "./scene.ts";
 import { Mood, type Pose, Role, type Stage } from "./stage.ts";
 import { arc, isDuring, mix, overshoot, rush, settle, share } from "./timing.ts";
@@ -13,7 +14,7 @@ const VICTIM_X = -0.4;
 const LANDING_X = 2.7;
 const SIDES = [-1, 1] as const;
 
-function paintHeadband(stage: Stage, pose: Pose): void {
+function paintHeadbandTails(stage: Stage, pose: Pose): void {
   const flap = Math.sin(stage.time * 14) * 0.15;
   for (const [y, turn] of [
     [-0.12, 0.5],
@@ -21,7 +22,6 @@ function paintHeadband(stage: Stage, pose: Pose): void {
   ] as const) {
     stage.attach({ x: -0.6, y, width: 0.36, height: 0.1, color: 0xe03040, turn: turn + flap, ink: 0.03 }, pose);
   }
-  stage.attach({ x: 0, y: -0.15, width: 0.9, height: 0.13, color: 0xe03040, round: 0.03, ink: 0.03 }, pose);
 }
 
 function paintMaster(stage: Stage, seat: number): void {
@@ -34,8 +34,9 @@ function paintMaster(stage: Stage, seat: number): void {
   const body = { size: SIZE, tall: 1 - crouch, wide: 1 + crouch, turn: arc(flight, 0.5) };
   const pose = { seat, x, y, ...body, mood: flight > 0 ? Mood.Shocked : Mood.Focused, gazeX: flight < 1 ? 1 : -1 };
   paintShadow(stage, x, 1.8 - arc(flight, 0.8));
+  paintHeadbandTails(stage, pose);
   stage.act(Role.Visitor, pose);
-  paintHeadband(stage, pose);
+  stage.attach({ x: 0, y: -0.15, width: 0.9, height: 0.13, color: 0xe03040, round: 0.03, ink: 0.03 }, pose);
   const swing = rush(share(time, SLASH - 0.15, SLASH + 0.1));
   for (const side of SIDES) {
     const dance = wave * Math.sin(time * 9 + side) * 0.5;
@@ -94,12 +95,13 @@ function paintUnsuspecting(stage: Stage, seat: number): void {
 function paintChop(stage: Stage, { victim, killer }: Pair): void {
   const { time } = stage;
   paintHall(stage);
-  if (time < SPLIT) paintUnsuspecting(stage, victim);
-  else paintHalves(stage, victim);
+  paintSmoke(stage, { x: VICTIM_X, y: GROUND, age: time - FALLEN + 0.05, spread: 2.6 }, () => {
+    if (time < SPLIT) paintUnsuspecting(stage, victim);
+    else paintHalves(stage, victim);
+  });
   if (time > FALLEN + 0.2) paintGiggling(stage, killer, LANDING_X, -1);
   else paintMaster(stage, killer);
   paintSlash(stage);
-  paintSmoke(stage, VICTIM_X, GROUND, time - FALLEN + 0.05, 2.6);
   paintHalfGhosts(stage, victim, 3.6);
   flash(stage, SLASH, 0.12);
 }

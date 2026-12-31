@@ -1,5 +1,6 @@
 import { paintRow } from "./crowd.ts";
-import { flash, GROUND, paintGlow, paintParlour, paintRays, paintShadow, paintSmoke } from "./scenery.ts";
+import { flash, GROUND, paintGlow, paintParlour, paintRays, paintShadow } from "./scenery.ts";
+import { paintSmoke } from "./rings.ts";
 import type { Scene } from "./scene.ts";
 import { Mood, Role, type Stage } from "./stage.ts";
 import { arc, mix, overshoot, settle, share, wobble } from "./timing.ts";
@@ -56,12 +57,13 @@ function paintFinder(stage: Stage, seat: number, halt: number): void {
   const body = { tall: stretch, wide: 2 - stretch, hop: jump * 0.25 };
   paintShadow(stage, x, 1.7);
   const mood = isShocked ? Mood.Shocked : Mood.Happy;
-  stage.act(Role.Visitor, { seat, x, y: GROUND - jump, size: 1.8, mood, gazeX: 1, gazeY: 0.5, ...body, ...walk });
+  const pose = { seat, x, y: GROUND - jump, size: 1.8, mood, gazeX: 1, gazeY: 0.5, ...body, ...walk };
+  const smoke = { x: x + 0.5, y: GROUND, age: time - halt, spread: 0.9 };
+  paintSmoke(stage, smoke, () => stage.act(Role.Visitor, pose));
   if (isShocked) {
     const grown = 1.9 * overshoot(share(time, halt + 0.25, halt + 0.45));
     stage.act(Role.Badge, { x, y: -1.8 - jump, size: grown, turn: wobble(time - halt, 20, 3) * 0.3 });
   }
-  if (skid > 0) paintSmoke(stage, x + 0.5, GROUND, time - halt, 0.9);
 }
 
 function paintDiscovery(stage: Stage, { caller, victim, others }: Alarm): void {
